@@ -115,6 +115,7 @@ async function createLiveBreak(userId, startDate) {
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
         liveBreak.set("userId", userId);
+        liveBreak.set("sellerId", userId);
         liveBreak.set("playbackUrl", channel.playbackUrl);
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
