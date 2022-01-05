@@ -270,7 +270,7 @@ async function stopLiveStream(arn, liveBreakId) {
 async function getLiveBreaks(page) {
     const pageLength = 20;
     let query = new Parse.Query('LiveBreak');
-    query.equalTo("isLive", false);
+    query.equalTo("isLive", true);
     query.descending("startTime");
     query._limit = pageLength;
     //Example: page 1 == first 20 results
