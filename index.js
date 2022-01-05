@@ -45,7 +45,10 @@ app.post('/api', async function(req, res) {
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
-
+    const page = req.body.queryPage;
+    if (userId === undefined) {
+        sendResponse({status: "error", message: "Invalid authentication."}, res);
+    }
     switch (action) {
         case "create_live_break":
             const createResponse = await createLiveBreak(userId);
@@ -54,23 +57,31 @@ app.post('/api', async function(req, res) {
         case "start_live_break":
             if (liveBreakId !== undefined) {
                 const startResponse = await startLiveBreak(liveBreakId);
-                sendResponse(startResponse);
+                sendResponse(startResponse, res);
+            } else {
+                const error = {
+                    message: "Invalid liveBreakId provided."
+                }
+                sendResponse(error, res);
             }
             break;
         case "stop_live_break":
             if (liveBreakId !== undefined) {
-                const startResponse = await startLiveBreak(liveBreakId);
+                const startResponse = await stopLiveStream(liveBreakId);
                 sendResponse(startResponse);
+            } else {
+                const error = {
+                    message: "Invalid liveBreakId provided."
+                }
+                sendResponse(error, res);
             }
             break;
         case "get_live_breaks":
+            const liveBreaksResponse = await getLiveBreaks(page);
+            sendResponse(liveBreaksResponse, res);
             break;
         default:
             break;
-    }
-
-    if (userId === undefined) {
-        //sendResponse({status: "error", message: "Invalid authentication."}, res);
     }
 });
 
@@ -81,7 +92,7 @@ app.get('/', async function (req, res) {
 
 //testCreate();
 //testCreateChannel();
-testDeleteChannel();
+//testDeleteChannel();
 
 async function testCreate() {
     let responseData = await createLiveBreak("dexter");
@@ -119,27 +130,28 @@ async function createLiveBreak(userId, startDate) {
                 streamKey: channel.streamKey
             };
         } catch (e) {
-            return e;
+            console.log("Error creating channel: " + e);
+            throw new Error("Error creating live stream: " + e);
         }
     } catch (e) {
         console.log("Error creating channel: " + e);
-        return e;
+        throw new Error("Error creating channel: " + e);
     }
 }
 
 async function startLiveBreak(liveBreakId) {
+    let nowDate = new Date();
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
     liveBreak.set("isLive", true);
+    liveBreak.set("startTime", nowDate);
     try {
         await liveBreak.save();
         return {
             message: "success"
         }
     } catch (e) {
-        return {
-            message: "failed: " + e
-        }
+        throw new Error(e.message);
     }
 }
 
@@ -178,7 +190,7 @@ async function createChannel(userId) {
     } catch (error) {
         // error handling.
         console.log(error);
-        return error;
+        throw new Error(error);
     }
 }
 
@@ -193,6 +205,7 @@ async function deleteChannel(arn) {
         console.log(data);
     } catch (e) {
         console.log(e);
+        throw new Error(e);
     }
 }
 
@@ -200,27 +213,82 @@ async function deleteStreamKey(arn) {
     const params = {
         "arn": arn
     };
-    const command = new DeleteChannelCommand(params)
+    const command = new DeleteStreamKeyCommand(params)
     const client = new IvsClient({ region: "us-east-1" });
     try {
         const data = await client.send(command);
         console.log(data);
     } catch (e) {
         console.log(e);
+        throw new Error("Failed to delete stream key: " + e);
     }
 }
 
-async function stopLiveStream() {
+async function stopLiveStream(arn, liveBreakId) {
+    const stopTime = new Date();
+    const params = {
+        "channelArn": arn
+    };
+    const command = new StopStreamCommand(params);
+    const client = new IvsClient({ region: "us-east-1" });
+    try {
+        const data = await client.send(command);
+        console.log(data);
+    } catch (e) {
+        console.log(e);
+        throw new Error(e);
+    }
     //delete stream key from channel
-
+    try {
+        await deleteStreamKey(arn);
+    } catch (e) {
+        throw new Error(e);
+    }
     //delete the channel
-
-    //turn off stream
-
+    try {
+        await deleteChannel(arn);
+    } catch (e) {
+        throw new Error(e);
+    }
+    //turn off stream in database
+    let liveBreak = new LiveBreak();
+    liveBreak.id = liveBreakId;
+    liveBreak.set("isLive", false);
+    liveBreak.set("stopTime", stopTime);
+    try {
+        await liveBreak.save();
+        return {
+            message: "success"
+        }
+    } catch (e) {
+        throw new Error(e.message);
+    }
 }
 
-async function getLiveBreaks() {
+//getLiveBreaks();
 
+async function getLiveBreaks(page) {
+    const pageLength = 20;
+    let query = new Parse.Query('LiveBreak');
+    query.equalTo("isLive", false);
+    query.descending("startTime");
+    query._limit = pageLength;
+    //Example: page 1 == first 20 results
+    if (page !== undefined) {
+        if (page > 1) {
+            const skipCount = (page - 1) * pageLength;
+            query.skip(skipCount);
+        }
+    }
+    try {
+        let queryResult = await query.find( {useMasterKey: true});
+        let breaks = queryResult.map(function(liveBreak) {
+            return liveBreak.toJSON();
+        });
+        return (breaks);
+    } catch (error) {
+        throw new Error(error.message);
+    }
 }
 
 async function canUserStream() {
