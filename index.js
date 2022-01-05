@@ -1,10 +1,7 @@
 const Parse = require('parse/node').Parse;
 let app = require('express')();
 const AWS = require('aws-sdk');
-const { IvsClient, BatchGetChannelCommand, CreateChannelCommand, ListChannelsCommand } = require("@aws-sdk/client-ivs");
-const params = {
-    /** input parameters */
-};
+const { IvsClient, BatchGetChannelCommand, CreateChannelCommand, ListChannelsCommand, StopStreamCommand, DeleteChannelCommand, GetChannelCommand, DeleteStreamKeyCommand } = require("@aws-sdk/client-ivs");
 
 const key = "AKIA2UG7D5EPOIK3KBBH";
 const secret = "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";
@@ -47,15 +44,24 @@ app.post('/api', async function(req, res) {
     // }
     const userId = req.body.userId;
     const action = req.body.action;
+    const liveBreakId = req.body.liveBreakId;
 
     switch (action) {
         case "create_live_break":
-            let responseData = await createLiveBreak(userId);
-            sendResponse(responseData, res);
+            const createResponse = await createLiveBreak(userId);
+            sendResponse(createResponse, res);
             break;
         case "start_live_break":
+            if (liveBreakId !== undefined) {
+                const startResponse = await startLiveBreak(liveBreakId);
+                sendResponse(startResponse);
+            }
             break;
         case "stop_live_break":
+            if (liveBreakId !== undefined) {
+                const startResponse = await startLiveBreak(liveBreakId);
+                sendResponse(startResponse);
+            }
             break;
         case "get_live_breaks":
             break;
@@ -75,6 +81,7 @@ app.get('/', async function (req, res) {
 
 //testCreate();
 //testCreateChannel();
+testDeleteChannel();
 
 async function testCreate() {
     let responseData = await createLiveBreak("dexter");
@@ -88,7 +95,9 @@ async function testCreate() {
     //console.log(result);
 }
 
-
+async function testDeleteChannel() {
+    await deleteChannel("arn:aws:ivs:us-east-1:730612361502:channel/u4lcn37IvRK5");
+}
 async function createLiveBreak(userId, startDate) {
     //Creating a live break also creates a channel
     try {
@@ -98,6 +107,7 @@ async function createLiveBreak(userId, startDate) {
         liveBreak.set("playbackUrl", channel.playbackUrl);
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
+        liveBreak.set("arn", channel.arn);
         liveBreak.set("isLive", false);
         if (startDate !== undefined) {
             liveBreak.set("startDate", startDate);
@@ -117,10 +127,20 @@ async function createLiveBreak(userId, startDate) {
     }
 }
 
-async function startLiveBreak(liveBreak) {
-    //1.check if user has channel
-    //2. create channel if none exists
+async function startLiveBreak(liveBreakId) {
+    let liveBreak = new LiveBreak();
+    liveBreak.id = liveBreakId;
     liveBreak.set("isLive", true);
+    try {
+        await liveBreak.save();
+        return {
+            message: "success"
+        }
+    } catch (e) {
+        return {
+            message: "failed: " + e
+        }
+    }
 }
 
 async function testCreateChannel() {
@@ -148,10 +168,12 @@ async function createChannel(userId) {
         const playbackUrl = data.channel.playbackUrl;
         const streamKey = data.streamKey.value;
         const ingestServer = "rtmps://" + data.channel.ingestEndpoint + ":443/app/";
+        const arn = data.channel.arn;
         return {
             playbackUrl: playbackUrl,
             streamKey: streamKey,
-            ingestServer: ingestServer
+            ingestServer: ingestServer,
+            arn: arn
         }
     } catch (error) {
         // error handling.
@@ -160,11 +182,40 @@ async function createChannel(userId) {
     }
 }
 
-async function deleteChannel() {
-
+async function deleteChannel(arn) {
+    const params = {
+        "arn": arn
+    };
+    const command = new DeleteChannelCommand(params)
+    const client = new IvsClient({ region: "us-east-1" });
+    try {
+        const data = await client.send(command);
+        console.log(data);
+    } catch (e) {
+        console.log(e);
+    }
 }
 
-async function stopLiveBreak() {
+async function deleteStreamKey(arn) {
+    const params = {
+        "arn": arn
+    };
+    const command = new DeleteChannelCommand(params)
+    const client = new IvsClient({ region: "us-east-1" });
+    try {
+        const data = await client.send(command);
+        console.log(data);
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+async function stopLiveStream() {
+    //delete stream key from channel
+
+    //delete the channel
+
+    //turn off stream
 
 }
 
