@@ -5,13 +5,9 @@ const { IvsClient, BatchGetChannelCommand, CreateChannelCommand, ListChannelsCom
 const params = {
     /** input parameters */
 };
-const command = new ListChannelsCommand(params);
-const createChannelCommand = new CreateChannelCommand(params)
 
 const key = "AKIA2UG7D5EPOIK3KBBH";
 const secret = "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";
-
-
 
 const http = require('http');
 const qs = require('querystring');
