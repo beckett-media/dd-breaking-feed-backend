@@ -27,6 +27,9 @@ Parse.initialize(PARSE_APP_ID, '', PARSE_MASTER_KEY);
 Parse.serverURL = PARSE_SERVER_URL;
 Parse.useMasterKey = true;
 
+app.use(bodyParser.urlencoded({extended: false}));
+app.use(bodyParser.json());
+
 http.createServer(app).listen(1201);
 function sendResponse(data, res){
     let response = {
