@@ -1,0 +1,9 @@
+{
+  "name": "live-breaking-api",
+  "version": "1.0.0",
+  "dependencies": {
+    "@aws-sdk/client-ivs": "^3.45.0",
+    "aws-sdk": "^2.1048.0",
+    "request-promise-native": "^1.0.9"
+  }
+}
