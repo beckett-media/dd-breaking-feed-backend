@@ -17,6 +17,7 @@ const request = require('request-promise-native');
 const Auction = Parse.Object.extend("Auction");
 const LiveBreak = Parse.Object.extend("LiveBreak");
 const SaleItem = Parse.Object.extend("SaleItem");
+const ChatMessage = Parse.Object.extend("ChatMessage");
 
 const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
 const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
@@ -294,6 +295,14 @@ async function getLiveBreaks(page) {
     } catch (error) {
         throw new Error(error.message);
     }
+}
+
+async function sendStreamChatMessage() {
+    let chatMessage
+}
+
+async function reportStreamChatMessage() {
+
 }
 
 async function canUserStream() {
