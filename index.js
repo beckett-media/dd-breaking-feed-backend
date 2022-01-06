@@ -131,7 +131,8 @@ async function createLiveBreak(userId, startDate) {
             await liveBreak.save();
             return {
                 ingestServer: channel.ingestServer,
-                streamKey: channel.streamKey
+                streamKey: channel.streamKey,
+                liveBreakId: liveBreak.id
             };
         } catch (e) {
             console.log("Error creating channel: " + e);
