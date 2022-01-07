@@ -304,8 +304,6 @@ async function stopLiveStream(arn, liveBreakId) {
     }
 }
 
-//getLiveBreaks();
-
 async function getLiveBreaks(page) {
     const pageLength = 20;
     let query = new Parse.Query('LiveBreak');
@@ -369,30 +367,6 @@ async function getChatMessages(payload) {
     }
 }
 
-async function testChatMessage() {
-    let payload = {
-
-    };
-    let response = sendChatMessage()
-    const date = new Date();
-    let liveBreak = new LiveBreak();
-    liveBreak.id = "v909XNKIOc";
-    let chatMessage = new ChatMessage();
-    chatMessage.set("userId", "dexter");
-    chatMessage.set("userName", "dexter");
-    chatMessage.set("message", "Yo this app is dope!");
-    chatMessage.set("liveBreak", liveBreak);
-    chatMessage.set("date", date);
-    try {
-        await chatMessage.save();
-        return {
-            status: "success"
-        };
-    } catch (e) {
-        console.log("Error sending chat message: " + e);
-        throw new Error("Error sending chat message: " + e);
-    }
-}
 async function sendChatMessage(payload) {
     const date = new Date();
     let liveBreak = new LiveBreak();
