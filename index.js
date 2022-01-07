@@ -3,9 +3,6 @@ let app = require('express')();
 const AWS = require('aws-sdk');
 const { IvsClient, BatchGetChannelCommand, CreateChannelCommand, ListChannelsCommand, StopStreamCommand, DeleteChannelCommand, GetChannelCommand, DeleteStreamKeyCommand } = require("@aws-sdk/client-ivs");
 
-const key = "AKIA2UG7D5EPOIK3KBBH";
-const secret = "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";
-
 const http = require('http');
 const qs = require('querystring');
 const fs = require('fs');
