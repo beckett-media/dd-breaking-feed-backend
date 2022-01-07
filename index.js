@@ -50,6 +50,7 @@ app.post('/api', async function(req, res) {
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
+    const chatMessage = req.body.chatMessage;
     if (userId === undefined) {
         sendResponse({status: "error", message: "Invalid authentication."}, res);
     }
@@ -84,6 +85,37 @@ app.post('/api', async function(req, res) {
             const liveBreaksResponse = await getLiveBreaks(page);
             sendResponse(liveBreaksResponse, res);
             break;
+        case "send_chat_message":
+            if (liveBreakId !== undefined && userId !== undefined && chatMessage !== undefined) {
+                let payload = {
+                    liveBreakId: liveBreakId,
+                    userId: userId,
+                    chatMessage: chatMessage
+                };
+                const sendChatResponse = await sendChatMessage(payload);
+                sendResponse(sendChatResponse, res);
+            } else {
+                const error = {
+                    message: "Invalid parameters provided."
+                }
+                sendResponse(error, res);
+            }
+            break;
+        case "get_chat_messages":
+            if (liveBreakId !== undefined && userId !== undefined) {
+                let payload = {
+                    liveBreakId: liveBreakId,
+                    userId: userId
+                };
+                const chatMessagesResponse = await getChatMessages(payload);
+                sendResponse(chatMessagesResponse, res);
+            } else {
+                const error = {
+                    message: "Invalid parameters provided."
+                }
+                sendResponse(error, res);
+            }
+            break;
         default:
             break;
     }
@@ -97,7 +129,8 @@ app.get('/', async function (req, res) {
 //testCreate();
 //testCreateChannel();
 //testDeleteChannel();
-
+//testChatMessage();
+testGetChatMessages();
 async function testCreate() {
     let responseData = await createLiveBreak("dexter");
     console.log(responseData);
@@ -297,8 +330,91 @@ async function getLiveBreaks(page) {
     }
 }
 
-async function sendStreamChatMessage() {
-    let chatMessage
+async function testGetChatMessages() {
+    let payload = {
+        page: 1,
+        liveBreakId: "v909XNKIOc"
+    };
+    let response = getChatMessages(payload);
+}
+
+async function getChatMessages(payload) {
+    let liveBreak = new LiveBreak();
+    const userId = payload.userId;
+    const page = payload.page;
+    liveBreak.id = payload.liveBreakId;
+
+    const pageLength = 20;
+    let query = new Parse.Query('ChatMessage');
+    query.equalTo("liveBreak", liveBreak);
+    query._limit = pageLength;
+    query.descending("createdAt");
+    //Example: page 1 == first 20 results
+    if (page !== undefined) {
+        if (page > 1) {
+            const skipCount = (page - 1) * pageLength;
+            query.skip(skipCount);
+        }
+    }
+    try {
+        let queryResult = await query.find( {useMasterKey: true});
+        let messages = queryResult.map(function(chatMessage) {
+            let liveBreakId = chatMessage.get("liveBreak").id;
+            chatMessage.set("liveBreakId", liveBreakId);
+            return chatMessage.toJSON();
+        });
+        return (messages);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
+
+async function testChatMessage() {
+    let payload = {
+
+    };
+    let response = sendChatMessage()
+    const date = new Date();
+    let liveBreak = new LiveBreak();
+    liveBreak.id = "v909XNKIOc";
+    let chatMessage = new ChatMessage();
+    chatMessage.set("userId", "dexter");
+    chatMessage.set("userName", "dexter");
+    chatMessage.set("message", "Yo this app is dope!");
+    chatMessage.set("liveBreak", liveBreak);
+    chatMessage.set("date", date);
+    try {
+        await chatMessage.save();
+        return {
+            status: "success"
+        };
+    } catch (e) {
+        console.log("Error sending chat message: " + e);
+        throw new Error("Error sending chat message: " + e);
+    }
+}
+async function sendChatMessage(payload) {
+    const date = new Date();
+    let liveBreak = new LiveBreak();
+    const userId = payload.userId;
+    const message = payload.chatMessage;
+    liveBreak.id = payload.liveBreakId;
+
+    let chatMessage = new ChatMessage();
+    chatMessage.set("userId", userId);
+    chatMessage.set("userName", userId);
+    chatMessage.set("chatMessage", message);
+    chatMessage.set("liveBreak", liveBreak);
+    chatMessage.set("date", date);
+    try {
+        await chatMessage.save();
+        return {
+            status: "success"
+        };
+    } catch (e) {
+        console.log("Error sending chat message: " + e);
+        throw new Error("Error sending chat message: " + e);
+    }
 }
 
 async function reportStreamChatMessage() {
