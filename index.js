@@ -165,11 +165,8 @@ async function createLiveBreak(userId, startDate) {
         }
         try {
             await liveBreak.save();
-            return {
-                ingestServer: channel.ingestServer,
-                streamKey: channel.streamKey,
-                liveBreakId: liveBreak.id
-            };
+            liveBreak.set("liveBreakId", liveBreak.id);
+            return liveBreak.toJSON();
         } catch (e) {
             console.log("Error creating channel: " + e);
             throw new Error("Error creating live stream: " + e);
@@ -193,7 +190,7 @@ async function updateLiveBreak(payload) {
         if (liveBreak !== undefined) {
             if (startDateTimestamp !== undefined) {
                 //let startDate = new Date(1638097200  * 1000);
-                let startDate = new Date(startDateTimestamp  * 1000);
+                let startDate = new Date(startDateTimestamp);
                 liveBreak.set("startDate", startDate);
             }
             if (liveBreakTitle !== undefined) {
