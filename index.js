@@ -151,7 +151,7 @@ async function testDeleteChannel() {
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
     let userId = payload.userId;
-    let startDate = payload.startDate;
+    let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
         let channel = await createChannel(userId);
@@ -164,7 +164,8 @@ async function createLiveBreak(payload) {
         liveBreak.set("ingestServer", channel.ingestServer);
         liveBreak.set("arn", channel.arn);
         liveBreak.set("isLive", false);
-        if (startDate !== undefined) {
+        if (startDateTimestamp !== undefined) {
+            let startDate = new Date(startDateTimestamp);
             liveBreak.set("startDate", startDate);
         }
         try {
