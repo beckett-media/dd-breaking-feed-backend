@@ -54,7 +54,7 @@ app.post('/api', async function(req, res) {
     }
     switch (action) {
         case "create_live_break":
-            const createResponse = await createLiveBreak(userId, startTime);
+            const createResponse = await createLiveBreak(req.body);
             sendResponse(createResponse, res);
             break;
         case "update_live_break":
@@ -148,11 +148,15 @@ async function testCreate() {
 async function testDeleteChannel() {
     await deleteChannel("arn:aws:ivs:us-east-1:730612361502:channel/u4lcn37IvRK5");
 }
-async function createLiveBreak(userId, startDate) {
+async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
+    let userId = payload.userId;
+    let startDate = payload.startDate;
+    let title = payload.title;
     try {
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
+        liveBreak.set("title", title);
         liveBreak.set("userId", userId);
         liveBreak.set("sellerId", userId);
         liveBreak.set("playbackUrl", channel.playbackUrl);
