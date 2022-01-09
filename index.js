@@ -54,8 +54,12 @@ app.post('/api', async function(req, res) {
     }
     switch (action) {
         case "create_live_break":
-            const createResponse = await createLiveBreak(userId, startTime);
+            const createResponse = await createLiveBreak(req.body);
             sendResponse(createResponse, res);
+            break;
+        case "update_live_break":
+            const updateBreakResponse = await updateLiveBreak(req.body);
+            sendResponse(updateBreakResponse, res);
             break;
         case "start_live_break":
             if (liveBreakId !== undefined) {
@@ -144,11 +148,15 @@ async function testCreate() {
 async function testDeleteChannel() {
     await deleteChannel("arn:aws:ivs:us-east-1:730612361502:channel/u4lcn37IvRK5");
 }
-async function createLiveBreak(userId, startDate) {
+async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
+    let userId = payload.userId;
+    let startDate = payload.startDate;
+    let title = payload.title;
     try {
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
+        liveBreak.set("title", title);
         liveBreak.set("userId", userId);
         liveBreak.set("sellerId", userId);
         liveBreak.set("playbackUrl", channel.playbackUrl);
@@ -161,11 +169,8 @@ async function createLiveBreak(userId, startDate) {
         }
         try {
             await liveBreak.save();
-            return {
-                ingestServer: channel.ingestServer,
-                streamKey: channel.streamKey,
-                liveBreakId: liveBreak.id
-            };
+            liveBreak.set("liveBreakId", liveBreak.id);
+            return liveBreak.toJSON();
         } catch (e) {
             console.log("Error creating channel: " + e);
             throw new Error("Error creating live stream: " + e);
@@ -173,6 +178,37 @@ async function createLiveBreak(userId, startDate) {
     } catch (e) {
         console.log("Error creating channel: " + e);
         throw new Error("Error creating channel: " + e);
+    }
+}
+
+async function updateLiveBreak(payload) {
+    const startDateTimestamp = payload.startDate; //UNIX Timestamp
+    const liveBreakId = payload.liveBreakId;
+    const liveBreakTitle = payload.title;
+    if (liveBreakId === undefined) {
+        console.log("Missing liveStreamId.");
+        throw new Error("Missing liveStreamId.");
+    } else {
+        //Fetch live break object
+        let liveBreak = await getLiveBreak(liveBreakId, true);
+        if (liveBreak !== undefined) {
+            if (startDateTimestamp !== undefined) {
+                //let startDate = new Date(1638097200  * 1000);
+                let startDate = new Date(startDateTimestamp);
+                liveBreak.set("startDate", startDate);
+            }
+            if (liveBreakTitle !== undefined) {
+                liveBreak.set("title", liveBreakTitle);
+            }
+            try {
+                await liveBreak.save();
+                return liveBreak.toJSON();
+            } catch (e) {
+                throw new Error(e.message);
+            }
+        } else {
+            throw new Error("Could not find LiveBreak.");
+        }
     }
 }
 
@@ -325,6 +361,30 @@ async function getLiveBreaks(page) {
         throw new Error(error.message);
     }
 }
+
+async function getLiveBreak(liveBreakId, internalUsage) {
+    let query = new Parse.Query('LiveBreak');
+    query.equalTo("objectId", liveBreakId);
+    try {
+        let queryResult = await query.find( {useMasterKey: true});
+        //If internalUsage is true, return the full fat object. If for the client return JSON.
+        if (internalUsage === true) {
+            let liveBreak = queryResult[0];
+            if (liveBreak !== undefined) {
+                return liveBreak;
+            }
+            return undefined;
+        } else {
+            let breaks = queryResult.map(function(liveBreak) {
+                return liveBreak.toJSON();
+            });
+            return (breaks);
+        }
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
+
 
 async function testGetChatMessages() {
     let payload = {
