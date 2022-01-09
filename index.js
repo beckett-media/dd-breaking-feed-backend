@@ -44,6 +44,7 @@ app.post('/api', async function(req, res) {
     //
     // }
     const userId = req.body.userId;
+    const startDate = req.body.startDate; //UNIX Timestamp
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
@@ -53,7 +54,7 @@ app.post('/api', async function(req, res) {
     }
     switch (action) {
         case "create_live_break":
-            const createResponse = await createLiveBreak(userId);
+            const createResponse = await createLiveBreak(userId, startTime);
             sendResponse(createResponse, res);
             break;
         case "start_live_break":
@@ -127,7 +128,7 @@ app.get('/', async function (req, res) {
 //testCreateChannel();
 //testDeleteChannel();
 //testChatMessage();
-testGetChatMessages();
+//testGetChatMessages();
 async function testCreate() {
     let responseData = await createLiveBreak("dexter");
     console.log(responseData);
