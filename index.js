@@ -44,7 +44,6 @@ app.post('/api', async function(req, res) {
     //
     // }
     const userId = req.body.userId;
-    const startDate = req.body.startDate; //UNIX Timestamp
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
