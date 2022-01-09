@@ -164,7 +164,7 @@ async function createLiveBreak(payload) {
         liveBreak.set("arn", channel.arn);
         liveBreak.set("isLive", false);
         if (startDateTimestamp !== undefined) {
-            let startDate = new Date(startDateTimestamp);
+            let startDate = new Date(startDateTimestamp * 1000);
             liveBreak.set("startDate", startDate);
         }
         try {
