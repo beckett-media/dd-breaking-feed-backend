@@ -313,7 +313,9 @@ async function deleteStreamKey(arn) {
     }
 }
 
-async function stopLiveStream(arn, liveBreakId) {
+async function stopLiveStream(liveBreakId) {
+    let liveBreak = await getLiveBreak(liveBreakId, true);
+    let arn = liveBreak.get("arn");
     const stopTime = new Date();
     const params = {
         "channelArn": arn
@@ -340,8 +342,6 @@ async function stopLiveStream(arn, liveBreakId) {
         throw new Error(e);
     }
     //turn off stream in database
-    let liveBreak = new LiveBreak();
-    liveBreak.id = liveBreakId;
     liveBreak.set("isLive", false);
     liveBreak.set("stopTime", stopTime);
     try {
