@@ -255,7 +255,7 @@ async function testCreateChannel() {
 
 async function createChannel(userId) {
     const params = {
-        "authorized": true,
+        "authorized": false,
         "latencyMode": "LOW",
         "name": userId,
         "type": "STANDARD"
