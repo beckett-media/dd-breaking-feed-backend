@@ -357,16 +357,16 @@ async function getLiveBreaks(page) {
     let queryForLive = new Parse.Query('LiveBreak');
     queryForLive.equalTo("isLive", true);
     queryForLive.descending("startTime");
-    //queryForLive._limit = pageLength;
 
     let queryForScheduled = new Parse.Query('LiveBreak');
     queryForScheduled.equalTo("isLive", false);
     queryForScheduled.exists("startDate");
     queryForScheduled.doesNotExist("startTime");
     queryForScheduled.descending("startTime");
-    //queryForScheduled._limit = pageLength;
     //Example: page 1 == first 20 results
+
     const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
+    mainQuery._limit = pageLength;
     if (page !== undefined) {
         if (page > 1) {
             const skipCount = (page - 1) * pageLength;
