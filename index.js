@@ -314,7 +314,7 @@ async function deleteStreamKey(arn) {
         throw new Error("Failed to delete stream key: " + e);
     }
 }
-
+stopLiveStream("H1gVGMAIQT");
 async function stopLiveStream(liveBreakId) {
     let liveBreak = await getLiveBreak(liveBreakId, true);
     let arn = liveBreak.get("arn");
@@ -329,13 +329,15 @@ async function stopLiveStream(liveBreakId) {
         console.log(data);
     } catch (e) {
         console.log(e);
-        throw new Error(e);
+        if (e.name !== "ChannelNotBroadcasting") {
+            throw new Error(e);
+        }
     }
     //delete stream key from channel
     try {
         await deleteStreamKey(arn);
     } catch (e) {
-        throw new Error(e);
+        //throw new Error(e);
     }
     //delete the channel
     try {
