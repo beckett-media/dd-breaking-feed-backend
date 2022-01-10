@@ -400,11 +400,9 @@ async function getSavedUserBreak(userId) {
             let startDate = liveBreak.get("startDate");
             if (startDate !== undefined) {
                 let dateTimeStamp = Math.floor(new Date(startDate).getTime() / 1000);
-                liveBreak.set("startDate",dateTimeStamp); //startDate will pass back to the client unix timestamp in seconds
+                liveBreak.set("startDate", Number(dateTimeStamp)); //startDate will pass back to the client unix timestamp in seconds
             }
-            let returnArray = [];
-            returnArray.push(liveBreak.toJSON());
-            return returnArray;
+            return liveBreak.toJSON();
         });
         return (breaks);
     } catch (error) {
