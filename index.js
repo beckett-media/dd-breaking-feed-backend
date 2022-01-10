@@ -314,7 +314,7 @@ async function deleteStreamKey(arn) {
         throw new Error("Failed to delete stream key: " + e);
     }
 }
-stopLiveStream("H1gVGMAIQT");
+
 async function stopLiveStream(liveBreakId) {
     let liveBreak = await getLiveBreak(liveBreakId, true);
     let arn = liveBreak.get("arn");
