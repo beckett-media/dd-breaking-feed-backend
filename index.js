@@ -218,9 +218,7 @@ async function updateLiveBreak(payload) {
                 }
                 let returnArray = [];
                 returnArray.push(liveBreak.toJSON());
-                return {
-                    data: returnArray
-                }
+                return returnArray;
             } catch (e) {
                 throw new Error(e.message);
             }
