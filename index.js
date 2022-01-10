@@ -378,6 +378,9 @@ async function getLiveBreaks(page) {
     try {
         let queryResult = await mainQuery.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
+            const startDate = liveBreak.get("startDate");
+            const startDateTimestamp = startDate.getTime() / 1000;
+            liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
             return liveBreak.toJSON();
         });
         return (breaks);
@@ -399,7 +402,9 @@ async function getSavedUserBreak(userId) {
                 let dateTimeStamp = Math.floor(new Date(startDate).getTime() / 1000);
                 liveBreak.set("startDate",dateTimeStamp); //startDate will pass back to the client unix timestamp in seconds
             }
-            return liveBreak.toJSON();
+            let returnArray = [];
+            returnArray.push(liveBreak.toJSON());
+            return returnArray;
         });
         return (breaks);
     } catch (error) {
