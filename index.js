@@ -86,6 +86,10 @@ app.post('/api', async function(req, res) {
             const liveBreaksResponse = await getLiveBreaks(page);
             sendResponse(liveBreaksResponse, res);
             break;
+        case "get_saved_user_break":
+            const savedUserBreakResponse = await getSavedUserBreak(userId);
+            sendResponse(savedUserBreakResponse, res);
+            break;
         case "send_chat_message":
             if (liveBreakId !== undefined && userId !== undefined && chatMessage !== undefined) {
                 let payload = {
@@ -170,6 +174,9 @@ async function createLiveBreak(payload) {
         try {
             await liveBreak.save();
             liveBreak.set("liveBreakId", liveBreak.id);
+            if (startDateTimestamp !== undefined) {
+                liveBreak.set("startDate", startDateTimestamp); //startDate will pass back to the client unix timestamp in seconds
+            }
             return liveBreak.toJSON();
         } catch (e) {
             console.log("Error creating channel: " + e);
@@ -202,6 +209,10 @@ async function updateLiveBreak(payload) {
             }
             try {
                 await liveBreak.save();
+                liveBreak.set("liveBreakId", liveBreak.id);
+                if (startDateTimestamp !== undefined) {
+                    liveBreak.set("startDate", startDateTimestamp); //startDate will pass back to the client unix timestamp in seconds
+                }
                 return liveBreak.toJSON();
             } catch (e) {
                 throw new Error(e.message);
@@ -354,6 +365,27 @@ async function getLiveBreaks(page) {
     try {
         let queryResult = await query.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
+            return liveBreak.toJSON();
+        });
+        return (breaks);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
+
+async function getSavedUserBreak(userId) {
+    let query = new Parse.Query('LiveBreak');
+    query.equalTo("isLive", false);
+    query.equalTo("userId", userId);
+    query.doesNotExist("startTime"); //This stream has not gone live
+    try {
+        let queryResult = await query.find( {useMasterKey: true});
+        let breaks = queryResult.map(function(liveBreak) {
+            let startDate = liveBreak.get("startDate");
+            if (startDate !== undefined) {
+                let dateTimeStamp = Math.floor(new Date(startDate).getTime() / 1000);
+                liveBreak.set("startDate",dateTimeStamp); //startDate will pass back to the client unix timestamp in seconds
+            }
             return liveBreak.toJSON();
         });
         return (breaks);
