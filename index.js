@@ -189,7 +189,7 @@ async function createLiveBreak(payload) {
 }
 
 async function updateLiveBreak(payload) {
-    const startDateTimestamp = payload.startDate; //UNIX Timestamp
+    let startDateTimestamp = payload.startDate; //UNIX Timestamp
     const liveBreakId = payload.liveBreakId;
     const liveBreakTitle = payload.title;
     if (liveBreakId === undefined) {
@@ -203,6 +203,10 @@ async function updateLiveBreak(payload) {
                 //let startDate = new Date(1638097200  * 1000);
                 let startDate = new Date(startDateTimestamp);
                 liveBreak.set("startDate", startDate);
+            } else {
+                //There wasn't a timestamp sent in, check database for one and send in response.
+                let startDate = liveBreak.get("startDate");
+                startDateTimestamp = startDate.getTime() / 1000;
             }
             if (liveBreakTitle !== undefined) {
                 liveBreak.set("title", liveBreakTitle);
