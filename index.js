@@ -200,8 +200,7 @@ async function updateLiveBreak(payload) {
         let liveBreak = await getLiveBreak(liveBreakId, true);
         if (liveBreak !== undefined) {
             if (startDateTimestamp !== undefined) {
-                //let startDate = new Date(1638097200  * 1000);
-                let startDate = new Date(startDateTimestamp);
+                let startDate = new Date(startDateTimestamp * 1000);
                 liveBreak.set("startDate", startDate);
             } else {
                 //There wasn't a timestamp sent in, check database for one and send in response.
