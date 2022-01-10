@@ -177,7 +177,9 @@ async function createLiveBreak(payload) {
             if (startDateTimestamp !== undefined) {
                 liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
             }
-            return liveBreak.toJSON();
+            let returnArray = [];
+            returnArray.push(liveBreak.toJSON());
+            return returnArray;
         } catch (e) {
             console.log("Error creating channel: " + e);
             throw new Error("Error creating live stream: " + e);
