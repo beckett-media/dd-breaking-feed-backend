@@ -214,7 +214,7 @@ async function updateLiveBreak(payload) {
                 await liveBreak.save();
                 liveBreak.set("liveBreakId", liveBreak.id);
                 if (startDateTimestamp !== undefined) {
-                    liveBreak.set("startDate", startDateTimestamp); //startDate will pass back to the client unix timestamp in seconds
+                    liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
                 }
                 let returnArray = [];
                 returnArray.push(liveBreak.toJSON());
