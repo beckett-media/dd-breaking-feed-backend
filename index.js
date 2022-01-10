@@ -354,19 +354,27 @@ async function stopLiveStream(arn, liveBreakId) {
 
 async function getLiveBreaks(page) {
     const pageLength = 20;
-    let query = new Parse.Query('LiveBreak');
-    query.equalTo("isLive", true);
-    query.descending("startTime");
-    query._limit = pageLength;
+    let queryForLive = new Parse.Query('LiveBreak');
+    queryForLive.equalTo("isLive", true);
+    queryForLive.descending("startTime");
+    //queryForLive._limit = pageLength;
+
+    let queryForScheduled = new Parse.Query('LiveBreak');
+    queryForScheduled.equalTo("isLive", false);
+    queryForScheduled.exists("startDate");
+    queryForScheduled.doesNotExist("startTime");
+    queryForScheduled.descending("startTime");
+    //queryForScheduled._limit = pageLength;
     //Example: page 1 == first 20 results
+    const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
     if (page !== undefined) {
         if (page > 1) {
             const skipCount = (page - 1) * pageLength;
-            query.skip(skipCount);
+            mainQuery.skip(skipCount);
         }
     }
     try {
-        let queryResult = await query.find( {useMasterKey: true});
+        let queryResult = await mainQuery.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
             return liveBreak.toJSON();
         });
