@@ -95,7 +95,8 @@ app.post('/api', async function(req, res) {
                 let payload = {
                     liveBreakId: liveBreakId,
                     userId: userId,
-                    chatMessage: chatMessage
+                    chatMessage: chatMessage,
+                    userName: req.body.userName
                 };
                 const sendChatResponse = await sendChatMessage(payload);
                 sendResponse(sendChatResponse, res);
