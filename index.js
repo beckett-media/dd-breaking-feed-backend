@@ -486,12 +486,13 @@ async function sendChatMessage(payload) {
     const date = new Date();
     let liveBreak = new LiveBreak();
     const userId = payload.userId;
+    const userName = payload.userName;
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
 
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
-    chatMessage.set("userName", userId);
+    chatMessage.set("userName", userName);
     chatMessage.set("chatMessage", message);
     chatMessage.set("liveBreak", liveBreak);
     chatMessage.set("date", date);
