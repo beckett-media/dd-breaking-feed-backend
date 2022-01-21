@@ -469,7 +469,10 @@ async function getChatMessages(payload) {
     try {
         let queryResult = await query.find( {useMasterKey: true});
         let messages = queryResult.map(function(chatMessage) {
+            let date = chatMessage.get("date");
+            let unixDate = date.getTime() / 1000;
             let liveBreakId = chatMessage.get("liveBreak").id;
+            chatMessage.set("date", unixDate);
             chatMessage.set("liveBreakId", liveBreakId);
             return chatMessage.toJSON();
         });
