@@ -383,8 +383,10 @@ async function getLiveBreaks(page) {
         let queryResult = await mainQuery.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
             const startDate = liveBreak.get("startDate");
-            const startDateTimestamp = startDate.getTime() / 1000;
-            liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
+            if (startDate !== undefined) {
+                const startDateTimestamp = startDate.getTime() / 1000;
+                liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
+            }
             return liveBreak.toJSON();
         });
         return (breaks);
