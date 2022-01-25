@@ -10,12 +10,14 @@ const bodyParser = require('body-parser');
 const request = require('request-promise-native');
 
 
+
 //Classes
 const Auction = Parse.Object.extend("Auction");
 const LiveBreak = Parse.Object.extend("LiveBreak");
 const SaleItem = Parse.Object.extend("SaleItem");
 const ChatMessage = Parse.Object.extend("ChatMessage");
 
+const DUE_DILLY_SERVER_URL = "https://api.duedilly.co";
 const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
 const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
 const PARSE_SERVER_URL = "https://breaking.duedilly.co/app";
@@ -155,6 +157,7 @@ async function testDeleteChannel() {
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
     let userId = payload.userId;
+    //let user = await getUser(payload);
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
@@ -518,4 +521,27 @@ async function canUserStream() {
 
 async function validToken(token) {
     return true;
+}
+
+//getUser();
+async function getUser(payload) {
+    const authToken = payload.authToken;
+    const appToken = payload.appToken;
+    const options = {
+        url: DUE_DILLY_SERVER_URL + '/user/user-details',
+        method: 'GET',
+        headers: {
+            'x-auth-token': authToken,
+            'x-app-token': appToken,
+            'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8'
+        }
+    }
+    try {
+        let body = await request(options);
+        const responseData = JSON.parse(body);
+        return responseData.data.user;
+    } catch (e) {
+        console.log(e);
+        return undefined;
+    }
 }
