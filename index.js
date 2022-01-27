@@ -124,10 +124,100 @@ app.post('/api', async function(req, res) {
                 sendResponse(error, res);
             }
             break;
+        case "create_sale_item":
+            try {
+                const response = await createSaleItem(req.body);
+                sendResponse(response, res);
+            } catch (e) {
+                sendResponse(e, res);
+            }
+            break;
+        case "get_break_sale_items":
+            if (liveBreakId !== undefined && userId !== undefined && sellerId) {
+                let payload = {
+                    liveBreakId: liveBreakId,
+                    userId: userId
+                };
+                const chatMessagesResponse = await getChatMessages(payload);
+                sendResponse(chatMessagesResponse, res);
+            } else {
+                const error = {
+                    message: "Invalid parameters provided."
+                }
+                sendResponse(error, res);
+            }
+            break;
+        case "update_sale_item":
+            break;
+        case "delete_sale_item":
+            break;
         default:
             break;
     }
 });
+
+async function createSaleItem(payload) {
+    const listedDate = new Date();
+    const liveBreakId = payload.liveBreakId;
+    const sellerId = payload.userId;
+    const itemName = payload.itemName;
+    const itemPrice = Number(payload.price);
+    if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && itemPrice !== undefined) {
+        let liveBreak = new LiveBreak();
+        liveBreak.id = liveBreakId;
+        let saleItem = new SaleItem();
+        saleItem.set("itemName", itemName);
+        saleItem.set("price", price);
+        saleItem.set("liveBreak", liveBreak);
+        saleItem.set("available", true);
+        saleItem.set("listedDate", listedDate);
+        try {
+            await saleItem.save();
+            return {
+                status: "success"
+            };
+        } catch (e) {
+            console.log("Error sending chat message: " + e);
+            throw new Error("Error sending chat message: " + e);
+        }
+    } else {
+        throw new Error("Invalid payload.");
+    }
+}
+
+async function getBreakSaleItems(payload) {
+    const liveBreakId = payload.liveBreakId;
+    let liveBreak = new LiveBreak();
+    liveBreak.id = liveBreakId;
+
+    let query = new Parse.Query('SaleItem');
+    query.equalTo("liveBreak", liveBreak);
+    query.descending("listedDate");
+
+
+    const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
+    mainQuery._limit = pageLength;
+    if (page !== undefined) {
+        if (page > 1) {
+            const skipCount = (page - 1) * pageLength;
+            mainQuery.skip(skipCount);
+        }
+    }
+    try {
+        let queryResult = await mainQuery.find( {useMasterKey: true});
+        let breaks = queryResult.map(function(liveBreak) {
+            const startDate = liveBreak.get("startDate");
+            if (startDate !== undefined) {
+                const startDateTimestamp = startDate.getTime() / 1000;
+                liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
+            }
+            return liveBreak.toJSON();
+        });
+        return (breaks);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
 
 app.get('/', async function (req, res) {
     const headers = req.headers;
