@@ -129,7 +129,10 @@ app.post('/api', async function(req, res) {
                 const response = await createSaleItem(req.body);
                 sendResponse(response, res);
             } catch (e) {
-                sendResponse(e, res);
+                const error = {
+                    message: e
+                }
+                sendResponse(error, res);
             }
             break;
         case "get_break_sale_items":
@@ -156,6 +159,7 @@ app.post('/api', async function(req, res) {
     }
 });
 
+createSaleItem()
 async function createSaleItem(payload) {
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
