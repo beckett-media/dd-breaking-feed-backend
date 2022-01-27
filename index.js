@@ -159,13 +159,14 @@ app.post('/api', async function(req, res) {
     }
 });
 
-createSaleItem()
+// createSaleItem({liveBreakId: "A8GBfQJ86B",
+// itemName: "Bark", i})
 async function createSaleItem(payload) {
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
     const sellerId = payload.userId;
     const itemName = payload.itemName;
-    const itemPrice = Number(payload.price);
+    const price = Number(payload.price);
     if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && itemPrice !== undefined) {
         let liveBreak = new LiveBreak();
         liveBreak.id = liveBreakId;
