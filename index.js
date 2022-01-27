@@ -182,8 +182,8 @@ async function createSaleItem(payload) {
                 status: "success"
             };
         } catch (e) {
-            console.log("Error sending chat message: " + e);
-            throw new Error("Error sending chat message: " + e);
+            console.log("Error creating sale item: " + e);
+            throw new Error("Error creating sale item: " + e);
         }
     } else {
         throw new Error("Invalid payload.");
