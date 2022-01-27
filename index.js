@@ -136,13 +136,13 @@ app.post('/api', async function(req, res) {
             }
             break;
         case "get_break_sale_items":
-            if (liveBreakId !== undefined && userId !== undefined && sellerId) {
+            if (liveBreakId !== undefined && userId !== undefined) {
                 let payload = {
                     liveBreakId: liveBreakId,
                     userId: userId
                 };
-                const chatMessagesResponse = await getChatMessages(payload);
-                sendResponse(chatMessagesResponse, res);
+                const saleItemsResponse = await getBreakSaleItems(payload);
+                sendResponse(saleItemsResponse, res);
             } else {
                 const error = {
                     message: "Invalid parameters provided."
@@ -195,31 +195,24 @@ async function getBreakSaleItems(payload) {
     const liveBreakId = payload.liveBreakId;
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
-
     let query = new Parse.Query('SaleItem');
     query.equalTo("liveBreak", liveBreak);
     query.descending("listedDate");
-
-
-    const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
-    mainQuery._limit = pageLength;
-    if (page !== undefined) {
-        if (page > 1) {
-            const skipCount = (page - 1) * pageLength;
-            mainQuery.skip(skipCount);
-        }
-    }
     try {
-        let queryResult = await mainQuery.find( {useMasterKey: true});
-        let breaks = queryResult.map(function(liveBreak) {
-            const startDate = liveBreak.get("startDate");
-            if (startDate !== undefined) {
-                const startDateTimestamp = startDate.getTime() / 1000;
-                liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
+        let queryResult = await query.find( {useMasterKey: true});
+        let saleItems = queryResult.map(function(saleItem) {
+            const listedDateObject = saleItem.get("listedDate");
+            const soldDateObject = saleItem.get("listedDate");
+            const listedDate = parseInt(listedDateObject.getTime() / 1000);
+            const soldDate = parseInt(soldDateObject.getTime() / 1000);
+
+            if (soldDate !== undefined) {
+                saleItem.set("soldDate", soldDate);
             }
-            return liveBreak.toJSON();
+            saleItem.set("listedDate", listedDate);
+            return saleItem.toJSON();
         });
-        return (breaks);
+        return (saleItems);
     } catch (error) {
         throw new Error(error.message);
     }
