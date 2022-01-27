@@ -167,7 +167,7 @@ async function createSaleItem(payload) {
     const sellerId = payload.userId;
     const itemName = payload.itemName;
     const price = Number(payload.price);
-    if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && itemPrice !== undefined) {
+    if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && price !== undefined) {
         let liveBreak = new LiveBreak();
         liveBreak.id = liveBreakId;
         let saleItem = new SaleItem();
