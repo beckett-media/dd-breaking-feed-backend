@@ -176,6 +176,7 @@ async function createSaleItem(payload) {
         saleItem.set("liveBreak", liveBreak);
         saleItem.set("available", true);
         saleItem.set("listedDate", listedDate);
+        saleItem.set("sellerId", sellerId);
         try {
             await saleItem.save();
             return {
