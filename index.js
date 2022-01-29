@@ -257,7 +257,7 @@ async function createLiveBreak(payload) {
         let profilePic = userObject.profilePicture;
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
-        if (profilePic !== '') {
+        if (profilePic !== undefined) {
             liveBreak.set("sellerImageUrl", profilePic);
         }
         liveBreak.set("title", title);
