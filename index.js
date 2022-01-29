@@ -625,8 +625,8 @@ async function validToken(token) {
 //getUser({appToken:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBOYW1lIjoiRENHUyIsImlhdCI6MTYwNzg2NDcwMX0.F_3ZTAs_7MbboyzrNCkg0oOyV3yIacP81wee8LPTHJw',
 //authToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2MWVhMzNiNWUwYzQ4MjdiNTBjMDQ0ZGIiLCJyb2xlIjoidXNlciIsImlhdCI6MTY0MjczODYxMywiZXhwIjoxNjQ1MzMwNjEzfQ.heV_V3nslt4ZOOdWBNtIHn6jHtFvkFm-TEQO3IujeBA'});
 async function getUser(payload) {
-    const authToken = payload.authToken;
-    const appToken = payload.appToken;
+    const authToken = payload.headers.authToken;
+    const appToken = payload.headers.appToken;
     const options = {
         url: DUE_DILLY_SERVER_URL + '/user/user-details',
         method: 'GET',
