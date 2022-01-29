@@ -625,6 +625,7 @@ async function validToken(token) {
 //getUser({appToken:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBOYW1lIjoiRENHUyIsImlhdCI6MTYwNzg2NDcwMX0.F_3ZTAs_7MbboyzrNCkg0oOyV3yIacP81wee8LPTHJw',
 //authToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2MWVhMzNiNWUwYzQ4MjdiNTBjMDQ0ZGIiLCJyb2xlIjoidXNlciIsImlhdCI6MTY0MjczODYxMywiZXhwIjoxNjQ1MzMwNjEzfQ.heV_V3nslt4ZOOdWBNtIHn6jHtFvkFm-TEQO3IujeBA'});
 async function getUser(payload) {
+    console.log("Get user payload: " + payload);
     const authToken = payload.headers.authToken;
     const appToken = payload.headers.appToken;
     const options = {
