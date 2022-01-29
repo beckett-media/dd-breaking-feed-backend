@@ -41,7 +41,6 @@ function sendResponse(data, res){
 app.post('/api', async function(req, res) {
     const appToken = req.headers['x-app-token'];
     const authToken = req.headers['x-auth-token'];
-    console.log("Auth token: " + token);
     //get auth token from header then check if its valid
     //const token = from header
     // if (await validToken()) {
