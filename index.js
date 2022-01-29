@@ -48,6 +48,7 @@ app.post('/api', async function(req, res) {
     // }
     let clientPayload = req.body;
     clientPayload["headers"] = {appToken: appToken, authToken: authToken};
+    console.log(JSON.stringify(clientPayload));
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
