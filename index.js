@@ -45,6 +45,8 @@ app.post('/api', async function(req, res) {
     // if (await validToken()) {
     //
     // }
+    let clientPayload = req.body;
+    clientPayload["headers"] = headers;
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
@@ -75,8 +77,8 @@ app.post('/api', async function(req, res) {
             break;
         case "stop_live_break":
             if (liveBreakId !== undefined) {
-                const startResponse = await stopLiveStream(liveBreakId);
-                sendResponse(startResponse);
+                const stopResponse = await stopLiveStream(liveBreakId);
+                sendResponse(stopResponse);
             } else {
                 const error = {
                     message: "Invalid liveBreakId provided."
@@ -250,6 +252,8 @@ async function createLiveBreak(payload) {
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
+        let userObject = await getUser(payload);
+        let profilePic = userObject.profilePicture;
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
         liveBreak.set("title", title);
@@ -259,6 +263,7 @@ async function createLiveBreak(payload) {
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
         liveBreak.set("arn", channel.arn);
+        liveBreak.set("sellerImageUrl", profilePic);
         liveBreak.set("isLive", false);
         if (startDateTimestamp !== undefined) {
             let startDate = new Date(startDateTimestamp * 1000);
@@ -576,6 +581,7 @@ async function getChatMessages(payload) {
 }
 
 async function sendChatMessage(payload) {
+    console.log(payload.headers);
     const date = new Date();
     let liveBreak = new LiveBreak();
     const userId = payload.userId;
@@ -612,7 +618,8 @@ async function validToken(token) {
     return true;
 }
 
-//getUser();
+//getUser({appToken:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBOYW1lIjoiRENHUyIsImlhdCI6MTYwNzg2NDcwMX0.F_3ZTAs_7MbboyzrNCkg0oOyV3yIacP81wee8LPTHJw',
+//authToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2MWVhMzNiNWUwYzQ4MjdiNTBjMDQ0ZGIiLCJyb2xlIjoidXNlciIsImlhdCI6MTY0MjczODYxMywiZXhwIjoxNjQ1MzMwNjEzfQ.heV_V3nslt4ZOOdWBNtIHn6jHtFvkFm-TEQO3IujeBA'});
 async function getUser(payload) {
     const authToken = payload.authToken;
     const appToken = payload.appToken;
