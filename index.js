@@ -39,8 +39,8 @@ function sendResponse(data, res){
 }
 
 app.post('/api', async function(req, res) {
-    const headers = req.headers;
-    const token = req.headers['x-auth-token'];
+    const appToken = req.headers['x-app-token'];
+    const authToken = req.headers['x-auth-token'];
     console.log("Auth token: " + token);
     //get auth token from header then check if its valid
     //const token = from header
@@ -48,7 +48,7 @@ app.post('/api', async function(req, res) {
     //
     // }
     let clientPayload = req.body;
-    clientPayload["headers"] = headers;
+    clientPayload["headers"] = {appToken: appToken, authToken: authToken};
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
