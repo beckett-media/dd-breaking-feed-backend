@@ -57,11 +57,11 @@ app.post('/api', async function(req, res) {
     }
     switch (action) {
         case "create_live_break":
-            const createResponse = await createLiveBreak(req.body);
+            const createResponse = await createLiveBreak(clientPayload);
             sendResponse(createResponse, res);
             break;
         case "update_live_break":
-            const updateBreakResponse = await updateLiveBreak(req.body);
+            const updateBreakResponse = await updateLiveBreak(clientPayload);
             sendResponse(updateBreakResponse, res);
             break;
         case "start_live_break":
@@ -257,6 +257,9 @@ async function createLiveBreak(payload) {
         let profilePic = userObject.profilePicture;
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
+        if (profilePic !== '') {
+            liveBreak.set("sellerImageUrl", profilePic);
+        }
         liveBreak.set("title", title);
         liveBreak.set("userId", userId);
         liveBreak.set("sellerId", userId);
@@ -264,7 +267,6 @@ async function createLiveBreak(payload) {
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
         liveBreak.set("arn", channel.arn);
-        liveBreak.set("sellerImageUrl", profilePic);
         liveBreak.set("isLive", false);
         if (startDateTimestamp !== undefined) {
             let startDate = new Date(startDateTimestamp * 1000);
