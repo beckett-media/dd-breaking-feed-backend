@@ -40,7 +40,7 @@ function sendResponse(data, res){
 
 app.post('/api', async function(req, res) {
     const headers = req.headers;
-    console.log("HEADERS: " + headers);
+    console.log("HEADERS: " + headers.x-auth-token);
     //get auth token from header then check if its valid
     //const token = from header
     // if (await validToken()) {
