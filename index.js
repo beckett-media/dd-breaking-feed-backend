@@ -39,12 +39,16 @@ function sendResponse(data, res){
 }
 
 app.post('/api', async function(req, res) {
-    const headers = req.headers;
+    const appToken = req.headers['x-app-token'];
+    const authToken = req.headers['x-auth-token'];
     //get auth token from header then check if its valid
     //const token = from header
     // if (await validToken()) {
     //
     // }
+    let clientPayload = req.body;
+    clientPayload["headers"] = {appToken: appToken, authToken: authToken};
+    console.log(JSON.stringify(clientPayload));
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
@@ -55,11 +59,11 @@ app.post('/api', async function(req, res) {
     }
     switch (action) {
         case "create_live_break":
-            const createResponse = await createLiveBreak(req.body);
+            const createResponse = await createLiveBreak(clientPayload);
             sendResponse(createResponse, res);
             break;
         case "update_live_break":
-            const updateBreakResponse = await updateLiveBreak(req.body);
+            const updateBreakResponse = await updateLiveBreak(clientPayload);
             sendResponse(updateBreakResponse, res);
             break;
         case "start_live_break":
@@ -75,8 +79,8 @@ app.post('/api', async function(req, res) {
             break;
         case "stop_live_break":
             if (liveBreakId !== undefined) {
-                const startResponse = await stopLiveStream(liveBreakId);
-                sendResponse(startResponse);
+                const stopResponse = await stopLiveStream(liveBreakId);
+                sendResponse(stopResponse);
             } else {
                 const error = {
                     message: "Invalid liveBreakId provided."
@@ -98,7 +102,8 @@ app.post('/api', async function(req, res) {
                     liveBreakId: liveBreakId,
                     userId: userId,
                     chatMessage: chatMessage,
-                    userName: req.body.userName
+                    userName: req.body.userName,
+                    headers: req.headers
                 };
                 const sendChatResponse = await sendChatMessage(payload);
                 sendResponse(sendChatResponse, res);
@@ -124,10 +129,99 @@ app.post('/api', async function(req, res) {
                 sendResponse(error, res);
             }
             break;
+        case "create_sale_item":
+            try {
+                const response = await createSaleItem(req.body);
+                sendResponse(response, res);
+            } catch (e) {
+                const error = {
+                    message: e
+                }
+                sendResponse(error, res);
+            }
+            break;
+        case "get_break_sale_items":
+            if (liveBreakId !== undefined && userId !== undefined) {
+                let payload = {
+                    liveBreakId: liveBreakId,
+                    userId: userId
+                };
+                const saleItemsResponse = await getBreakSaleItems(payload);
+                sendResponse(saleItemsResponse, res);
+            } else {
+                const error = {
+                    message: "Invalid parameters provided."
+                }
+                sendResponse(error, res);
+            }
+            break;
+        case "update_sale_item":
+            break;
+        case "delete_sale_item":
+            break;
         default:
             break;
     }
 });
+
+// createSaleItem({liveBreakId: "A8GBfQJ86B",
+// itemName: "Bark", i})
+async function createSaleItem(payload) {
+    const listedDate = new Date();
+    const liveBreakId = payload.liveBreakId;
+    const sellerId = payload.userId;
+    const itemName = payload.itemName;
+    const price = Number(payload.price);
+    if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && price !== undefined) {
+        let liveBreak = new LiveBreak();
+        liveBreak.id = liveBreakId;
+        let saleItem = new SaleItem();
+        saleItem.set("itemName", itemName);
+        saleItem.set("price", price);
+        saleItem.set("liveBreak", liveBreak);
+        saleItem.set("available", true);
+        saleItem.set("listedDate", listedDate);
+        saleItem.set("sellerId", sellerId);
+        try {
+            await saleItem.save();
+            return {
+                status: "success"
+            };
+        } catch (e) {
+            console.log("Error creating sale item: " + e);
+            throw new Error("Error creating sale item: " + e);
+        }
+    } else {
+        throw new Error("Invalid payload.");
+    }
+}
+
+async function getBreakSaleItems(payload) {
+    const liveBreakId = payload.liveBreakId;
+    let liveBreak = new LiveBreak();
+    liveBreak.id = liveBreakId;
+    let query = new Parse.Query('SaleItem');
+    query.equalTo("liveBreak", liveBreak);
+    query.descending("listedDate");
+    try {
+        let queryResult = await query.find( {useMasterKey: true});
+        let saleItems = queryResult.map(function(saleItem) {
+            const listedDateObject = saleItem.get("listedDate");
+            const soldDateObject = saleItem.get("listedDate");
+            const listedDate = parseInt(listedDateObject.getTime() / 1000);
+            const soldDate = parseInt(soldDateObject.getTime() / 1000);
+
+            if (soldDate !== undefined) {
+                saleItem.set("soldDate", soldDate);
+            }
+            saleItem.set("listedDate", listedDate);
+            return saleItem.toJSON();
+        });
+        return (saleItems);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
 
 app.get('/', async function (req, res) {
     const headers = req.headers;
@@ -156,13 +250,20 @@ async function testDeleteChannel() {
 }
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
+    // console.log("Live break paylaod " + payload);
     let userId = payload.userId;
     //let user = await getUser(payload);
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
+        let userObject = await getUser(payload);
+        console.log('USER: ' + userObject);
+        let profilePic = userObject.profilePicture;
         let channel = await createChannel(userId);
         let liveBreak = new LiveBreak();
+        if (profilePic !== undefined) {
+            liveBreak.set("sellerImageUrl", profilePic);
+        }
         liveBreak.set("title", title);
         liveBreak.set("userId", userId);
         liveBreak.set("sellerId", userId);
@@ -487,6 +588,7 @@ async function getChatMessages(payload) {
 }
 
 async function sendChatMessage(payload) {
+    console.log(payload.headers);
     const date = new Date();
     let liveBreak = new LiveBreak();
     const userId = payload.userId;
@@ -523,10 +625,10 @@ async function validToken(token) {
     return true;
 }
 
-//getUser();
 async function getUser(payload) {
-    const authToken = payload.authToken;
-    const appToken = payload.appToken;
+    //console.log("Get user payload: " + payload);
+    const authToken = payload.headers.authToken;
+    const appToken = payload.headers.appToken;
     const options = {
         url: DUE_DILLY_SERVER_URL + '/user/user-details',
         method: 'GET',
