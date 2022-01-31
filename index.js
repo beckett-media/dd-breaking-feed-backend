@@ -162,6 +162,15 @@ app.post('/api', async function(req, res) {
             }
             break;
         case "delete_sale_item":
+            try {
+                const response = await deleteSaleItem(clientPayload);
+                sendResponse(response, res);
+            } catch (e) {
+                const error = {
+                    message: e
+                }
+                sendResponse(error, res);
+            }
             break;
         case "purchase_sale_item":
             try {
@@ -341,6 +350,42 @@ async function updateSaleItem(payload) {
     } catch (e) {
         console.log("Error creating sale item: " + e);
         throw new Error("Error creating sale item: " + e);
+    }
+}
+
+async function deleteSaleItem(payload) {
+    const user = await getUser(payload);
+    if (user === undefined) {
+        throw new Error("Failed to authenticate user.");
+    }
+    const objectId = payload.objectId;
+    if (objectId === undefined) {
+        throw new Error("Missing objectId");
+    }
+    const saleItem = await getSaleItem(objectId);
+    if (saleItem === undefined) {
+        throw new Error("Item does not exist.");
+    }
+    const pendingBuyerId = saleItem.get("pendingBuyerId");
+    const soldDate = saleItem.get("soldDate");
+    if (soldDate !== undefined) {
+        throw new Error("This item has already been sold!");
+    }
+    if (pendingBuyerId !== undefined) {
+        //This item is already going through payment process
+        if (pendingBuyerId !== userName) {
+            //someone other than this user is trying to purchase first - END THIS
+            throw new Error("This item is pending a purchase.");
+        }
+    }
+    try {
+        await saleItem.destroy();
+        return {
+            status: "success"
+        };
+    } catch (e) {
+        console.log("Error deleting sale item: " + e);
+        throw new Error("Error deleting sale item: " + e);
     }
 }
 
