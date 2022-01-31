@@ -301,8 +301,8 @@ async function getBreakSaleItems(payload) {
             const listedDateObject = saleItem.get("listedDate");
             const soldDateObject = saleItem.get("soldDate");
             const listedDate = parseInt(listedDateObject.getTime() / 1000);
-            const soldDate = parseInt(soldDateObject.getTime() / 1000);
-            if (soldDate !== undefined) {
+            if (soldDateObject !== undefined) {
+                const soldDate = parseInt(soldDateObject.getTime() / 1000);
                 saleItem.set("soldDate", soldDate);
             }
             saleItem.set("listedDate", listedDate);
