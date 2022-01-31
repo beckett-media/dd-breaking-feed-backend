@@ -299,7 +299,7 @@ async function getBreakSaleItems(payload) {
         let queryResult = await query.find( {useMasterKey: true});
         let saleItems = queryResult.map(function(saleItem) {
             const listedDateObject = saleItem.get("listedDate");
-            const soldDateObject = saleItem.get("listedDate");
+            const soldDateObject = saleItem.get("soldDate");
             const listedDate = parseInt(listedDateObject.getTime() / 1000);
             const soldDate = parseInt(soldDateObject.getTime() / 1000);
             if (soldDate !== undefined) {
