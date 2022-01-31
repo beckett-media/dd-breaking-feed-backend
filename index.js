@@ -458,7 +458,7 @@ async function testDeleteChannel() {
 }
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
-    // console.log("Live break paylaod " + payload);
+    console.log("Live break paylaod " + JSON.stringify(payload));
     //let user = await getUser(payload);
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
