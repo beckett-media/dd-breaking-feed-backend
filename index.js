@@ -303,13 +303,28 @@ async function createSaleItem(payload) {
 async function updateSaleItem(payload) {
     const user = await getUser(payload);
     if (user === undefined) {
-        throw new Error("Failed to authenticate user");
+        throw new Error("Failed to authenticate user.");
     }
     const objectId = payload.objectId;
     if (objectId === undefined) {
         throw new Error("Missing objectId");
     }
     const saleItem = await getSaleItem(objectId);
+    if (saleItem === undefined) {
+        throw new Error("Item does not exist.");
+    }
+    const pendingBuyerId = saleItem.get("pendingBuyerId");
+    const soldDate = saleItem.get("soldDate");
+    if (soldDate !== undefined) {
+        throw new Error("This item has already been sold!");
+    }
+    if (pendingBuyerId !== undefined) {
+        //This item is already going through payment process
+        if (pendingBuyerId !== userName) {
+            //someone other than this user is trying to purchase first - END THIS
+            throw new Error("This item is pending a purchase.");
+        }
+    }
     const itemName = payload.itemName;
     if (itemName !== undefined) {
         saleItem.set("itemName", itemName);
