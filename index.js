@@ -151,6 +151,15 @@ app.post('/api', async function(req, res) {
             }
             break;
         case "update_sale_item":
+            try {
+                const response = await updateSaleItem(clientPayload);
+                sendResponse(response, res);
+            } catch (e) {
+                const error = {
+                    message: e
+                }
+                sendResponse(error, res);
+            }
             break;
         case "delete_sale_item":
             break;
@@ -259,9 +268,11 @@ async function processPayment(user, saleItem) {
 }
 
 async function createSaleItem(payload) {
+    let user = await getUser(payload);
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
-    const sellerId = payload.userId;
+    const sellerId = user.username;
+    const userId = user.userId;
     const itemName = payload.itemName;
     const price = Number(payload.price);
     if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && price !== undefined) {
@@ -274,6 +285,7 @@ async function createSaleItem(payload) {
         saleItem.set("available", true);
         saleItem.set("listedDate", listedDate);
         saleItem.set("sellerId", sellerId);
+        saleItem.set("userId", userId);
         try {
             await saleItem.save();
             return {
@@ -285,6 +297,35 @@ async function createSaleItem(payload) {
         }
     } else {
         throw new Error("Invalid payload.");
+    }
+}
+
+async function updateSaleItem(payload) {
+    const user = await getUser(payload);
+    if (user === undefined) {
+        throw new Error("Failed to authenticate user");
+    }
+    const objectId = payload.objectId;
+    if (objectId === undefined) {
+        throw new Error("Missing objectId");
+    }
+    const saleItem = await getSaleItem(objectId);
+    const itemName = payload.itemName;
+    if (itemName !== undefined) {
+        saleItem.set("itemName", itemName);
+    }
+    const price = Number(payload.price);
+    if (price !== undefined) {
+        saleItem.set("price", price);
+    }
+    try {
+        await saleItem.save();
+        return {
+            status: "success"
+        };
+    } catch (e) {
+        console.log("Error creating sale item: " + e);
+        throw new Error("Error creating sale item: " + e);
     }
 }
 
@@ -608,6 +649,7 @@ async function getLiveBreaks(page) {
 }
 
 async function getSavedUserBreak(payload) {
+    console.log(JSON.stringify(payload));
     let user = await getUser(payload);
     let query = new Parse.Query('LiveBreak');
     query.equalTo("isLive", false);
