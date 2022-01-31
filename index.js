@@ -466,13 +466,13 @@ async function createLiveBreak(payload) {
         let userObject = await getUser(payload);
         console.log('USER: ' + JSON.stringify(userObject));
         let profilePic = userObject.profilePicture;
-        let channel = await createChannel(userObject.userId);
+        let channel = await createChannel(userObject.username);
         let liveBreak = new LiveBreak();
         if (profilePic !== undefined) {
             liveBreak.set("sellerImageUrl", profilePic);
         }
         liveBreak.set("title", title);
-        liveBreak.set("userId", userObject.userId);
+        liveBreak.set("userId", userObject.id);
         liveBreak.set("sellerId", userObject.username);
         liveBreak.set("playbackUrl", channel.playbackUrl);
         liveBreak.set("streamKey", channel.streamKey);
