@@ -41,14 +41,9 @@ function sendResponse(data, res){
 app.post('/api', async function(req, res) {
     const appToken = req.headers['x-app-token'];
     const authToken = req.headers['x-auth-token'];
-    //get auth token from header then check if its valid
-    //const token = from header
-    // if (await validToken()) {
-    //
-    // }
     let clientPayload = req.body;
     clientPayload["headers"] = {appToken: appToken, authToken: authToken};
-    console.log(JSON.stringify(clientPayload));
+    //console.log(JSON.stringify(clientPayload));
     const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
@@ -68,7 +63,7 @@ app.post('/api', async function(req, res) {
             break;
         case "start_live_break":
             if (liveBreakId !== undefined) {
-                const startResponse = await startLiveBreak(liveBreakId);
+                const startResponse = await startLiveBreak(clientPayload);
                 sendResponse(startResponse, res);
             } else {
                 const error = {
@@ -131,7 +126,7 @@ app.post('/api', async function(req, res) {
             break;
         case "create_sale_item":
             try {
-                const response = await createSaleItem(req.body);
+                const response = await createSaleItem(clientPayload);
                 sendResponse(response, res);
             } catch (e) {
                 const error = {
@@ -164,8 +159,6 @@ app.post('/api', async function(req, res) {
     }
 });
 
-// createSaleItem({liveBreakId: "A8GBfQJ86B",
-// itemName: "Bark", i})
 async function createSaleItem(payload) {
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
@@ -210,7 +203,7 @@ async function getBreakSaleItems(payload) {
             const soldDateObject = saleItem.get("listedDate");
             const listedDate = parseInt(listedDateObject.getTime() / 1000);
             const soldDate = parseInt(soldDateObject.getTime() / 1000);
-
++
             if (soldDate !== undefined) {
                 saleItem.set("soldDate", soldDate);
             }
@@ -251,22 +244,21 @@ async function testDeleteChannel() {
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
     // console.log("Live break paylaod " + payload);
-    let userId = payload.userId;
     //let user = await getUser(payload);
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
         let userObject = await getUser(payload);
-        console.log('USER: ' + userObject);
+        //console.log('USER: ' + userObject);
         let profilePic = userObject.profilePicture;
-        let channel = await createChannel(userId);
+        let channel = await createChannel(userObject.userId);
         let liveBreak = new LiveBreak();
         if (profilePic !== undefined) {
             liveBreak.set("sellerImageUrl", profilePic);
         }
         liveBreak.set("title", title);
-        liveBreak.set("userId", userId);
-        liveBreak.set("sellerId", userId);
+        liveBreak.set("userId", userObject.userId);
+        liveBreak.set("sellerId", userObject.userName);
         liveBreak.set("playbackUrl", channel.playbackUrl);
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
@@ -335,7 +327,8 @@ async function updateLiveBreak(payload) {
     }
 }
 
-async function startLiveBreak(liveBreakId) {
+async function startLiveBreak(payload) {
+    const liveBreakId = payload.liveBreakId;
     let nowDate = new Date();
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
@@ -588,13 +581,14 @@ async function getChatMessages(payload) {
 }
 
 async function sendChatMessage(payload) {
-    console.log(payload.headers);
     const date = new Date();
     let liveBreak = new LiveBreak();
     const userId = payload.userId;
     const userName = payload.userName;
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
+    const user = getUser(payload);
+    const userId = user.id;
 
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
