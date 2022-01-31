@@ -155,6 +155,16 @@ app.post('/api', async function(req, res) {
         case "delete_sale_item":
             break;
         case "purchase_sale_item":
+            try {
+                const purchaseResponse = await purchaseSaleItem(clientPayload);
+                sendResponse(purchaseResponse, res);
+            }
+            catch (e) {
+                const error = {
+                    message: e
+                }
+                sendResponse(error, res);
+            }
             break;
         default:
             break;
@@ -164,8 +174,8 @@ app.post('/api', async function(req, res) {
 //purchaseSaleItem({user:{username:"dextertalbert"}, objectId:"cxVsHsfOC8" });
 
 async function purchaseSaleItem(payload) {
-    //const user = await getUser(payload);
-    const userName = payload.user.username;
+    const user = await getUser(payload);
+    const userName = payload.username;
 
     const objectId = payload.objectId;
     const saleItem = await getSaleItem(objectId);
@@ -186,7 +196,7 @@ async function purchaseSaleItem(payload) {
     await saleItem.save();
 
     //Now we can charge the user with stripe
-    const paymentResponse = await processPayment("user", saleItem);
+    const paymentResponse = await processPayment(user, saleItem);
     return paymentResponse;
 
     //Send receipt to buyer
