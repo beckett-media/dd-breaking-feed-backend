@@ -157,6 +157,7 @@ app.post('/api', async function(req, res) {
         case "purchase_sale_item":
             try {
                 const purchaseResponse = await purchaseSaleItem(clientPayload);
+                console.log(JSON.stringify(purchaseResponse));
                 sendResponse(purchaseResponse, res);
             }
             catch (e) {
@@ -175,7 +176,7 @@ app.post('/api', async function(req, res) {
 
 async function purchaseSaleItem(payload) {
     const user = await getUser(payload);
-    const userName = payload.username;
+    const userName = user.username;
 
     const objectId = payload.objectId;
     const saleItem = await getSaleItem(objectId);
