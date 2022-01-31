@@ -88,7 +88,7 @@ app.post('/api', async function(req, res) {
             sendResponse(liveBreaksResponse, res);
             break;
         case "get_saved_user_break":
-            const savedUserBreakResponse = await getSavedUserBreak(userId);
+            const savedUserBreakResponse = await getSavedUserBreak(clientPayload);
             sendResponse(savedUserBreakResponse, res);
             break;
         case "send_chat_message":
@@ -363,7 +363,7 @@ async function createLiveBreak(payload) {
     let title = payload.title;
     try {
         let userObject = await getUser(payload);
-        //console.log('USER: ' + userObject);
+        console.log('USER: ' + userObject);
         let profilePic = userObject.profilePicture;
         let channel = await createChannel(userObject.userId);
         let liveBreak = new LiveBreak();
@@ -372,7 +372,7 @@ async function createLiveBreak(payload) {
         }
         liveBreak.set("title", title);
         liveBreak.set("userId", userObject.userId);
-        liveBreak.set("sellerId", userObject.userName);
+        liveBreak.set("sellerId", userObject.username);
         liveBreak.set("playbackUrl", channel.playbackUrl);
         liveBreak.set("streamKey", channel.streamKey);
         liveBreak.set("ingestServer", channel.ingestServer);
