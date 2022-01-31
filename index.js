@@ -154,10 +154,98 @@ app.post('/api', async function(req, res) {
             break;
         case "delete_sale_item":
             break;
+        case "purchase_sale_item":
+            break;
         default:
             break;
     }
 });
+
+//purchaseSaleItem({user:{username:"dextertalbert"}, objectId:"cxVsHsfOC8" });
+
+async function purchaseSaleItem(payload) {
+    //const user = await getUser(payload);
+    const userName = payload.user.username;
+
+    const objectId = payload.objectId;
+    const saleItem = await getSaleItem(objectId);
+    const pendingBuyerId = saleItem.get("pendingBuyerId");
+    const soldDate = saleItem.get("soldDate");
+    if (soldDate !== undefined) {
+        throw new Error("This item has already been sold!");
+    }
+    if (pendingBuyerId !== undefined) {
+        //This item is already going through payment process
+        if (pendingBuyerId !== userName) {
+            //someone other than this user is trying to purchase first - END THIS
+            throw new Error("Failed. Someone else has beat you to this item!");
+        }
+    }
+    //This user is now the pending buyer
+    saleItem.set("pendingBuyerId", userName);
+    await saleItem.save();
+
+    //Now we can charge the user with stripe
+    const paymentResponse = await processPayment("user", saleItem);
+    return paymentResponse;
+
+    //Send receipt to buyer
+
+    //Send notice to seller
+
+}
+
+async function processPayment(user, saleItem) {
+    const price = saleItem.get("price");
+    const formattedPrice = ((price) / 100).toFixed(2);
+    const chargeDescription = saleItem.get("itemName") + " $" + formattedPrice;
+    let now = new Date();
+    saleItem.set("buyerId", user.username);
+    saleItem.set("soldDate", now);
+    await saleItem.save();
+    return {status:"success"}
+
+    //payment info
+    // let cc_number = parseInt(credentials.cc_number);
+    // let exp_month = parseInt(credentials.exp_month);
+    // let exp_year = parseInt(credentials.exp_year);
+    // let cardCVC = credentials.cvc;
+    // let cardZip = credentials.zip;
+    // let cardHoldersName = credentials.cc_name;
+    //
+    // try {
+    //     const charge = await stripe.charges.create({
+    //         amount: parseInt(price), // amount in cents
+    //         currency: "USD",
+    //         source: {
+    //             object: "card",
+    //             number: cc_number,
+    //             exp_month: exp_month,
+    //             exp_year: exp_year,
+    //             address_zip: cardZip,
+    //             cvc: cardCVC,
+    //             name: cardHoldersName
+    //         },
+    //         /*
+    //         source: {
+    //             object:"card",
+    //             number:cc_number,
+    //             name: cardHoldersName
+    //         },
+    //         */
+    //         statement_descriptor: "",
+    //         description: chargeDescription
+    //     });
+    //     let responseData = {
+    //         status: 'success'
+    //     };
+    // } catch (err) {
+    //     let responseData = {
+    //         status: 'error',
+    //         message: err.message
+    //     };
+    // }
+}
 
 async function createSaleItem(payload) {
     const listedDate = new Date();
@@ -203,7 +291,6 @@ async function getBreakSaleItems(payload) {
             const soldDateObject = saleItem.get("listedDate");
             const listedDate = parseInt(listedDateObject.getTime() / 1000);
             const soldDate = parseInt(soldDateObject.getTime() / 1000);
-+
             if (soldDate !== undefined) {
                 saleItem.set("soldDate", soldDate);
             }
@@ -211,6 +298,22 @@ async function getBreakSaleItems(payload) {
             return saleItem.toJSON();
         });
         return (saleItems);
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
+
+async function getSaleItem(objectId) {
+    let query = new Parse.Query('SaleItem');
+    query.equalTo("objectId", objectId);
+    try {
+        let queryResult = await query.find({useMasterKey: true});
+        const saleItem = queryResult[0];
+        if (saleItem !== undefined) {
+            return saleItem;
+        } else {
+            return undefined;
+        }
     } catch (error) {
         throw new Error(error.message);
     }
@@ -588,7 +691,6 @@ async function sendChatMessage(payload) {
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
     const user = getUser(payload);
-    const userId = user.id;
 
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
