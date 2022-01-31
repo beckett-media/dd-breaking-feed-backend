@@ -49,9 +49,9 @@ app.post('/api', async function(req, res) {
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
     const chatMessage = req.body.chatMessage;
-    if (userId === undefined) {
-        sendResponse({status: "error", message: "Invalid authentication."}, res);
-    }
+    // if (userId === undefined) {
+    //     sendResponse({status: "error", message: "Invalid authentication."}, res);
+    // }
     switch (action) {
         case "create_live_break":
             const createResponse = await createLiveBreak(clientPayload);
