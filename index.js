@@ -725,6 +725,7 @@ async function getSavedUserBreak(payload) {
             }
             return liveBreak.toJSON();
         });
+        console.log(JSON.stringify(breaks));
         return (breaks);
     } catch (error) {
         throw new Error(error.message);
