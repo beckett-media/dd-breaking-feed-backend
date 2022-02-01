@@ -713,9 +713,7 @@ async function getSavedUserBreak(payload) {
     let user = await getUser(payload);
     let query = new Parse.Query('LiveBreak');
     query.equalTo("isLive", false);
-    query.equalTo("userId", user.userId);
-    console.log(user.userId);
-
+    query.equalTo("userId", user.id);
     query.doesNotExist("startTime"); //This stream has not gone live
     try {
         let queryResult = await query.find( {useMasterKey: true});
