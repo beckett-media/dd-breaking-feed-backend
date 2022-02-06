@@ -1,3 +1,12 @@
+const DUE_DILLY_SERVER_URL = "https://api.duedilly.co";
+const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
+const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
+const PARSE_SERVER_URL = "https://breaking.duedilly.co/app";
+const IVS_ENDPOINT = "https://ivs.us-east-1.amazonaws.com";
+
+const STRIPE_TEST_KEY = "sk_test_51HDEqSDZO5dpgj2Kt2kjlMl4nD5PVtm7XvL342Gwd3z5VthcoECSH1MRd2GIoMvRClZnGov7UzYpjwL0nlRgr7Sg00qK3Gngrr";
+const STRIPE_PRODUCTION_KEY = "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";
+
 const Parse = require('parse/node').Parse;
 let app = require('express')();
 const AWS = require('aws-sdk');
@@ -8,7 +17,7 @@ const qs = require('querystring');
 const fs = require('fs');
 const bodyParser = require('body-parser');
 const request = require('request-promise-native');
-
+const stripe = require('stripe')(STRIPE_TEST_KEY);
 
 
 //Classes
@@ -16,12 +25,9 @@ const Auction = Parse.Object.extend("Auction");
 const LiveBreak = Parse.Object.extend("LiveBreak");
 const SaleItem = Parse.Object.extend("SaleItem");
 const ChatMessage = Parse.Object.extend("ChatMessage");
+const PurchaseOrder = Parse.Object.extend("PurchaseOrder");
 
-const DUE_DILLY_SERVER_URL = "https://api.duedilly.co";
-const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
-const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
-const PARSE_SERVER_URL = "https://breaking.duedilly.co/app";
-const IVS_ENDPOINT = "https://ivs.us-east-1.amazonaws.com";
+
 
 Parse.initialize(PARSE_APP_ID, '', PARSE_MASTER_KEY);
 Parse.serverURL = PARSE_SERVER_URL;
@@ -76,6 +82,17 @@ app.post('/api', async function(req, res) {
             if (liveBreakId !== undefined) {
                 const stopResponse = await stopLiveStream(liveBreakId);
                 sendResponse(stopResponse);
+            } else {
+                const error = {
+                    message: "Invalid liveBreakId provided."
+                }
+                sendResponse(error, res);
+            }
+            break;
+        case "delete_live_break":
+            if (liveBreakId !== undefined) {
+                const deleteBreakResponse = await deleteLiveBreak(clientPayload);
+                sendResponse(deleteBreakResponse);
             } else {
                 const error = {
                     message: "Invalid liveBreakId provided."
@@ -200,6 +217,7 @@ async function purchaseSaleItem(payload) {
     const saleItem = await getSaleItem(objectId);
     const pendingBuyerId = saleItem.get("pendingBuyerId");
     const soldDate = saleItem.get("soldDate");
+    const liveBreak = saleItem.get("liveBreak");
     if (soldDate !== undefined) {
         throw new Error("This item has already been sold!");
     }
@@ -213,7 +231,13 @@ async function purchaseSaleItem(payload) {
     //This user is now the pending buyer
     saleItem.set("pendingBuyerId", userName);
     await saleItem.save();
-
+    if (liveBreak !== undefined) {
+        const hasSoldItems = liveBreak.get("soldItems");
+        if (!hasSoldItems) {
+            liveBreak.set("soldItems", true);
+            await liveBreak.save();
+        }
+    }
     //Now we can charge the user with stripe
     const paymentResponse = await processPayment(user, saleItem);
     return paymentResponse;
@@ -224,15 +248,32 @@ async function purchaseSaleItem(payload) {
 
 }
 
+async function testPayment() {
+
+}
+
+function testCard() {
+    return {
+        cc_number: 4242424242424242,
+        exp_month: 5,
+        exp_year: 2026,
+        card_zip: "77316",
+        cvv: "111",
+        cardholder_name: "Dexter Talbert"
+    }
+}
+
+//processPayment();
+
 async function processPayment(user, saleItem) {
-    const price = saleItem.get("price");
-    const formattedPrice = ((price) / 100).toFixed(2);
-    const chargeDescription = saleItem.get("itemName") + " $" + formattedPrice;
-    let now = new Date();
-    saleItem.set("buyerId", user.username);
-    saleItem.set("soldDate", now);
-    await saleItem.save();
-    return {status:"success"}
+    // const price = saleItem.get("price");
+    // const formattedPrice = ((price) / 100).toFixed(2);
+    // const chargeDescription = saleItem.get("itemName") + " $" + formattedPrice;
+    // let now = new Date();
+    // saleItem.set("buyerId", user.username);
+    // saleItem.set("soldDate", now);
+    // await saleItem.save();
+    // return {status:"success"}
 
     //payment info
     // let cc_number = parseInt(credentials.cc_number);
@@ -242,38 +283,38 @@ async function processPayment(user, saleItem) {
     // let cardZip = credentials.zip;
     // let cardHoldersName = credentials.cc_name;
     //
-    // try {
-    //     const charge = await stripe.charges.create({
-    //         amount: parseInt(price), // amount in cents
-    //         currency: "USD",
-    //         source: {
-    //             object: "card",
-    //             number: cc_number,
-    //             exp_month: exp_month,
-    //             exp_year: exp_year,
-    //             address_zip: cardZip,
-    //             cvc: cardCVC,
-    //             name: cardHoldersName
-    //         },
-    //         /*
-    //         source: {
-    //             object:"card",
-    //             number:cc_number,
-    //             name: cardHoldersName
-    //         },
-    //         */
-    //         statement_descriptor: "",
-    //         description: chargeDescription
-    //     });
-    //     let responseData = {
-    //         status: 'success'
-    //     };
-    // } catch (err) {
-    //     let responseData = {
-    //         status: 'error',
-    //         message: err.message
-    //     };
-    // }
+    let price = 100;
+    try {
+        const charge = await stripe.charges.create({
+            amount: parseInt(price), // amount in cents
+            currency: "USD",
+            source: {
+                object: "card",
+                number: testCard().cc_number,
+                exp_month: testCard().exp_month,
+                exp_year: testCard().exp_year,
+                address_zip: testCard().card_zip,
+                cvc: testCard().cvc,
+                name: testCard().cardholder_name
+            },
+            /*
+            source: {
+                object:"card",
+                number:cc_number,
+                name: cardHoldersName
+            },
+            */
+            description: "test"
+        });
+        let responseData = {
+            status: 'success'
+        };
+    } catch (err) {
+        let responseData = {
+            status: 'error',
+            message: err.message
+        };
+    }
 }
 
 async function createSaleItem(payload) {
@@ -479,6 +520,7 @@ async function createLiveBreak(payload) {
         liveBreak.set("ingestServer", channel.ingestServer);
         liveBreak.set("arn", channel.arn);
         liveBreak.set("isLive", false);
+        liveBreak.set("soldItems", false);
         if (startDateTimestamp !== undefined) {
             let startDate = new Date(startDateTimestamp * 1000);
             liveBreak.set("startDate", startDate);
@@ -668,6 +710,35 @@ async function stopLiveStream(liveBreakId) {
         }
     } catch (e) {
         throw new Error(e.message);
+    }
+}
+
+async function deleteLiveBreak(payload) {
+    // A live break can only be deleted if items have not been purchased associated with the live break, and if the seller has not already started the live break.
+    const liveBreakId = payload.liveBreakId;
+    if (liveBreakId === undefined) {
+        console.log("Missing liveStreamId.");
+        throw new Error("Missing liveStreamId.");
+    } else {
+        //Fetch live break object
+        let liveBreak = await getLiveBreak(liveBreakId, true);
+        if (liveBreak !== undefined) {
+            const isLive = liveBreak.get("isLive");
+            const hasSoldItems = liveBreak.get("soldItems");
+            if (!isLive && !hasSoldItems) {
+                try {
+                    await liveBreak.destroy();
+                    return {
+                        status: "success"
+                    };
+                } catch (e) {
+                    console.log("Error deleting live break: " + e);
+                    throw new Error("Error deleting sale item: " + e);
+                }
+            }
+        } else {
+            throw new Error("LiveBreak does not exist.");
+        }
     }
 }
 

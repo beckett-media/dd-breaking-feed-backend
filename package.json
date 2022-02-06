@@ -4,6 +4,7 @@
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.45.0",
     "aws-sdk": "^2.1048.0",
-    "request-promise-native": "^1.0.9"
+    "request-promise-native": "^1.0.9",
+    "stripe": "^8.201.0"
   }
 }
