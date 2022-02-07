@@ -245,7 +245,7 @@ async function purchaseSaleItem(payload) {
     //Send notice to seller
 }
 
-processPayment();
+//processPayment();
 
 async function processPayment(user, saleItem) {
     const customerId = await getStripeCustomer(user.email);
