@@ -17,7 +17,7 @@ const qs = require('querystring');
 const fs = require('fs');
 const bodyParser = require('body-parser');
 const request = require('request-promise-native');
-const stripe = require('stripe')(STRIPE_TEST_KEY);
+const stripe = require('stripe')(STRIPE_PRODUCTION_KEY);
 
 
 //Classes
@@ -26,8 +26,6 @@ const LiveBreak = Parse.Object.extend("LiveBreak");
 const SaleItem = Parse.Object.extend("SaleItem");
 const ChatMessage = Parse.Object.extend("ChatMessage");
 const PurchaseOrder = Parse.Object.extend("PurchaseOrder");
-
-
 
 Parse.initialize(PARSE_APP_ID, '', PARSE_MASTER_KEY);
 Parse.serverURL = PARSE_SERVER_URL;
@@ -245,76 +243,73 @@ async function purchaseSaleItem(payload) {
     //Send receipt to buyer
 
     //Send notice to seller
-
 }
 
-async function testPayment() {
-
-}
-
-function testCard() {
-    return {
-        cc_number: 4242424242424242,
-        exp_month: 5,
-        exp_year: 2026,
-        card_zip: "77316",
-        cvv: "111",
-        cardholder_name: "Dexter Talbert"
-    }
-}
-
-//processPayment();
+processPayment();
 
 async function processPayment(user, saleItem) {
-    // const price = saleItem.get("price");
-    // const formattedPrice = ((price) / 100).toFixed(2);
-    // const chargeDescription = saleItem.get("itemName") + " $" + formattedPrice;
-    // let now = new Date();
-    // saleItem.set("buyerId", user.username);
-    // saleItem.set("soldDate", now);
-    // await saleItem.save();
-    // return {status:"success"}
+    const customerId = await getStripeCustomer(user.email);
+    const card = await getStripeCard(customerId);
+    const billingAddress = card.billing_details.address;
+    const price = saleItem.get("price");
 
-    //payment info
-    // let cc_number = parseInt(credentials.cc_number);
-    // let exp_month = parseInt(credentials.exp_month);
-    // let exp_year = parseInt(credentials.exp_year);
-    // let cardCVC = credentials.cvc;
-    // let cardZip = credentials.zip;
-    // let cardHoldersName = credentials.cc_name;
-    //
-    let price = 100;
     try {
-        const charge = await stripe.charges.create({
-            amount: parseInt(price), // amount in cents
-            currency: "USD",
-            source: {
-                object: "card",
-                number: testCard().cc_number,
-                exp_month: testCard().exp_month,
-                exp_year: testCard().exp_year,
-                address_zip: testCard().card_zip,
-                cvc: testCard().cvc,
-                name: testCard().cardholder_name
-            },
-            /*
-            source: {
-                object:"card",
-                number:cc_number,
-                name: cardHoldersName
-            },
-            */
-            description: "test"
+        const paymentIntent = await stripe.paymentIntents.create({
+            amount: parseInt(price),
+            currency: 'usd',
+            payment_method_types: ['card'],
+            customer: customerId,
+            payment_method: card.id,
+            confirmation_method: 'automatic',
+            confirm: true
         });
-        let responseData = {
+        const now = new Date();
+        saleItem.set("buyerId", user.username);
+        saleItem.set("soldDate", now);
+        saleItem.set("paymentId", paymentIntent.id);
+        await saleItem.save();
+        //
+        return {
             status: 'success'
         };
     } catch (err) {
-        let responseData = {
+        return {
             status: 'error',
             message: err.message
         };
     }
+}
+
+async function createPurchaseOrder(user, saleItem) {
+    let purchaseOrder = new PurchaseOrder();
+    let price = saleItem.get("price");
+    const formattedPrice = ((price) / 100).toFixed(2);
+}
+
+async function sendReceipts() {
+
+}
+
+async function getStripeCustomer(email) {
+    try {
+        const customer = await stripe.customers.list( {
+            email: email,
+            limit: 1
+        });
+        if(customer.data.length !== 0){
+            return customer.data[0].id;
+        }
+    } catch (e) {
+        return (e);
+    }
+}
+
+async function getStripeCard(customerId) {
+    let cardList = await stripe.paymentMethods.list({
+        customer: customerId,
+        type: 'card'
+    });
+    return cardList.data[0];
 }
 
 async function createSaleItem(payload) {
@@ -827,15 +822,6 @@ async function getLiveBreak(liveBreakId, internalUsage) {
     }
 }
 
-
-async function testGetChatMessages() {
-    let payload = {
-        page: 1,
-        liveBreakId: "v909XNKIOc"
-    };
-    let response = getChatMessages(payload);
-}
-
 async function getChatMessages(payload) {
     let liveBreak = new LiveBreak();
     const userId = payload.userId;
@@ -873,11 +859,11 @@ async function getChatMessages(payload) {
 async function sendChatMessage(payload) {
     const date = new Date();
     let liveBreak = new LiveBreak();
-    const userId = payload.userId;
-    const userName = payload.userName;
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
     const user = getUser(payload);
+    const userId = user.id;
+    const userName = user.username;
 
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
