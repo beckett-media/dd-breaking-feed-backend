@@ -48,7 +48,6 @@ app.post('/api', async function(req, res) {
     let clientPayload = req.body;
     clientPayload["headers"] = {appToken: appToken, authToken: authToken};
     //console.log(JSON.stringify(clientPayload));
-    const userId = req.body.userId;
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
@@ -125,7 +124,7 @@ app.post('/api', async function(req, res) {
             }
             break;
         case "get_chat_messages":
-            if (liveBreakId !== undefined && userId !== undefined) {
+            if (liveBreakId !== undefined ) {
                 let payload = {
                     liveBreakId: liveBreakId,
                     userId: userId
@@ -151,10 +150,9 @@ app.post('/api', async function(req, res) {
             }
             break;
         case "get_break_sale_items":
-            if (liveBreakId !== undefined && userId !== undefined) {
+            if (liveBreakId !== undefined) {
                 let payload = {
-                    liveBreakId: liveBreakId,
-                    userId: userId
+                    liveBreakId: liveBreakId
                 };
                 const saleItemsResponse = await getBreakSaleItems(payload);
                 sendResponse(saleItemsResponse, res);
