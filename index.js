@@ -235,8 +235,15 @@ async function purchaseSaleItem(payload) {
         }
     }
     //Now we can charge the user with stripe
-    const paymentResponse = await processPayment(user, saleItem);
-    return paymentResponse;
+    try {
+        const paymentResponse = await processPayment(user, saleItem);
+        return paymentResponse;
+    } catch (e) {
+        saleItem.unset("pendingBuyerId");
+        await liveBreak.save();
+        return paymentResponse;
+    }
+
 
     //Send receipt to buyer
 
