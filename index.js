@@ -106,10 +106,9 @@ app.post('/api', async function(req, res) {
             sendResponse(savedUserBreakResponse, res);
             break;
         case "send_chat_message":
-            if (liveBreakId !== undefined && userId !== undefined && chatMessage !== undefined) {
+            if (liveBreakId !== undefined && chatMessage !== undefined) {
                 let payload = {
                     liveBreakId: liveBreakId,
-                    userId: userId,
                     chatMessage: chatMessage,
                     userName: req.body.userName,
                     headers: req.headers
@@ -126,8 +125,7 @@ app.post('/api', async function(req, res) {
         case "get_chat_messages":
             if (liveBreakId !== undefined ) {
                 let payload = {
-                    liveBreakId: liveBreakId,
-                    userId: userId
+                    liveBreakId: liveBreakId
                 };
                 const chatMessagesResponse = await getChatMessages(payload);
                 sendResponse(chatMessagesResponse, res);
@@ -829,7 +827,6 @@ async function getLiveBreak(liveBreakId, internalUsage) {
 
 async function getChatMessages(payload) {
     let liveBreak = new LiveBreak();
-    const userId = payload.userId;
     const page = payload.page;
     liveBreak.id = payload.liveBreakId;
 
