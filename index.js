@@ -47,7 +47,7 @@ app.post('/api', async function(req, res) {
     const authToken = req.headers['x-auth-token'];
     let clientPayload = req.body;
     clientPayload["headers"] = {appToken: appToken, authToken: authToken};
-    //console.log(JSON.stringify(clientPayload));
+    console.log("CLIENT PAYLOAD " + JSON.stringify(clientPayload));
     const action = req.body.action;
     const liveBreakId = req.body.liveBreakId;
     const page = req.body.queryPage;
@@ -107,13 +107,7 @@ app.post('/api', async function(req, res) {
             break;
         case "send_chat_message":
             if (liveBreakId !== undefined && chatMessage !== undefined) {
-                let payload = {
-                    liveBreakId: liveBreakId,
-                    chatMessage: chatMessage,
-                    headers: req.headers
-                };
-                console.log(JSON.stringify(payload));
-                const sendChatResponse = await sendChatMessage(payload);
+                const sendChatResponse = await sendChatMessage(clientPayload);
                 sendResponse(sendChatResponse, res);
             } else {
                 const error = {
