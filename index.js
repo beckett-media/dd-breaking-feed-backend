@@ -863,6 +863,7 @@ async function sendChatMessage(payload) {
     let liveBreak = new LiveBreak();
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
+    console.log("Payload before getting user: " + JSON.stringify(payload));
     const user = getUser(payload);
     const userId = user.id;
     const userName = user.username;
