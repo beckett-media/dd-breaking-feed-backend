@@ -858,10 +858,10 @@ async function sendChatMessage(payload) {
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
     console.log("Payload before getting user: " + JSON.stringify(payload));
-    const user = getUser(payload);
+    const user = await getUser(payload);
     const userId = user.id;
     const userName = user.username;
-
+    //console.log("User object: " + JSON.stringify(user));
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
     chatMessage.set("userName", userName);
