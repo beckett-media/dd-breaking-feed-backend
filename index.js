@@ -901,6 +901,8 @@ async function getUser(payload) {
     //console.log("Get user payload: " + payload);
     const authToken = payload.headers.authToken;
     const appToken = payload.headers.appToken;
+    console.log("Get user payload: \nAuthToken:" + authToken);
+
     const options = {
         url: DUE_DILLY_SERVER_URL + '/user/user-details',
         method: 'GET',
