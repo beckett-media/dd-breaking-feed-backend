@@ -733,12 +733,12 @@ async function deleteLiveBreak(payload) {
     }
 }
 
-async function test(){
-    let breaks = await getLiveBreaks(1);
-    console.log(breaks);
-}
-
-test();
+// async function test(){
+//     let breaks = await getLiveBreaks(1);
+//     console.log(breaks);
+// }
+//
+// test();
 async function getLiveBreaks(page) {
     const pageLength = 20;
     let queryForLive = new Parse.Query('LiveBreak');
@@ -846,7 +846,7 @@ async function getChatMessages(payload) {
         let queryResult = await query.find( {useMasterKey: true});
         let messages = queryResult.map(function(chatMessage) {
             let date = chatMessage.get("date");
-            let unixDate = parseInt(date.getTime() / 1000);
+            let unixDate = Math.floor(new Date(date).getTime() / 1000);
             let liveBreakId = chatMessage.get("liveBreak").id;
             chatMessage.set("date", unixDate);
             chatMessage.set("liveBreakId", liveBreakId);
