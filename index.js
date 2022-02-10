@@ -492,7 +492,6 @@ async function testDeleteChannel() {
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
     console.log("Live break paylaod " + JSON.stringify(payload));
-    //let user = await getUser(payload);
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
@@ -734,6 +733,12 @@ async function deleteLiveBreak(payload) {
     }
 }
 
+async function test(){
+    let breaks = await getLiveBreaks(1);
+    console.log(breaks);
+}
+
+test();
 async function getLiveBreaks(page) {
     const pageLength = 20;
     let queryForLive = new Parse.Query('LiveBreak');
@@ -760,7 +765,8 @@ async function getLiveBreaks(page) {
         let breaks = queryResult.map(function(liveBreak) {
             const startDate = liveBreak.get("startDate");
             if (startDate !== undefined) {
-                const startDateTimestamp = startDate.getTime() / 1000;
+                const startDateTimestamp = Math.floor(new Date(startDate).getTime() / 1000);
+
                 liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
             }
             return liveBreak.toJSON();
