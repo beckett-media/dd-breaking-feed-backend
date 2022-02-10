@@ -497,7 +497,7 @@ async function createLiveBreak(payload) {
     let title = payload.title;
     try {
         let userObject = await getUser(payload);
-        console.log('USER: ' + JSON.stringify(userObject));
+        //console.log('USER: ' + JSON.stringify(userObject));
         let profilePic = userObject.profilePicture;
         let channel = await createChannel(userObject.username);
         let liveBreak = new LiveBreak();
@@ -861,6 +861,7 @@ async function sendChatMessage(payload) {
     const user = await getUser(payload);
     const userId = user.id;
     const userName = user.username;
+    const profilePic = user.profilePicture;
     //console.log("User object: " + JSON.stringify(user));
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
@@ -868,6 +869,9 @@ async function sendChatMessage(payload) {
     chatMessage.set("chatMessage", message);
     chatMessage.set("liveBreak", liveBreak);
     chatMessage.set("date", date);
+    if (profilePic !== undefined) {
+        chatMessage.set("userImageUrl", profilePic);
+    }
     try {
         await chatMessage.save();
         return {
