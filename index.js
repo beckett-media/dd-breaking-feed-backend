@@ -18,7 +18,10 @@ const fs = require('fs');
 const bodyParser = require('body-parser');
 const request = require('request-promise-native');
 const stripe = require('stripe')(STRIPE_PRODUCTION_KEY);
-
+const errorHandler = require('./middlewares/errorHandler');
+const makeResponse = require('./middlewares/makeResponse');
+const validateReq = require('./validation/validateReq');
+const { getErrorObject } = require('./util/utils');
 
 //Classes
 const Auction = Parse.Object.extend("Auction");
@@ -33,172 +36,150 @@ Parse.useMasterKey = true;
 
 app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json());
+app.use(makeResponse);
 
 http.createServer(app).listen(1201);
-function sendResponse(data, res){
-    let response = {
-        data: data
-    }
-    res.json(response);
+
+function sendResponse(data, res) {
+    res.json(data);
 }
 
-app.post('/api', async function(req, res) {
-    const appToken = req.headers['x-app-token'];
-    const authToken = req.headers['x-auth-token'];
-    let clientPayload = req.body;
-    clientPayload["headers"] = {appToken: appToken, authToken: authToken};
-    console.log("CLIENT PAYLOAD " + JSON.stringify(clientPayload));
-    const action = req.body.action;
-    const liveBreakId = req.body.liveBreakId;
-    const page = req.body.queryPage;
-    const chatMessage = req.body.chatMessage;
-    // if (userId === undefined) {
-    //     sendResponse({status: "error", message: "Invalid authentication."}, res);
-    // }
-    switch (action) {
-        case "create_live_break":
-            const createResponse = await createLiveBreak(clientPayload);
-            sendResponse(createResponse, res);
-            break;
-        case "update_live_break":
-            const updateBreakResponse = await updateLiveBreak(clientPayload);
-            sendResponse(updateBreakResponse, res);
-            break;
-        case "start_live_break":
-            if (liveBreakId !== undefined) {
-                const startResponse = await startLiveBreak(clientPayload);
-                sendResponse(startResponse, res);
-            } else {
-                const error = {
-                    message: "Invalid liveBreakId provided."
+app.post('/api', async function(req, res, next) {
+    try {
+        const appToken = req.headers['x-app-token'];
+        const authToken = req.headers['x-auth-token'];
+        let clientPayload = req.body;
+        const { isValidRequest, validationPayload } = validateReq(req);
+        if (!isValidRequest) return sendResponse(validationPayload, res);
+        clientPayload["headers"] = {appToken: appToken, authToken: authToken};
+        const action = req.body.action;
+        const liveBreakId = req.body.liveBreakId;
+        const page = req.body.queryPage;
+        const chatMessage = req.body.chatMessage;
+        switch (action) {
+            case "create_live_break": {
+                const createResponse = await createLiveBreak(clientPayload);
+                sendResponse(createResponse, res);
+                break;
+            }
+            case "update_live_break":
+                const updateBreakResponse = await updateLiveBreak(clientPayload);
+                sendResponse(updateBreakResponse, res);
+                break;
+            case "start_live_break":
+                if (liveBreakId !== undefined) {
+                    const startResponse = await startLiveBreak(clientPayload);
+                    sendResponse(startResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid liveBreakId provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "stop_live_break":
-            if (liveBreakId !== undefined) {
-                const stopResponse = await stopLiveStream(liveBreakId);
-                sendResponse(stopResponse);
-            } else {
-                const error = {
-                    message: "Invalid liveBreakId provided."
+                break;
+            case "stop_live_break":
+                if (liveBreakId !== undefined) {
+                    const stopResponse = await stopLiveStream(liveBreakId);
+                    sendResponse(stopResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid liveBreakId provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "delete_live_break":
-            if (liveBreakId !== undefined) {
-                const deleteBreakResponse = await deleteLiveBreak(clientPayload);
-                sendResponse(deleteBreakResponse);
-            } else {
-                const error = {
-                    message: "Invalid liveBreakId provided."
+                break;
+            case "delete_live_break":
+                if (liveBreakId !== undefined) {
+                    const deleteBreakResponse = await deleteLiveBreak(clientPayload);
+                    sendResponse(deleteBreakResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid liveBreakId provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "get_live_breaks":
-            const liveBreaksResponse = await getLiveBreaks(page);
-            sendResponse(liveBreaksResponse, res);
-            break;
-        case "get_saved_user_break":
-            const savedUserBreakResponse = await getSavedUserBreak(clientPayload);
-            sendResponse(savedUserBreakResponse, res);
-            break;
-        case "send_chat_message":
-            if (liveBreakId !== undefined && chatMessage !== undefined) {
-                const sendChatResponse = await sendChatMessage(clientPayload);
-                sendResponse(sendChatResponse, res);
-            } else {
-                const error = {
-                    message: "Invalid parameters provided."
+                break;
+            case "get_live_breaks":
+                const liveBreaksResponse = await getLiveBreaks(page);
+                sendResponse(liveBreaksResponse, res);
+                break;
+            case "get_saved_user_break":
+                const savedUserBreakResponse = await getSavedUserBreak(clientPayload);
+                sendResponse(savedUserBreakResponse, res);
+                break;
+            case "send_chat_message":
+                if (liveBreakId !== undefined && chatMessage !== undefined) {
+                    const sendChatResponse = await sendChatMessage(clientPayload);
+                    sendResponse(sendChatResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid parameters provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "get_chat_messages":
-            if (liveBreakId !== undefined ) {
-                let payload = {
-                    liveBreakId: liveBreakId
-                };
-                const chatMessagesResponse = await getChatMessages(payload);
-                sendResponse(chatMessagesResponse, res);
-            } else {
-                const error = {
-                    message: "Invalid parameters provided."
+                break;
+            case "get_chat_messages":
+                if (liveBreakId !== undefined ) {
+                    let payload = {
+                        liveBreakId: liveBreakId
+                    };
+                    const chatMessagesResponse = await getChatMessages(payload);
+                    sendResponse(chatMessagesResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid parameters provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "create_sale_item":
-            try {
-                const response = await createSaleItem(clientPayload);
-                sendResponse(response, res);
-            } catch (e) {
-                const error = {
-                    message: e
+                break;
+            case "create_sale_item":
+                try {
+                    const response = await createSaleItem(clientPayload);
+                    sendResponse(response, res);
+                } catch (e) {
+                    sendResponse(getErrorObject(e.message), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "get_break_sale_items":
-            if (liveBreakId !== undefined) {
-                let payload = {
-                    liveBreakId: liveBreakId
-                };
-                const saleItemsResponse = await getBreakSaleItems(payload);
-                sendResponse(saleItemsResponse, res);
-            } else {
-                const error = {
-                    message: "Invalid parameters provided."
+                break;
+            case "get_break_sale_items":
+                if (liveBreakId !== undefined) {
+                    let payload = {
+                        liveBreakId: liveBreakId
+                    };
+                    const saleItemsResponse = await getBreakSaleItems(payload);
+                    sendResponse(saleItemsResponse, res);
+                } else {
+                    sendResponse(getErrorObject('Invalid parameters provided'), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "update_sale_item":
-            try {
-                const response = await updateSaleItem(clientPayload);
-                sendResponse(response, res);
-            } catch (e) {
-                const error = {
-                    message: e
+                break;
+            case "update_sale_item":
+                try {
+                    const response = await updateSaleItem(clientPayload);
+                    sendResponse(response, res);
+                } catch (e) {
+                    sendResponse(getErrorObject(e.message), res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "delete_sale_item":
-            try {
-                const response = await deleteSaleItem(clientPayload);
-                sendResponse(response, res);
-            } catch (e) {
-                const error = {
-                    message: e
+                break;
+            case "delete_sale_item":
+                try {
+                    const response = await deleteSaleItem(clientPayload);
+                    sendResponse(response, res);
+                } catch (e) {
+                    const error = {
+                        message: e
+                    }
+                    sendResponse(getErrorObject(e.message, res));
                 }
-                sendResponse(error, res);
-            }
-            break;
-        case "purchase_sale_item":
-            try {
-                const purchaseResponse = await purchaseSaleItem(clientPayload);
-                console.log(JSON.stringify(purchaseResponse));
-                sendResponse(purchaseResponse, res);
-            }
-            catch (e) {
-                const error = {
-                    message: e
+                break;
+            case "purchase_sale_item":
+                try {
+                    const purchaseResponse = await purchaseSaleItem(clientPayload);
+                    sendResponse(purchaseResponse, res);
                 }
-                sendResponse(error, res);
-            }
-            break;
-        default:
-            break;
+                catch (e) {
+                    sendResponse(getErrorObject(e.message), res);
+                }
+                break;
+            default:
+                sendResponse(getErrorObject('No Action Passed'), res);
+                break;
+        }
+    } catch (e) {
+        next(e);
     }
 });
+
+app.use(errorHandler);
 
 //purchaseSaleItem({user:{username:"dextertalbert"}, objectId:"cxVsHsfOC8" });
 
 async function purchaseSaleItem(payload) {
-    const user = await getUser(payload);
+    const { success, user } = await getUser(payload);
+    if (!success) return user;
     const userName = user.username;
 
     const objectId = payload.objectId;
@@ -310,7 +291,8 @@ async function getStripeCard(customerId) {
 }
 
 async function createSaleItem(payload) {
-    let user = await getUser(payload);
+    let { success, user } = await getUser(payload);
+    if (!success) return user;
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
     const sellerId = user.username;
@@ -343,7 +325,8 @@ async function createSaleItem(payload) {
 }
 
 async function updateSaleItem(payload) {
-    const user = await getUser(payload);
+    const { success, user } = await getUser(payload);
+    if (!success) return user;
     if (user === undefined) {
         throw new Error("Failed to authenticate user.");
     }
@@ -387,7 +370,8 @@ async function updateSaleItem(payload) {
 }
 
 async function deleteSaleItem(payload) {
-    const user = await getUser(payload);
+    const { success, user } = await getUser(payload);
+    if (!success) return user;
     if (user === undefined) {
         throw new Error("Failed to authenticate user.");
     }
@@ -466,7 +450,6 @@ async function getSaleItem(objectId) {
 
 app.get('/', async function (req, res) {
     const headers = req.headers;
-    console.log(headers);
 });
 
 //testCreate();
@@ -476,7 +459,6 @@ app.get('/', async function (req, res) {
 //testGetChatMessages();
 async function testCreate() {
     let responseData = await createLiveBreak("dexter");
-    console.log(responseData);
     // let result = await createLiveBreak("dexter", new Date());
     // if (result.message !== undefined) {
     //     console.log("There was an error: " + result.message);
@@ -491,12 +473,11 @@ async function testDeleteChannel() {
 }
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
-    console.log("Live break paylaod " + JSON.stringify(payload));
     let startDateTimestamp = payload.startDate;
     let title = payload.title;
     try {
-        let userObject = await getUser(payload);
-        //console.log('USER: ' + JSON.stringify(userObject));
+        let { success, user: userObject } = await getUser(payload);
+        if (!success) return userObject;
         let profilePic = userObject.profilePicture;
         let channel = await createChannel(userObject.username);
         let liveBreak = new LiveBreak();
@@ -612,7 +593,6 @@ async function createChannel(userId) {
     const client = new IvsClient({ region: "us-east-1" });
     try {
         const data = await client.send(command);
-        console.log(data);
 
         const playbackUrl = data.channel.playbackUrl;
         const streamKey = data.streamKey.value;
@@ -733,12 +713,6 @@ async function deleteLiveBreak(payload) {
     }
 }
 
-// async function test(){
-//     let breaks = await getLiveBreaks(1);
-//     console.log(breaks);
-// }
-//
-// test();
 async function getLiveBreaks(page) {
     const pageLength = 20;
     let queryForLive = new Parse.Query('LiveBreak');
@@ -778,8 +752,8 @@ async function getLiveBreaks(page) {
 }
 
 async function getSavedUserBreak(payload) {
-    console.log(JSON.stringify(payload));
-    let user = await getUser(payload);
+    let { success, user } = await getUser(payload);
+    if (!success) return user;
     let query = new Parse.Query('LiveBreak');
     query.equalTo("isLive", false);
     query.equalTo("userId", user.id);
@@ -863,12 +837,11 @@ async function sendChatMessage(payload) {
     let liveBreak = new LiveBreak();
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
-    console.log("Payload before getting user: " + JSON.stringify(payload));
-    const user = await getUser(payload);
+    const { success, user } = await getUser(payload);
+    if (!success) return user;
     const userId = user.id;
     const userName = user.username;
     const profilePic = user.profilePicture;
-    //console.log("User object: " + JSON.stringify(user));
     let chatMessage = new ChatMessage();
     chatMessage.set("userId", userId);
     chatMessage.set("userName", userName);
@@ -902,10 +875,8 @@ async function validToken(token) {
 }
 
 async function getUser(payload) {
-    //console.log("Get user payload: " + payload);
     const authToken = payload.headers.authToken;
     const appToken = payload.headers.appToken;
-    console.log("Get user payload: \nAuthToken:" + authToken);
 
     const options = {
         url: DUE_DILLY_SERVER_URL + '/user/user-details',
@@ -919,9 +890,18 @@ async function getUser(payload) {
     try {
         let body = await request(options);
         const responseData = JSON.parse(body);
-        return responseData.data.user;
+        const { success, data } = responseData;
+        const { user } = data;
+        return {
+            success, user
+        }
     } catch (e) {
-        console.log(e);
-        return undefined;
+        try {
+            return JSON.parse(e.error);
+        } catch (e) {
+            return {
+                success: false
+            }
+        }
     }
 }

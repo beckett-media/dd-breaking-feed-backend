@@ -1,0 +1,87 @@
+const missingParamPayload = (msg, subCode = 'MISSING_PARAMS') => {
+    return {
+        isValidRequest: false,
+        validationPayload: {
+            success: false,
+            data: {},
+            message: msg,
+            error: {
+                errorCode: 400,
+                errorSubCode: subCode,
+                errorMessage: msg
+            }
+        }
+    }
+}
+
+const validRequest = () => {
+    return {
+        isValidRequest: true, validationPayload: {}
+    };
+}
+
+const validateReq = (req) => {
+    const { headers = {}, body = {} } = req;
+    const { 'x-app-token': appToken = '', 'x-auth-token': authToken = '' } = headers;
+    if (!appToken || !authToken) {
+        return missingParamPayload('Header appToken and authToken required', 'HEADERS_REQUIRED');
+    }
+    const {
+        action = '', title = '', startDate = '', page = '',
+        liveBreakId = '', userId = '', itemName = '', price = ''
+    } = body;
+    if (!action) {
+        return missingParamPayload('No Action specified', 'ACTION_REQUIRED');
+    }
+    switch (action) {
+        case 'create_live_break':
+            if (!title || !startDate)
+                return missingParamPayload('Title and Start Date Required');
+            return validRequest();
+
+        case 'update_live_break':
+            if (!liveBreakId || !startDate || !title)
+                return missingParamPayload('LiveBreakId, Title and Start Date Required');
+            return validRequest();
+
+        case 'delete_live_break':
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        case 'get_live_breaks':
+            if (!page)
+                return missingParamPayload('Page Required');
+            return validRequest();
+
+        case 'get_saved_user_break':
+            if (!userId)
+                return missingParamPayload('User ID Required');
+            return validRequest();
+
+        case 'create_sale_item':
+            if (!liveBreakId || !itemName || !price)
+                return missingParamPayload('LiveBreakId, Item Name and Price Required');
+            return validRequest();
+
+        case 'get_break_sale_items':
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        case 'update_sale_item':
+            if (!liveBreakId || !itemName || !price)
+                return missingParamPayload('LiveBreakId, Item Name and Price Required');
+            return validRequest();
+
+        case 'delete_sale_item':
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        default:
+            return validRequest();
+    }
+}
+
+module.exports = validateReq;
