@@ -152,7 +152,7 @@ app.post('/api', async function(req, res, next) {
                     const error = {
                         message: e
                     }
-                    sendResponse(getErrorObject(e.message, res));
+                    sendResponse(getErrorObject(e.message), res);
                 }
                 break;
             case "purchase_sale_item":
@@ -689,7 +689,7 @@ async function deleteLiveBreak(payload) {
             if (!isLive && !hasSoldItems) {
                 try {
                     await liveBreak.destroy();
-                    return getSuccessObject(returnArray);
+                    return getSuccessObject({});
                 } catch (e) {
                     console.log("Error deleting live break: " + e);
                     throw new Error("Error deleting sale item: " + e);
