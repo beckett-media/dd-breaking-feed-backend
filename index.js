@@ -21,7 +21,7 @@ const stripe = require('stripe')(STRIPE_PRODUCTION_KEY);
 const errorHandler = require('./middlewares/errorHandler');
 const makeResponse = require('./middlewares/makeResponse');
 const validateReq = require('./validation/validateReq');
-const { getErrorObject } = require('./util/utils');
+const { getErrorObject, getSuccessObject } = require('./util/utils');
 
 //Classes
 const Auction = Parse.Object.extend("Auction");
@@ -210,11 +210,11 @@ async function purchaseSaleItem(payload) {
     //Now we can charge the user with stripe
     try {
         const paymentResponse = await processPayment(user, saleItem);
-        return paymentResponse;
+        return getSuccessObject(paymentResponse);
     } catch (e) {
         saleItem.unset("pendingBuyerId");
         await liveBreak.save();
-        return paymentResponse;
+        return getSuccessObject(paymentResponse);
     }
 
 
@@ -312,9 +312,7 @@ async function createSaleItem(payload) {
         saleItem.set("userId", userId);
         try {
             await saleItem.save();
-            return {
-                status: "success"
-            };
+            return getSuccessObject({});
         } catch (e) {
             console.log("Error creating sale item: " + e);
             throw new Error("Error creating sale item: " + e);
@@ -360,9 +358,7 @@ async function updateSaleItem(payload) {
     }
     try {
         await saleItem.save();
-        return {
-            status: "success"
-        };
+        return getSuccessObject({});
     } catch (e) {
         console.log("Error creating sale item: " + e);
         throw new Error("Error creating sale item: " + e);
@@ -397,9 +393,7 @@ async function deleteSaleItem(payload) {
     }
     try {
         await saleItem.destroy();
-        return {
-            status: "success"
-        };
+        return getSuccessObject({});
     } catch (e) {
         console.log("Error deleting sale item: " + e);
         throw new Error("Error deleting sale item: " + e);
@@ -426,7 +420,7 @@ async function getBreakSaleItems(payload) {
             saleItem.set("listedDate", listedDate);
             return saleItem.toJSON();
         });
-        return (saleItems);
+        return getSuccessObject(saleItems);
     } catch (error) {
         throw new Error(error.message);
     }
@@ -505,7 +499,7 @@ async function createLiveBreak(payload) {
             }
             let returnArray = [];
             returnArray.push(liveBreak.toJSON());
-            return returnArray;
+            return getSuccessObject(returnArray);
         } catch (e) {
             console.log("Error creating channel: " + e);
             throw new Error("Error creating live stream: " + e);
@@ -546,7 +540,7 @@ async function updateLiveBreak(payload) {
                 }
                 let returnArray = [];
                 returnArray.push(liveBreak.toJSON());
-                return returnArray;
+                return getSuccessObject(returnArray);
             } catch (e) {
                 throw new Error(e.message);
             }
@@ -565,9 +559,7 @@ async function startLiveBreak(payload) {
     liveBreak.set("startTime", nowDate);
     try {
         await liveBreak.save();
-        return {
-            message: "success"
-        }
+        return getSuccessObject({});
     } catch (e) {
         throw new Error(e.message);
     }
@@ -676,9 +668,7 @@ async function stopLiveStream(liveBreakId) {
     liveBreak.set("stopTime", stopTime);
     try {
         await liveBreak.save();
-        return {
-            message: "success"
-        }
+        return getSuccessObject({});
     } catch (e) {
         throw new Error(e.message);
     }
@@ -699,9 +689,7 @@ async function deleteLiveBreak(payload) {
             if (!isLive && !hasSoldItems) {
                 try {
                     await liveBreak.destroy();
-                    return {
-                        status: "success"
-                    };
+                    return getSuccessObject(returnArray);
                 } catch (e) {
                     console.log("Error deleting live break: " + e);
                     throw new Error("Error deleting sale item: " + e);
@@ -745,7 +733,7 @@ async function getLiveBreaks(page) {
             }
             return liveBreak.toJSON();
         });
-        return (breaks);
+        return getSuccessObject(breaks);
     } catch (error) {
         throw new Error(error.message);
     }
@@ -768,8 +756,7 @@ async function getSavedUserBreak(payload) {
             }
             return liveBreak.toJSON();
         });
-        console.log(JSON.stringify(breaks));
-        return (breaks);
+        return getSuccessObject(breaks);
     } catch (error) {
         console.log(error.message);
         throw new Error(error.message);

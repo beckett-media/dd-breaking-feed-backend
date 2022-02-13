@@ -30,14 +30,10 @@ const checkErrorPattern = (data) => {
         res.send = function(data) {
             res.send = oldSend;
             const _data = !isEmpty(data) && typeof data === 'string' ? JSON.parse(data) : data;
-            const { success = false, message } = _data;
+            const { success = false } = _data;
             if (success) {
                 res.status(200);
-                return res.send({
-                    success: true,
-                    data: _data,
-                    message
-                });
+                return res.send(_data);
             }
             res.status(400);
             return res.send(checkErrorPattern(_data));

@@ -11,7 +11,15 @@ const getErrorObject = (msg = 'Something Went Wrong', code = 400, subCode = 'SOM
     };
 };
 
+const getSuccessObject = (data, msg = 'Success') => {
+    return {
+        success: true,
+        data,
+        message: msg
+    };
+};
+
 
 module.exports = {
-    getErrorObject
+    getErrorObject, getSuccessObject
 };
