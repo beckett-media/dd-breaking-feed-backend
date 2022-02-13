@@ -58,8 +58,8 @@ const validateReq = (req) => {
             return validRequest();
 
         case 'update_live_break':
-            if (!liveBreakId || !startDate || !title)
-                return missingParamPayload('LiveBreakId, Title and Start Date Required');
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
             return validRequest();
 
         case 'delete_live_break':
@@ -88,8 +88,8 @@ const validateReq = (req) => {
             return validRequest();
 
         case 'update_sale_item':
-            if (!liveBreakId || !itemName || !price)
-                return missingParamPayload('LiveBreakId, Item Name and Price Required');
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
             return validRequest();
 
         case 'delete_sale_item':
