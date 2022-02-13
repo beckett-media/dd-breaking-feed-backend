@@ -695,6 +695,7 @@ async function deleteLiveBreak(payload) {
                     throw new Error("Error deleting sale item: " + e);
                 }
             }
+            return getErrorObject('Cannot delete as break is either live or has sold items');
         } else {
             throw new Error("LiveBreak does not exist.");
         }
