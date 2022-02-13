@@ -4,7 +4,7 @@
  * @param {string} subCode 
  * @returns {object} validation failed object
  */
-const missingParamPayload = (msg, subCode = 'MISSING_PARAMS') => {
+const missingParamPayload = (msg, subCode = 'MISSING_PARAMS', errorCode = 400) => {
     return {
         isValidRequest: false,
         validationPayload: {
@@ -12,7 +12,7 @@ const missingParamPayload = (msg, subCode = 'MISSING_PARAMS') => {
             data: {},
             message: msg,
             error: {
-                errorCode: 400,
+                errorCode,
                 errorSubCode: subCode,
                 errorMessage: msg
             }
@@ -38,8 +38,11 @@ const validRequest = () => {
 const validateReq = (req) => {
     const { headers = {}, body = {} } = req;
     const { 'x-app-token': appToken = '', 'x-auth-token': authToken = '' } = headers;
-    if (!appToken || !authToken) {
-        return missingParamPayload('Header appToken and authToken required', 'HEADERS_REQUIRED');
+    if (!appToken) {
+        return missingParamPayload('App token invalid or expired', 'APP_TOKEN_INVALID_OR_EXPIRED', 115);
+    }
+    if (!authToken) {
+        return missingParamPayload('Auth token invalid or expired', 'INVALID_OR_TOKEN_EXPIRED', 101);
     }
     const {
         action = '', title = '', startDate = '', page = '',
