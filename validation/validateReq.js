@@ -1,3 +1,9 @@
+/**
+ * @description prepare validation failed object
+ * @param {string} msg 
+ * @param {string} subCode 
+ * @returns {object} validation failed object
+ */
 const missingParamPayload = (msg, subCode = 'MISSING_PARAMS') => {
     return {
         isValidRequest: false,
@@ -14,12 +20,21 @@ const missingParamPayload = (msg, subCode = 'MISSING_PARAMS') => {
     }
 }
 
+/**
+ * @returns valid request
+ */
 const validRequest = () => {
     return {
         isValidRequest: true, validationPayload: {}
     };
 }
 
+/**
+ * @description validates request
+ * @param {*} req 
+ * @returns {boolean} isValidRequest
+ * @returns {object} validationPayload
+ */
 const validateReq = (req) => {
     const { headers = {}, body = {} } = req;
     const { 'x-app-token': appToken = '', 'x-auth-token': authToken = '' } = headers;

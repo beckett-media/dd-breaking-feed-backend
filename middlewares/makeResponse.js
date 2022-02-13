@@ -1,5 +1,10 @@
 const { isEmpty } = require('lodash');
 
+/**
+ * @description validates error pattern
+ * @param {*} data 
+ * @returns {object} error object
+ */
 const checkErrorPattern = (data) => {
     const { success, message, error } = data;
     if (!success && message && error) {
