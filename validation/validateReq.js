@@ -46,7 +46,8 @@ const validateReq = (req) => {
     }
     const {
         action = '', title = '', startDate = '', page = '',
-        liveBreakId = '', userId = '', itemName = '', price = ''
+        liveBreakId = '', userId = '', itemName = '', price = '',
+        pageSize = '', pageNumber = '', user = {}
     } = body;
     if (!action) {
         return missingParamPayload('No Action specified', 'ACTION_REQUIRED');
@@ -68,8 +69,8 @@ const validateReq = (req) => {
             return validRequest();
 
         case 'get_live_breaks':
-            if (!page)
-                return missingParamPayload('Page Required');
+            if (!pageSize || !pageNumber)
+                return missingParamPayload('PageSize and PageNumber Required');
             return validRequest();
 
         case 'get_saved_user_break':
@@ -83,8 +84,8 @@ const validateReq = (req) => {
             return validRequest();
 
         case 'get_break_sale_items':
-            if (!liveBreakId)
-                return missingParamPayload('LiveBreakId Required');
+            if (!liveBreakId || !pageSize || !pageNumber)
+                return missingParamPayload('LiveBreakId, PageSize and PageNumber Required');
             return validRequest();
 
         case 'update_sale_item':
@@ -95,6 +96,12 @@ const validateReq = (req) => {
         case 'delete_sale_item':
             if (!liveBreakId)
                 return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        case 'update_user_webhook':
+            const { id } = user || {};
+            if (!id)
+                return missingParamPayload('UserId Required');
             return validRequest();
 
         default:

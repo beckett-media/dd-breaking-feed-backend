@@ -91,7 +91,9 @@ app.post('/api', async function(req, res, next) {
                 }
                 break;
             case "get_live_breaks":
-                const liveBreaksResponse = await getLiveBreaks(page);
+                const pageSize = req.body.pageSize;
+                const pageNumber = req.body.pageNumber;
+                const liveBreaksResponse = await getLiveBreaks(pageSize, pageNumber);
                 sendResponse(liveBreaksResponse, res);
                 break;
             case "get_saved_user_break":
@@ -127,10 +129,12 @@ app.post('/api', async function(req, res, next) {
                 break;
             case "get_break_sale_items":
                 if (liveBreakId !== undefined) {
+                    const pageSize = req.body.pageSize;
+                    const pageNumber = req.body.pageNumber;
                     let payload = {
                         liveBreakId: liveBreakId
                     };
-                    const saleItemsResponse = await getBreakSaleItems(payload);
+                    const saleItemsResponse = await getBreakSaleItems(payload, pageSize, pageNumber);
                     sendResponse(saleItemsResponse, res);
                 } else {
                     sendResponse(getErrorObject('Invalid parameters provided'), res);
@@ -163,6 +167,10 @@ app.post('/api', async function(req, res, next) {
                 catch (e) {
                     sendResponse(getErrorObject(e.message), res);
                 }
+                break;
+            case "update_user_webhook":
+                const response = await updateUserWebhook(clientPayload);
+                sendResponse(response, res);
                 break;
             default:
                 sendResponse(getErrorObject('No Action Passed'), res);
@@ -400,13 +408,15 @@ async function deleteSaleItem(payload) {
     }
 }
 
-async function getBreakSaleItems(payload) {
+async function getBreakSaleItems(payload, pageSize, pageNumber) {
     const liveBreakId = payload.liveBreakId;
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
     let query = new Parse.Query('SaleItem');
     query.equalTo("liveBreak", liveBreak);
     query.descending("listedDate");
+    query.skip((pageNumber - 1) * pageSize).limit(pageSize);
+
     try {
         let queryResult = await query.find( {useMasterKey: true});
         let saleItems = queryResult.map(function(saleItem) {
@@ -698,8 +708,7 @@ async function deleteLiveBreak(payload) {
     }
 }
 
-async function getLiveBreaks(page) {
-    const pageLength = 20;
+async function getLiveBreaks(pageSize, pageNumber) {
     let queryForLive = new Parse.Query('LiveBreak');
     queryForLive.equalTo("isLive", true);
     queryForLive.descending("startTime");
@@ -712,13 +721,8 @@ async function getLiveBreaks(page) {
     //Example: page 1 == first 20 results
 
     const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
-    mainQuery._limit = pageLength;
-    if (page !== undefined) {
-        if (page > 1) {
-            const skipCount = (page - 1) * pageLength;
-            mainQuery.skip(skipCount);
-        }
-    }
+    mainQuery.skip((pageNumber - 1) * pageSize).limit(pageSize);
+
     try {
         let queryResult = await mainQuery.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
@@ -858,6 +862,25 @@ async function validToken(token) {
     return true;
 }
 
+const updateUserWebhook = async (payload) => {
+    const { user = {} } = payload;
+    const { id, profilePicture, username } = user;
+    const query = new Parse.Query('LiveBreak');
+    query.equalTo('userId', id);
+    const queryResult = await query.find({ useMasterKey: true });
+    const response = await queryResult.map(async liveBreak => {
+        if (profilePicture || username) {
+            if (profilePicture) liveBreak.set('sellerImageUrl', profilePicture);
+            if (username) liveBreak.set('sellerId', username);
+            await liveBreak.save();
+            return true;
+        }
+        return false;
+    });
+    const result = await Promise.all(response);
+    return getSuccessObject(result);
+}
+
 async function getUser(payload) {
     const authToken = payload.headers.authToken;
     const appToken = payload.headers.appToken;
@@ -881,10 +904,14 @@ async function getUser(payload) {
         }
     } catch (e) {
         try {
-            return JSON.parse(e.error);
+            return {
+                success: false,
+                user: JSON.parse(e.error)
+            }
         } catch (e) {
             return {
-                success: false
+                success: false,
+                user: getErrorObject(e.message)
             }
         }
     }
