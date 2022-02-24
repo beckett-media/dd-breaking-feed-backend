@@ -113,7 +113,9 @@ app.post('/api', async function(req, res, next) {
                     let payload = {
                         liveBreakId: liveBreakId
                     };
-                    const chatMessagesResponse = await getChatMessages(payload);
+                    const pageSize = req.body.pageSize;
+                    const pageNumber = req.body.pageNumber;
+                    const chatMessagesResponse = await getChatMessages(payload, pageSize, pageNumber);
                     sendResponse(chatMessagesResponse, res);
                 } else {
                     sendResponse(getErrorObject('Invalid parameters provided'), res);
@@ -567,7 +569,7 @@ async function startLiveBreak(payload) {
         await liveBreak.save();
         return getSuccessObject({});
     } catch (e) {
-        throw new Error(e.message);
+        return getErrorObject(e.message);
     }
 }
 
@@ -787,23 +789,15 @@ async function getLiveBreak(liveBreakId, internalUsage) {
     }
 }
 
-async function getChatMessages(payload) {
+async function getChatMessages(payload, pageSize, pageNumber) {
     let liveBreak = new LiveBreak();
-    const page = payload.page;
     liveBreak.id = payload.liveBreakId;
 
-    const pageLength = 20;
     let query = new Parse.Query('ChatMessage');
     query.equalTo("liveBreak", liveBreak);
-    query._limit = pageLength;
     query.descending("createdAt");
-    //Example: page 1 == first 20 results
-    if (page !== undefined) {
-        if (page > 1) {
-            const skipCount = (page - 1) * pageLength;
-            query.skip(skipCount);
-        }
-    }
+    query.skip((pageNumber - 1) * pageSize).limit(pageSize);
+
     try {
         let queryResult = await query.find( {useMasterKey: true});
         let messages = queryResult.map(function(chatMessage) {
@@ -814,9 +808,9 @@ async function getChatMessages(payload) {
             chatMessage.set("liveBreakId", liveBreakId);
             return chatMessage.toJSON();
         });
-        return (messages);
+        return getSuccessObject(messages);
     } catch (error) {
-        throw new Error(error.message);
+        return getErrorObject(error.message);
     }
 }
 
@@ -841,12 +835,9 @@ async function sendChatMessage(payload) {
     }
     try {
         await chatMessage.save();
-        return {
-            status: "success"
-        };
+        return getSuccessObject({});
     } catch (e) {
-        console.log("Error sending chat message: " + e);
-        throw new Error("Error sending chat message: " + e);
+        return getErrorObject(e.message);
     }
 }
 

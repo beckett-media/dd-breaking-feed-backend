@@ -47,7 +47,8 @@ const validateReq = (req) => {
     const {
         action = '', title = '', startDate = '', page = '',
         liveBreakId = '', userId = '', itemName = '', price = '',
-        pageSize = '', pageNumber = '', user = {}
+        pageSize = '', pageNumber = '', user = {},
+        chatMessage = ''
     } = body;
     if (!action) {
         return missingParamPayload('No Action specified', 'ACTION_REQUIRED');
@@ -103,6 +104,27 @@ const validateReq = (req) => {
             if (!id)
                 return missingParamPayload('UserId Required');
             return validRequest();
+
+        case 'start_live_break':
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        case 'stop_live_break':
+            if (!liveBreakId)
+                return missingParamPayload('LiveBreakId Required');
+            return validRequest();
+
+        case 'get_chat_messages':
+            if (!liveBreakId || !pageSize || !pageNumber)
+                return missingParamPayload('LiveBreakId, PageSize and PageNumber Required');
+            return validRequest();
+
+        case 'send_chat_message':
+            if (!liveBreakId || !chatMessage)
+                return missingParamPayload('LiveBreakId and Chat Message Required');
+            return validRequest();
+
 
         default:
             return validRequest();
