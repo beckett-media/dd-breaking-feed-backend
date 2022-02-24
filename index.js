@@ -796,7 +796,7 @@ async function getChatMessages(payload, pageSize, pageNumber) {
     let query = new Parse.Query('ChatMessage');
     query.equalTo("liveBreak", liveBreak);
     query.descending("createdAt");
-    query.skip((pageNumber - 1) * pageSize).limit(pageSize);
+    // query.skip((pageNumber - 1) * pageSize).limit(pageSize);
 
     try {
         let queryResult = await query.find( {useMasterKey: true});
