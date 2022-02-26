@@ -640,7 +640,11 @@ async function deleteStreamKey(arn) {
         throw new Error("Failed to delete stream key: " + e);
     }
 }
+testStop();
+async function testStop() {
+    await stopLiveStream("UMIDHT3be7");
 
+}
 async function stopLiveStream(liveBreakId) {
     let liveBreak = await getLiveBreak(liveBreakId, true);
     let arn = liveBreak.get("arn");
@@ -663,14 +667,18 @@ async function stopLiveStream(liveBreakId) {
     try {
         await deleteStreamKey(arn);
     } catch (e) {
+        console.log(e);
         //throw new Error(e);
     }
     //delete the channel
+    /*
     try {
         await deleteChannel(arn);
     } catch (e) {
+        console.log(e);
         throw new Error(e);
     }
+     */
     //turn off stream in database
     liveBreak.set("isLive", false);
     liveBreak.set("stopTime", stopTime);
@@ -678,6 +686,7 @@ async function stopLiveStream(liveBreakId) {
         await liveBreak.save();
         return getSuccessObject({});
     } catch (e) {
+        console.log(e);
         throw new Error(e.message);
     }
 }
