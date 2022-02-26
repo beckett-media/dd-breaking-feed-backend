@@ -4,6 +4,14 @@
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.45.0",
     "aws-sdk": "^2.1048.0",
-    "request-promise-native": "^1.0.9"
+    "express": "^4.17.2",
+    "lodash": "^4.17.21",
+    "parse": "^3.4.1",
+    "request": "^2.88.2",
+    "request-promise-native": "^1.0.9",
+    "stripe": "^8.201.0"
+  },
+  "scripts": {
+    "dev": "nodemon index.js"
   }
 }
