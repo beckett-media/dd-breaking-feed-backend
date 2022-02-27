@@ -511,11 +511,11 @@ async function createLiveBreak(payload) {
             }
             return getSuccessObject(liveBreak.toJSON());
         } catch (e) {
-            console.log("Error creating channel: " + e.message);
+            console.log("Error creating channel: " + JSON.stringify(e.message));
             throw new Error("Error creating live stream: " + e.message);
         }
     } catch (e) {
-        console.log("Error creating channel: " + e.message);
+        console.log("Error creating channel: " + JSON.stringify(e.message));
         throw new Error("Error creating channel: " + e.message);
     }
 }
