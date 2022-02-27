@@ -607,7 +607,7 @@ async function createChannel(userId) {
         }
     } catch (error) {
         // error handling.
-        console.log(error);
+        console.log('Create channel error----------', error.message);
         throw new Error(error);
     }
 }
