@@ -485,6 +485,7 @@ async function createLiveBreak(payload) {
         let { success, user: userObject } = await getUser(payload);
         if (!success) return userObject;
         let profilePic = userObject.profilePicture;
+        console.log('userObject--------------', userObject);
         let channel = await createChannel(userObject.username);
         let liveBreak = new LiveBreak();
         if (profilePic !== undefined) {
