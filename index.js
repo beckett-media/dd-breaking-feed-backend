@@ -417,7 +417,7 @@ async function getBreakSaleItems(payload, pageSize, pageNumber) {
     let query = new Parse.Query('SaleItem');
     query.equalTo("liveBreak", liveBreak);
     query.descending("listedDate");
-    query.skip((pageNumber - 1) * pageSize).limit(pageSize);
+    query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 
     try {
         let queryResult = await query.find( {useMasterKey: true});
@@ -731,7 +731,7 @@ async function getLiveBreaks(pageSize, pageNumber) {
     //Example: page 1 == first 20 results
 
     const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
-    mainQuery.skip((pageNumber - 1) * pageSize).limit(pageSize);
+    mainQuery.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 
     try {
         let queryResult = await mainQuery.find( {useMasterKey: true});
@@ -804,7 +804,7 @@ async function getChatMessages(payload, pageSize, pageNumber) {
     let query = new Parse.Query('ChatMessage');
     query.equalTo("liveBreak", liveBreak);
     query.descending("createdAt");
-    query.skip((pageNumber - 1) * pageSize).limit(pageSize);
+    query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 
     try {
         let queryResult = await query.find( {useMasterKey: true});
