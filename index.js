@@ -1,3 +1,5 @@
+// http://localhost:3000
+// https://api.duedilly.co
 const DUE_DILLY_SERVER_URL = "https://api.duedilly.co";
 const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
 const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
@@ -586,7 +588,7 @@ async function createChannel(userId) {
     const params = {
         "authorized": false,
         "latencyMode": "LOW",
-        "name": userId,
+        "name": JSON.stringify(userId),
         "type": "STANDARD"
     };
     const command = new CreateChannelCommand(params)
@@ -865,8 +867,11 @@ const updateUserWebhook = async (payload) => {
     const { user = {} } = payload;
     const { id, profilePicture, username } = user;
     const query = new Parse.Query('LiveBreak');
+    const chatQuery = new Parse.Query('ChatMessage');
     query.equalTo('userId', id);
+    chatQuery.equalTo('userId', id);
     const queryResult = await query.find({ useMasterKey: true });
+    const chatQueryResult = await chatQuery.find({ useMasterKey: true });
     const response = await queryResult.map(async liveBreak => {
         if (profilePicture || username) {
             if (profilePicture) liveBreak.set('sellerImageUrl', profilePicture);
@@ -876,7 +881,17 @@ const updateUserWebhook = async (payload) => {
         }
         return false;
     });
+    const chatResponse = await chatQueryResult.map(async chat => {
+        if (profilePicture || username) {
+            if (profilePicture) chat.set('userImageUrl', profilePicture);
+            if (username) chat.set('userName', username);
+            await chat.save();
+            return true;
+        }
+        return false;
+    });
     const result = await Promise.all(response);
+    const chatResult = await Promise.all(chatResponse);
     return getSuccessObject(result);
 }
 
