@@ -588,7 +588,7 @@ async function createChannel(userId) {
     const params = {
         "authorized": false,
         "latencyMode": "LOW",
-        "name": JSON.stringify(userId),
+        "name": userId.replace(/[^a-zA-Z ]/g, ''),
         "type": "STANDARD"
     };
     const command = new CreateChannelCommand(params)
