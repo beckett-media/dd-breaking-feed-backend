@@ -176,6 +176,9 @@ app.post('/api', async function(req, res, next) {
                 const response = await updateUserWebhook(clientPayload);
                 sendResponse(response, res);
                 break;
+            case 'aws_webhook':
+                const updateBreak = await updateBreakInfo(clientPayload);
+                sendResponse(updateBreak, res);
             default:
                 sendResponse(getErrorObject('No Action Passed'), res);
                 break;
@@ -460,25 +463,6 @@ app.get('/', async function (req, res) {
     const headers = req.headers;
 });
 
-//testCreate();
-//testCreateChannel();
-//testDeleteChannel();
-//testChatMessage();
-//testGetChatMessages();
-async function testCreate() {
-    let responseData = await createLiveBreak("dexter");
-    // let result = await createLiveBreak("dexter", new Date());
-    // if (result.message !== undefined) {
-    //     console.log("There was an error: " + result.message);
-    // } else {
-    //     console.log("Returned object");
-    // }
-    //console.log(result);
-}
-
-async function testDeleteChannel() {
-    await deleteChannel("arn:aws:ivs:us-east-1:730612361502:channel/u4lcn37IvRK5");
-}
 async function createLiveBreak(payload) {
     //Creating a live break also creates a channel
     let startDateTimestamp = payload.startDate;
@@ -572,15 +556,6 @@ async function startLiveBreak(payload) {
         return getSuccessObject({});
     } catch (e) {
         return getErrorObject(e.message);
-    }
-}
-
-async function testCreateChannel() {
-    let result = await createChannel("dexter");
-    if (result.message !== undefined) {
-        console.log("There was an error: " + result.message);
-    } else {
-        console.log("Returned object");
     }
 }
 
@@ -861,6 +836,28 @@ async function canUserStream() {
 
 async function validToken(token) {
     return true;
+}
+
+const updateBreakInfo = async (payload) => {
+    const { type = '', arn = '' } = payload;
+    if (type === 'start' || type === 'end') {
+        const query = new Parse.Query('LiveBreak');
+        query.equalTo('arn', arn);
+        const queryResult = await query.find({ useMasterKey: true });
+        const liveBreak = queryResult && queryResult[0] ? queryResult[0].toJSON() : {};
+        const { objectId = '' } = liveBreak;
+        console.log('###################');
+        console.log('objectId-------', objectId);
+        console.log('###################');
+        if (objectId) {
+            const result = type === 'start' ? await startLiveBreak({ liveBreakId: objectId }) : await stopLiveStream(objectId);
+            return result;
+        } else {
+            return getErrorObject('No Live Break Found');
+        }
+    } else {
+        return getErrorObject('Invalid Type');
+    }
 }
 
 const updateUserWebhook = async (payload) => {

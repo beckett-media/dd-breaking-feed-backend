@@ -48,7 +48,7 @@ const validateReq = (req) => {
         action = '', title = '', startDate = '', page = '',
         liveBreakId = '', userId = '', itemName = '', price = '',
         pageSize = '', pageNumber = '', user = {},
-        chatMessage = ''
+        chatMessage = '', type = '', arn = ''
     } = body;
     if (!action) {
         return missingParamPayload('No Action specified', 'ACTION_REQUIRED');
@@ -125,6 +125,10 @@ const validateReq = (req) => {
                 return missingParamPayload('LiveBreakId and Chat Message Required');
             return validRequest();
 
+        case 'aws_webhook':
+            if (!type || !arn)
+                return missingParamPayload('Type and ARN Required');
+            return validRequest();
 
         default:
             return validRequest();
