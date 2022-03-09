@@ -343,7 +343,7 @@ async function updateSaleItem(payload) {
     if (user === undefined) {
         throw new Error("Failed to authenticate user.");
     }
-    const objectId = payload.objectId;
+    const objectId = payload.liveBreakId;
     if (objectId === undefined) {
         throw new Error("Missing objectId");
     }
@@ -386,7 +386,7 @@ async function deleteSaleItem(payload) {
     if (user === undefined) {
         throw new Error("Failed to authenticate user.");
     }
-    const objectId = payload.objectId;
+    const objectId = payload.liveBreakId;
     if (objectId === undefined) {
         throw new Error("Missing objectId");
     }
