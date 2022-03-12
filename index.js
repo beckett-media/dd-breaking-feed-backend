@@ -186,6 +186,9 @@ app.post('/api', async function(req, res, next) {
                 break;
         }
     } catch (e) {
+        console.log('@@@@@@@@@@');
+        console.log(e.message);
+        console.log('@@@@@@@@@@');
         next(e);
     }
 });
