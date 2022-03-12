@@ -179,16 +179,14 @@ app.post('/api', async function(req, res, next) {
                 sendResponse(response, res);
                 break;
             case 'aws_webhook':
-                const updateBreak = await updateBreakInfo(clientPayload, Parse);
+                const updateBreak = await updateBreakInfo(clientPayload, Parse, LiveBreak);
                 sendResponse(updateBreak, res);
             default:
                 sendResponse(getErrorObject('No Action Passed'), res);
                 break;
         }
     } catch (e) {
-        console.log('@@@@@@@@@@');
         console.log(e.message);
-        console.log('@@@@@@@@@@');
         next(e);
     }
 });
