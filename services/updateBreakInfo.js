@@ -10,6 +10,10 @@ const updateBreakInfo = async (payload, Parse) => {
         const queryResult = await query.find({ useMasterKey: true });
         const liveBreak = queryResult && queryResult[0] ? queryResult[0].toJSON() : {};
         const { objectId = '' } = liveBreak;
+        console.log('###################');
+        console.log('objectId-------', objectId);
+        console.log('type-------', type);
+        console.log('###################');
         if (objectId) {
             const result = type === 'start' ? await startLiveBreak({ liveBreakId: objectId }) : await stopLiveStream(objectId);
             return result;
