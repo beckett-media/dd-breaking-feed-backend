@@ -21,11 +21,11 @@ async function stopLiveStream(liveBreakId, Parse) {
         }
     }
     //delete stream key from channel
-    // try {
-    //     await deleteStreamKey(arn);
-    // } catch (e) {
-    //     console.log(e);
-    // }
+    try {
+        await deleteStreamKey(arn);
+    } catch (e) {
+        console.log(e);
+    }
     //delete the channel
     /*
     try {
