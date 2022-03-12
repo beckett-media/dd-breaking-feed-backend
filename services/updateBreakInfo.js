@@ -6,6 +6,7 @@ const updateBreakInfo = async (payload, Parse) => {
     try {
         console.log('###################');
         console.log('payload-------', payload);
+        console.log('Parse----------', Parse);
         console.log('###################');
         const { type = '', arn = '' } = payload;
         if (type === 'start' || type === 'end') {
