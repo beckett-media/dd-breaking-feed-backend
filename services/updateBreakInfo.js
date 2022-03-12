@@ -3,6 +3,9 @@ const startLiveBreak = require('./startLiveBreak');
 const stopLiveStream = require('./stopLiveStream');
 
 const updateBreakInfo = async (payload, Parse) => {
+    console.log('###################');
+    console.log('payload-------', payload);
+    console.log('###################');
     const { type = '', arn = '' } = payload;
     if (type === 'start' || type === 'end') {
         const query = new Parse.Query('LiveBreak');
