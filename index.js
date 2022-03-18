@@ -28,6 +28,7 @@ const getBreakSaleItems = require('./services/getBreakSaleItems');
 const updateSaleItem = require('./services/updateSaleItem');
 const deleteSaleItem = require('./services/deleteSaleItem');
 const purchaseSaleItem = require('./services/purchaseSaleItem');
+const checkPayment = require('./services/checkPayment');
 
 //Classes
 const LiveBreak = Parse.Object.extend("LiveBreak");
@@ -181,6 +182,10 @@ app.post('/api', async function(req, res, next) {
             case 'aws_webhook':
                 const updateBreak = await updateBreakInfo(clientPayload, Parse, LiveBreak);
                 sendResponse(updateBreak, res);
+            case 'payment':
+                const paymentRes = await checkPayment(clientPayload, Parse);
+                sendResponse(paymentRes, res);
+
             default:
                 sendResponse(getErrorObject('No Action Passed'), res);
                 break;
