@@ -13,12 +13,12 @@ const checkPayment = async (payload, Parse) => {
 
     const res = await fetchPayment(payload);
     const { success: resSuccess, data = {} } = res || {};
-    const { paymentSuccess = false } = data;
+    const { paymentSuccess = false, paymentIntentId } = data;
     if (resSuccess && paymentSuccess) {
         const now = new Date();
         saleItem.set('buyerId', user.username);
         saleItem.set('soldDate', now);
-        saleItem.set('paymentId', paymentIntent.id);
+        saleItem.set('paymentId', paymentIntentId);
         await saleItem.save();
         return res;
     } else {
