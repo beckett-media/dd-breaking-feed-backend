@@ -50,6 +50,8 @@ const validateReq = (req) => {
         pageSize = '', pageNumber = '', user = {}, objectId,
         chatMessage = '', type = '', arn = '', amount, paymentMethod
     } = body;
+    console.log('action ---------------', action);
+    console.log('Body ---------------', body);
     if (!action) {
         return missingParamPayload('No Action specified', 'ACTION_REQUIRED');
     }
