@@ -184,7 +184,6 @@ app.post('/api', async function(req, res, next) {
                 sendResponse(updateBreak, res);
             case 'payment':
                 const paymentRes = await checkPayment(clientPayload, Parse);
-                console.log('paymentRes Response ---------------', paymentRes);
                 sendResponse(paymentRes, res);
 
             default:
