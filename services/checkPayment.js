@@ -5,7 +5,6 @@ const { getErrorObject } = require('../util/utils');
 
 const checkPayment = async (payload, Parse) => {
     const { success, user } = await getUser(payload);
-    console.log('User Response ---------------', user);
     if (!success) return user;
 
     const objectId = payload.objectId;
