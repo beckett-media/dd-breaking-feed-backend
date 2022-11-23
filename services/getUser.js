@@ -1,6 +1,4 @@
-// http://localhost:3000
-// https://api.duedilly.co
-const DUE_DILLY_SERVER_URL = 'https://api.duedilly.co';
+const DUE_DILLY_SERVER_URL = process.env.DUE_DILLY_SERVER_URL;
 const request = require('request-promise-native');
 const { getErrorObject } = require('../util/utils');
 

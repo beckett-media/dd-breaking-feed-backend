@@ -4,6 +4,8 @@
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.45.0",
     "aws-sdk": "^2.1048.0",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.0.3",
     "express": "^4.17.2",
     "lodash": "^4.17.21",
     "parse": "^3.4.1",
@@ -12,6 +14,7 @@
     "stripe": "^8.201.0"
   },
   "scripts": {
-    "dev": "nodemon index.js"
+    "start": "cross-env NODE_ENV=production node index.js",
+    "dev": "cross-env NODE_ENV=development nodemon index.js"
   }
 }

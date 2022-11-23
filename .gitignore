@@ -6,4 +6,6 @@ coverage/
 .nyc_output/
 .vscode/
 .DS_Store
-package-lock.json
+.env*
+node_modules
+node_modules/*

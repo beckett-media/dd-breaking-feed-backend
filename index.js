@@ -1,7 +1,14 @@
-const PARSE_MASTER_KEY = "bfZtXxGqE6S2lsn6EGYRoFXI";
-const PARSE_APP_ID = "OdXpLV1BM0DHZhcGgNfISEy1";
-const PARSE_SERVER_URL = "https://breaking.duedilly.co/app";
-const IVS_ENDPOINT = "https://ivs.us-east-1.amazonaws.com";
+const path = require('path');
+const dotenv = require("dotenv");
+
+console.log(path.join(__dirname, `/.env.${process.env.NODE_ENV}`));
+dotenv.config({ path: path.join(__dirname, `/.env.${process.env.NODE_ENV}`) });
+
+
+const PARSE_MASTER_KEY = process.env.PARSE_MASTER_KEY;
+const PARSE_APP_ID = process.env.PARSE_APP_ID;
+const PARSE_SERVER_URL = process.env.PARSE_SERVER_URL;
+const IVS_ENDPOINT = process.env.IVS_ENDPOINT;
 
 const Parse = require('parse/node').Parse;
 const app = require('express')();
@@ -44,7 +51,7 @@ app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json());
 app.use(makeResponse);
 
-http.createServer(app).listen(1201);
+http.createServer(app).listen(process.env.PORT || 1201);
 
 function sendResponse(data, res) {
     res.json(data);
