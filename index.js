@@ -1,5 +1,7 @@
 const path = require('path');
 const dotenv = require("dotenv");
+const validate = require('./middlewares/validate');
+const liveBreakValidation = require('./validation/liveBreak.validation');
 
 console.log(path.join(__dirname, `/.env.${process.env.NODE_ENV}`));
 dotenv.config({ path: path.join(__dirname, `/.env.${process.env.NODE_ENV}`) });
@@ -51,7 +53,9 @@ app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json());
 app.use(makeResponse);
 
-http.createServer(app).listen(process.env.PORT || 1201);
+http.createServer(app).listen(process.env.PORT || 1201, ()=>{
+    console.log("Server is live on port: "+ process.env.PORT)
+});
 
 function sendResponse(data, res) {
     res.json(data);
@@ -62,8 +66,8 @@ app.post('/api', async function(req, res, next) {
         const appToken = req.headers['x-app-token'];
         const authToken = req.headers['x-auth-token'];
         let clientPayload = req.body;
-        const { isValidRequest, validationPayload } = validateReq(req);
-        if (!isValidRequest) return sendResponse(validationPayload, res);
+        validateReq(req, res, next);
+        // if (!isValidRequest) return sendResponse(validationPayload, res);
         clientPayload['headers'] = { appToken, authToken };
         const action = req.body.action;
         const liveBreakId = req.body.liveBreakId;

@@ -7,6 +7,8 @@
     "cross-env": "^7.0.3",
     "dotenv": "^16.0.3",
     "express": "^4.17.2",
+    "http-status": "^1.5.3",
+    "joi": "^17.7.0",
     "lodash": "^4.17.21",
     "parse": "^3.4.1",
     "request": "^2.88.2",
