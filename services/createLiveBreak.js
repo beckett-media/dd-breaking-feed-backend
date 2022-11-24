@@ -10,16 +10,13 @@ async function createLiveBreak(payload, LiveBreak) {
     let profilePic = userObject.profilePicture;
     let channel = await createChannel(userObject.username);
     let liveBreak = new LiveBreak();
-    let startDate = null;
       
     try {
-      startDate = new Date(payload.startDate * 1000);
-      delete payload.startDate;
       delete payload.headers;
       delete payload.action;
       await liveBreak.save({
         ...payload,
-        startDate,
+        startDate: new Date(payload.startDate),
         userId: userObject.id,
         sellerId: userObject.username,
         playbackUrl: channel.playbackUrl,
@@ -32,8 +29,7 @@ async function createLiveBreak(payload, LiveBreak) {
       });
 
       liveBreak.set("liveBreakId", liveBreak.id);
-      liveBreak.set("startDate", Number(startDate)); //startDate will pass back to the client unix timestamp in seconds
-      
+
       return getSuccessObject(liveBreak.toJSON());
     } catch (e) {
       console.log("Error creating channel: " + JSON.stringify(e.message));

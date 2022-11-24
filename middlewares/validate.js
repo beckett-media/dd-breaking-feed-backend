@@ -1,7 +1,7 @@
 const httpStatus = require("http-status");
 const Joi = require("joi");
 const pick = require("../util/pick");
-const { ErrorResponse } = require("../util/utilFunctions");
+const ApiError = require("../util/ApiError")
 
 const validate = (schema) => (req, res, next) => {
   const validSchema = pick(schema, ["params", "query", "body"]);
@@ -14,16 +14,8 @@ const validate = (schema) => (req, res, next) => {
     const errorMessage = error.details
       .map((details) => details.message)
       .join(", ");
-    const errorObject = {
-      errorCode: httpStatus.BAD_REQUEST,
-      errorSubCode: "MISSING_PARAMS",
-      errorMessage: errorMessage,
-    };
-    return next(
-      ErrorResponse(res, errorObject, errorMessage, httpStatus.BAD_REQUEST)
-    );
+    return next(new ApiError(httpStatus.BAD_REQUEST, errorMessage));
   }
-  // Object.assign(req, value);
 };
 
 module.exports = validate;

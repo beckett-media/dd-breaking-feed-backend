@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.45.0",
+    "@joi/date": "^2.1.0",
     "aws-sdk": "^2.1048.0",
     "cross-env": "^7.0.3",
+    "dayjs": "^1.11.6",
     "dotenv": "^16.0.3",
     "express": "^4.17.2",
     "http-status": "^1.5.3",
@@ -17,6 +19,9 @@
     "stripe": "^8.201.0",
     "winston": "^3.8.2"
   },
+  "keywords": [
+    "prettier"
+  ],
   "scripts": {
     "start": "cross-env NODE_ENV=production node index.js",
     "dev": "cross-env NODE_ENV=development nodemon index.js",
