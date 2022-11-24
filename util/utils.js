@@ -1,3 +1,6 @@
+
+const logger = require('../config/logger');
+
 /**
  * @description prepare error object
  * @param {string} msg 
@@ -6,6 +9,13 @@
  * @returns {object} error object
  */
 const getErrorObject = (msg = 'Something Went Wrong', code = 400, subCode = 'SOMETHING_WENT_WRONG') => {
+    let err = {}
+
+    Error.captureStackTrace(err);
+    if (process.env.NODE_ENV === 'development') {
+        logger.error(err.stack);
+    }
+
     return {
         success: false,
         data: {},
@@ -13,7 +23,8 @@ const getErrorObject = (msg = 'Something Went Wrong', code = 400, subCode = 'SOM
         error: {
             errorCode: code,
             errorSubCode: subCode,
-            errorMessage: msg
+            errorMessage: msg,
+            ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
         }
     };
 };

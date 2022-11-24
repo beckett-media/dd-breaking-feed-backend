@@ -10,10 +10,12 @@
     "http-status": "^1.5.3",
     "joi": "^17.7.0",
     "lodash": "^4.17.21",
+    "morgan": "^1.10.0",
     "parse": "^3.4.1",
     "request": "^2.88.2",
     "request-promise-native": "^1.0.9",
-    "stripe": "^8.201.0"
+    "stripe": "^8.201.0",
+    "winston": "^3.8.2"
   },
   "scripts": {
     "start": "cross-env NODE_ENV=production node index.js",

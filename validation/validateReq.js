@@ -62,14 +62,12 @@ const validateReq = (req, res, next) => {
             break;
 
         case 'update_live_break':
-            if (!liveBreakId)
-                return missingParamPayload('LiveBreakId Required');
-            return validRequest();
+            validate(liveBreakValidation.updateLiveBreak)(req, res, next);    
+            break;
 
         case 'delete_live_break':
-            if (!liveBreakId)
-                return missingParamPayload('LiveBreakId Required');
-            return validRequest();
+            validate(liveBreakValidation.deleteLiveBreak)(req, res, next);    
+            break;
 
         case 'get_live_breaks':
             if (!pageSize || !pageNumber)

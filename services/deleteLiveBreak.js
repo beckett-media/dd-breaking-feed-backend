@@ -1,3 +1,4 @@
+const { diffMinutes } = require('../util/time');
 const { getErrorObject, getSuccessObject } = require('../util/utils');
 const getLiveBreak = require('./getLiveBreak');
 
@@ -10,12 +11,14 @@ async function deleteLiveBreak(payload, Parse) {
     } else {
         //Fetch live break object
         let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+        console.log(liveBreak.toJSON());
         if (liveBreak !== undefined) {
+            // const timeDiffInMinutes = diffMinutes(new Date(), liveBreak.get("startDate"));
             const isLive = liveBreak.get("isLive");
             const hasSoldItems = liveBreak.get("soldItems");
             if (!isLive && !hasSoldItems) {
                 try {
-                    await liveBreak.destroy();
+                    // await liveBreak.destroy();
                     return getSuccessObject({});
                 } catch (e) {
                     console.log("Error deleting live break: " + e);
