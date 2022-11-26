@@ -13,12 +13,13 @@ const IVS_ENDPOINT = process.env.IVS_ENDPOINT;
 
 const Parse = require('parse/node').Parse;
 const app = require('express')();
+const routes = require('./routes');
 
 const http = require('http');
 const bodyParser = require('body-parser');
 const errorHandler = require('./middlewares/errorHandler');
 const makeResponse = require('./middlewares/makeResponse');
-const validateReq = require('./validation/validateReq');
+const validateReq = require('./validations/validateReq');
 const { getErrorObject } = require('./util/utils');
 const updateUserWebhook = require('./services/updateUserWebhook');
 const updateBreakInfo = require('./services/updateBreakInfo');
@@ -68,6 +69,8 @@ process.on("unhandledRejection", unexpectedErrorHandler);
 function sendResponse(data, res) {
   res.json(data);
 }
+
+app.use("/api", routes);
 
 app.post("/api", async function (req, res, next) {
   try {
