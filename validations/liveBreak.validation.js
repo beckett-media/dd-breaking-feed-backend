@@ -1,15 +1,15 @@
-const Joi = require("joi").extend(require('@joi/date'));
+const Joi = require("joi").extend(require("@joi/date"));
 const { BreakTypesEnums } = require("../util/enums");
 
 const createLiveBreak = {
   body: Joi.object().keys({
     action: Joi.string().required(),
     startDate: Joi.date()
-    .format("yyyy-MM-dd'T'HH:mm:ssZ")
-    .iso()
-    .greater('now')
-    .message("Date must be in future")
-    .required(),
+      .format("yyyy-MM-dd'T'HH:mm:ssZ")
+      .iso()
+      .greater("now")
+      .message("Date must be in future")
+      .required(),
     title: Joi.string().required(),
     category: Joi.string().required(),
     breakType: Joi.string()
@@ -22,14 +22,15 @@ const createLiveBreak = {
 };
 
 const updateLiveBreak = {
+  params: Joi.object().keys({
+    id: Joi.string().required(),
+  }),
   body: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
-    action: Joi.string().required(),
     startDate: Joi.date()
-    .format("YYYY-MM-DD")
-    .iso()
-    .greater('now')
-    .message("Date must be in future"),
+      .format("YYYY-MM-DD")
+      .iso()
+      .greater("now")
+      .message("Date must be in future"),
     title: Joi.string(),
     category: Joi.string(),
     breakType: Joi.string().valid(...BreakTypesEnums),
@@ -40,14 +41,13 @@ const updateLiveBreak = {
 };
 
 const deleteLiveBreak = {
-  body: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
-    action: Joi.string().required(),
+  params: Joi.object().keys({
+    id: Joi.string().required(),
   }),
 };
 
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
-  deleteLiveBreak
+  deleteLiveBreak,
 };

@@ -13,6 +13,27 @@ const createLiveBreak = catchAsync(async (req, res) => {
   res.json(liveBreak);
 });
 
+const updateLiveBreak = catchAsync(async (req, res) => {
+  const liveBreak = await liveBreakService.updateLiveBreak(
+    req.user,
+    req.params.id,
+    req.body,
+    Parse
+  );
+  res.json(liveBreak);
+});
+
+const deleteLiveBreak = catchAsync(async (req, res) => {
+  const liveBreak = await liveBreakService.deleteLiveBreak(
+    req.user,
+    req.params.id,
+    Parse
+  );
+  res.json(liveBreak);
+});
+
 module.exports = {
   createLiveBreak,
+  updateLiveBreak,
+  deleteLiveBreak,
 };

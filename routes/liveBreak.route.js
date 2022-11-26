@@ -12,4 +12,18 @@ router.post(
   liveBreakController.createLiveBreak
 );
 
+router.delete(
+  "/delete/:id",
+  validate(liveBreakValidation.deleteLiveBreak),
+  auth,
+  liveBreakController.deleteLiveBreak
+);
+
+router.patch(
+  "/update/:id",
+  validate(liveBreakValidation.updateLiveBreak),
+  auth,
+  liveBreakController.updateLiveBreak
+);
+
 module.exports = router;

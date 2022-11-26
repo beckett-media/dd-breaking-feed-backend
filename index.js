@@ -25,9 +25,6 @@ const updateUserWebhook = require('./services/updateUserWebhook');
 const updateBreakInfo = require('./services/updateBreakInfo');
 const startLiveBreak = require('./services/startLiveBreak');
 const stopLiveStream = require('./services/stopLiveStream');
-const createLiveBreak = require('./services/createLiveBreak');
-const updateLiveBreak = require('./services/updateLiveBreak');
-const deleteLiveBreak = require('./services/deleteLiveBreak');
 const getLiveBreaks = require('./services/getLiveBreaks');
 const getSavedUserBreak = require('./services/getSavedUserBreak');
 const sendChatMessage = require('./services/sendChatMessage');
@@ -83,16 +80,6 @@ app.post("/api", async function (req, res, next) {
     const liveBreakId = req.body.liveBreakId;
     const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "create_live_break": {
-        const createResponse = await createLiveBreak(clientPayload, LiveBreak);
-        sendResponse(createResponse, res);
-        break;
-      }
-      case "update_live_break":
-        const updateBreakResponse = await updateLiveBreak(clientPayload, Parse);
-        sendResponse(updateBreakResponse, res);
-        break;
-
       case "start_live_break":
         if (liveBreakId !== undefined) {
           const startResponse = await startLiveBreak(clientPayload, LiveBreak);
@@ -106,17 +93,6 @@ app.post("/api", async function (req, res, next) {
         if (liveBreakId !== undefined) {
           const stopResponse = await stopLiveStream(liveBreakId, Parse);
           sendResponse(stopResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid liveBreakId provided"), res);
-        }
-        break;
-      case "delete_live_break":
-        if (liveBreakId !== undefined) {
-          const deleteBreakResponse = await deleteLiveBreak(
-            clientPayload,
-            Parse
-          );
-          sendResponse(deleteBreakResponse, res);
         } else {
           sendResponse(getErrorObject("Invalid liveBreakId provided"), res);
         }
