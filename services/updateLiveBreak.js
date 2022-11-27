@@ -4,46 +4,29 @@ const { diffMinutes } = require("../util/time");
 const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
 
-async function updateLiveBreak(payload, Parse) {
-  let startDateTimestamp = payload.startDate; //UNIX Timestamp
-  const liveBreakId = payload.liveBreakId;
-  if (liveBreakId === undefined) {
-    console.log("Missing liveStreamId.");
-    throw new Error("Missing liveStreamId.");
-  } else {
-    //Fetch live break object
-    let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
-    if (liveBreak !== undefined) {
-      delete payload.action;
-      delete payload.liveBreakId;
+async function updateLiveBreak(user, liveBreakId, payload, Parse) {
+  let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+  if (!liveBreak)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
 
-      if (startDateTimestamp !== undefined) {
-        payload.startDate = new Date(payload.startDate);
-      }
+  let liveBreakCreator = liveBreak.get("userId");
+  if (liveBreakCreator !== user.id)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "you are not allowed to delete this live break."
+    );
 
-      try {
-        const timeDiffInMinutes = diffMinutes(
-          new Date(),
-          liveBreak.get("startDate")
-        );
+  const timeDiffInMinutes = diffMinutes(new Date(), liveBreak.get("startDate"));
 
-        if (timeDiffInMinutes < 60)
-          throw new ApiError(
-            httpStatus.BAD_REQUEST,
-            "Live Break is about to start!, You can't update it"
-          );
+  if (timeDiffInMinutes < 60)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Live Break is about to start!, You can't update it"
+    );
 
-        await liveBreak.save(payload);
-
-        liveBreak.set("liveBreakId", liveBreak.id);
-        return getSuccessObject(liveBreak.toJSON());
-      } catch (e) {
-        throw new Error(e.message);
-      }
-    } else {
-      throw new Error("Could not find LiveBreak.");
-    }
-  }
+  await liveBreak.save(payload);
+  liveBreak.set("liveBreakId", liveBreak.id);
+  return getSuccessObject(liveBreak.toJSON());
 }
 
 module.exports = updateLiveBreak;

@@ -1,43 +1,37 @@
-const getUser = require("./getUser");
 const createChannel = require("./createChannel");
 const { getSuccessObject } = require("../util/utils");
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
 
-async function createLiveBreak(payload, LiveBreak) {
+async function createLiveBreak(user, payload, LiveBreak) {
   //Creating a live break also creates a channel
   try {
-    let { success, user: userObject } = await getUser(payload);
-    if (!success) return userObject;
-    let profilePic = userObject.profilePicture;
-    let channel = await createChannel(userObject.username);
+    let profilePic = user.profilePicture;
+    let channel = await createChannel(user.username);
     let liveBreak = new LiveBreak();
-      
     try {
-      delete payload.headers;
-      delete payload.action;
       await liveBreak.save({
         ...payload,
         startDate: new Date(payload.startDate),
-        userId: userObject.id,
-        sellerId: userObject.username,
+        userId: user.id,
+        sellerId: user.username,
         playbackUrl: channel.playbackUrl,
         streamKey: channel.streamKey,
         ingestServer: channel.ingestServer,
         arn: channel.arn,
         isLive: false,
         soldItems: false,
-        sellerImageUrl: profilePic
+        sellerImageUrl: profilePic,
       });
 
       liveBreak.set("liveBreakId", liveBreak.id);
 
       return getSuccessObject(liveBreak.toJSON());
     } catch (e) {
-      console.log("Error creating channel: " + JSON.stringify(e.message));
-      throw new Error("Error creating live stream: " + e.message);
+      throw new ApiError( httpStatus.BAD_REQUEST, "Error creating live stream: " + e.message);
     }
   } catch (e) {
-    console.log("Error creating channel: " + JSON.stringify(e.message));
-    throw new Error("Error creating channel: " + e.message);
+    throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }
 }
 

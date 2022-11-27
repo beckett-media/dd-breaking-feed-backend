@@ -13,20 +13,18 @@ const IVS_ENDPOINT = process.env.IVS_ENDPOINT;
 
 const Parse = require('parse/node').Parse;
 const app = require('express')();
+const routes = require('./routes');
 
 const http = require('http');
 const bodyParser = require('body-parser');
 const errorHandler = require('./middlewares/errorHandler');
 const makeResponse = require('./middlewares/makeResponse');
-const validateReq = require('./validation/validateReq');
+const validateReq = require('./validations/validateReq');
 const { getErrorObject } = require('./util/utils');
 const updateUserWebhook = require('./services/updateUserWebhook');
 const updateBreakInfo = require('./services/updateBreakInfo');
 const startLiveBreak = require('./services/startLiveBreak');
 const stopLiveStream = require('./services/stopLiveStream');
-const createLiveBreak = require('./services/createLiveBreak');
-const updateLiveBreak = require('./services/updateLiveBreak');
-const deleteLiveBreak = require('./services/deleteLiveBreak');
 const getLiveBreaks = require('./services/getLiveBreaks');
 const getSavedUserBreak = require('./services/getSavedUserBreak');
 const sendChatMessage = require('./services/sendChatMessage');
@@ -69,6 +67,8 @@ function sendResponse(data, res) {
   res.json(data);
 }
 
+app.use("/api", routes);
+
 app.post("/api", async function (req, res, next) {
   try {
     const appToken = req.headers["x-app-token"];
@@ -80,16 +80,6 @@ app.post("/api", async function (req, res, next) {
     const liveBreakId = req.body.liveBreakId;
     const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "create_live_break": {
-        const createResponse = await createLiveBreak(clientPayload, LiveBreak);
-        sendResponse(createResponse, res);
-        break;
-      }
-      case "update_live_break":
-        const updateBreakResponse = await updateLiveBreak(clientPayload, Parse);
-        sendResponse(updateBreakResponse, res);
-        break;
-
       case "start_live_break":
         if (liveBreakId !== undefined) {
           const startResponse = await startLiveBreak(clientPayload, LiveBreak);
@@ -103,17 +93,6 @@ app.post("/api", async function (req, res, next) {
         if (liveBreakId !== undefined) {
           const stopResponse = await stopLiveStream(liveBreakId, Parse);
           sendResponse(stopResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid liveBreakId provided"), res);
-        }
-        break;
-      case "delete_live_break":
-        if (liveBreakId !== undefined) {
-          const deleteBreakResponse = await deleteLiveBreak(
-            clientPayload,
-            Parse
-          );
-          sendResponse(deleteBreakResponse, res);
         } else {
           sendResponse(getErrorObject("Invalid liveBreakId provided"), res);
         }

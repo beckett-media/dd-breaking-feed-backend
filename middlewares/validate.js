@@ -1,7 +1,7 @@
 const httpStatus = require("http-status");
 const Joi = require("joi");
 const pick = require("../util/pick");
-const ApiError = require("../util/ApiError")
+const ApiError = require("../util/ApiError");
 
 const validate = (schema) => (req, res, next) => {
   const validSchema = pick(schema, ["params", "query", "body"]);
@@ -16,6 +16,8 @@ const validate = (schema) => (req, res, next) => {
       .join(", ");
     return next(new ApiError(httpStatus.BAD_REQUEST, errorMessage));
   }
+  Object.assign(req, value);
+  return next();
 };
 
 module.exports = validate;
