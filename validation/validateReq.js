@@ -1,3 +1,6 @@
+const validate = require("../middlewares/validate");
+const liveBreakValidation = require('./liveBreak.validation');
+
 /**
  * @description prepare validation failed object
  * @param {string} msg 
@@ -35,7 +38,7 @@ const validRequest = () => {
  * @returns {boolean} isValidRequest
  * @returns {object} validationPayload
  */
-const validateReq = (req) => {
+const validateReq = (req, res, next) => {
     const { headers = {}, body = {} } = req;
     const { 'x-app-token': appToken = '', 'x-auth-token': authToken = '' } = headers;
     if (!appToken) {
@@ -55,19 +58,16 @@ const validateReq = (req) => {
     }
     switch (action) {
         case 'create_live_break':
-            if (!title || !startDate)
-                return missingParamPayload('Title and Start Date Required');
-            return validRequest();
+            validate(liveBreakValidation.createLiveBreak)(req, res, next);    
+            break;
 
         case 'update_live_break':
-            if (!liveBreakId)
-                return missingParamPayload('LiveBreakId Required');
-            return validRequest();
+            validate(liveBreakValidation.updateLiveBreak)(req, res, next);    
+            break;
 
         case 'delete_live_break':
-            if (!liveBreakId)
-                return missingParamPayload('LiveBreakId Required');
-            return validRequest();
+            validate(liveBreakValidation.deleteLiveBreak)(req, res, next);    
+            break;
 
         case 'get_live_breaks':
             if (!pageSize || !pageNumber)
