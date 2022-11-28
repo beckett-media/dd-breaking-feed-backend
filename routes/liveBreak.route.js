@@ -26,6 +26,13 @@ router.patch(
   liveBreakController.updateLiveBreak
 );
 
+router.patch(
+  "/start/:id",
+  validate(liveBreakValidation.startLiveBreak),
+  auth,
+  liveBreakController.startLiveBreak
+);
+
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
@@ -211,7 +218,25 @@ module.exports = router;
  *         schema:
  *           type: string
  *         description: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
- *         example: cat,cat_with_sub,break_type 
+ *         example: cat,cat_with_sub,break_type
+ */
+
+/**
+ * @swagger
+ * tags:
+ *   name: StartLiveBreak
+ *   description: Start Live Break
+ */
+
+/**
+ * @swagger
+ * /live-break/start/{id}:
+ *   patch:
+ *     summary: Start Live Break
+ *     tags: [StartLiveBreak]
+ *     parameters:
+ *      - in: path
+ *        name: id
  *     requestBody:
  *       required: false
  *       content:
@@ -222,3 +247,4 @@ module.exports = router;
  *             properties:
  *             example:
  */
+

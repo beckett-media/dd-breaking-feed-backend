@@ -63,8 +63,15 @@ const deleteLiveBreak = {
   }),
 };
 
+const startLiveBreak = {
+  params: Joi.object().keys({
+    id: Joi.string().required(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
   deleteLiveBreak,
+  startLiveBreak
 };
