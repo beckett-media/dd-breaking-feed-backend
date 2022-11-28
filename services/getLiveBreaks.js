@@ -1,3 +1,4 @@
+const httpStatus = require('http-status');
 const { getSuccessObject } = require('../util/utils');
 
 async function getLiveBreaks(pageSize, pageNumber, Parse) {
@@ -21,7 +22,7 @@ async function getLiveBreaks(pageSize, pageNumber, Parse) {
         });
         return getSuccessObject(breaks);
     } catch (error) {
-        throw new Error(error.message);
+        throw new ApiError(httpStatus.BAD_REQUEST, error.message);
     }
 }
 

@@ -74,6 +74,15 @@ const stopLiveBreak = catchAsync(async (req, res) => {
   res.json(liveBreak);
 });
 
+const getLiveBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getLiveBreaks(
+    req.body.pageSize,
+    req.body.pageNumber,
+    Parse
+  );
+  res.json(liveBreaksResponse);
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -81,4 +90,5 @@ module.exports = {
   getLiveBreakInfo,
   startLiveBreak,
   stopLiveBreak,
+  getLiveBreaks,
 };

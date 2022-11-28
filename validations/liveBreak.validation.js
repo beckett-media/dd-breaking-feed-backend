@@ -69,9 +69,17 @@ const startLiveBreak = {
   }),
 };
 
+const getLiveBreaks = {
+  body: Joi.object().keys({
+    pageSize: Joi.number(),
+    pageNumber: Joi.number(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
   deleteLiveBreak,
-  startLiveBreak
+  startLiveBreak,
+  getLiveBreaks,
 };

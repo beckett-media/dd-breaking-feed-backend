@@ -40,6 +40,8 @@ router.patch(
   liveBreakController.stopLiveBreak
 );
 
+router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
+
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
@@ -241,6 +243,8 @@ module.exports = router;
  *   patch:
  *     summary: Start Live Break
  *     tags: [StartLiveBreak]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *      - in: path
  *        name: id
@@ -268,6 +272,8 @@ module.exports = router;
  *   patch:
  *     summary: Stop Live Break
  *     tags: [StopLiveBreak]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *      - in: path
  *        name: id
@@ -280,4 +286,39 @@ module.exports = router;
  *             required:
  *             properties:
  *             example:
+ */
+
+/**
+ * @swagger
+ * tags:
+ *   name: GetLiveBreak
+ *   description: Get Live Break
+ */
+
+/**
+ * @swagger
+ * /live-break:
+ *   get:
+ *     summary: Get Live Break
+ *     tags: [GetLiveBreak]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *               pageSize:
+ *                 type: number
+ *               pageNumber:
+ *                 type: number
+ *             example:
+ *               pageSize: 2
+ *               pageNumber: 1 
  */
