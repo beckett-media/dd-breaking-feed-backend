@@ -1,6 +1,11 @@
 const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
 const Parse = require("parse/node").Parse;
+const {
+  LiveBreakCategoriesAndSubCategories,
+  BreakTypesEnums,
+} = require("../util/enums");
+const { getSuccessObject } = require("../util/utils");
 
 const LiveBreak = Parse.Object.extend("LiveBreak");
 
@@ -32,8 +37,18 @@ const deleteLiveBreak = catchAsync(async (req, res) => {
   res.json(liveBreak);
 });
 
+const getLiveBreakInfo = catchAsync(async (req, res) => {
+  let liveBreakInfo = {
+    categories: LiveBreakCategoriesAndSubCategories,
+    breakTypes: BreakTypesEnums,
+  };
+  const successObject = getSuccessObject(liveBreakInfo);
+  res.json(successObject);
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
   deleteLiveBreak,
+  getLiveBreakInfo,
 };

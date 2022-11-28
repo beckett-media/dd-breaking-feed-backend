@@ -2,6 +2,7 @@ const ApiError = require("../util/ApiError");
 const httpStatus = require("http-status");
 const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
+const { isLiveBreakDeletable } = require("./liveBreak.helper");
 
 async function deleteLiveBreak(user, liveBreakId, Parse) {
   // A live break can only be deleted if items have not been purchased associated with the live break, and if the seller has not already started the live break.
@@ -16,9 +17,7 @@ async function deleteLiveBreak(user, liveBreakId, Parse) {
       "you are not allowed to delete this live break."
     );
 
-  const isLive = liveBreak.get("isLive");
-  const hasSoldItems = liveBreak.get("soldItems");
-  if (!isLive && !hasSoldItems) {
+  if (isLiveBreakDeletable(liveBreak)) {
     try {
       await liveBreak.destroy();
       return getSuccessObject({});
@@ -32,7 +31,7 @@ async function deleteLiveBreak(user, liveBreakId, Parse) {
 
   throw new ApiError(
     httpStatus.BAD_REQUEST,
-    "Cannot delete as break is either live or has sold items"
+    "Cannot delete as break is either live or with sold slots or has sold items"
   );
 }
 

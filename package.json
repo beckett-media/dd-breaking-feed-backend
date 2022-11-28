@@ -17,6 +17,8 @@
     "request": "^2.88.2",
     "request-promise-native": "^1.0.9",
     "stripe": "^8.201.0",
+    "swagger-jsdoc": "^6.2.5",
+    "swagger-ui-express": "^4.6.0",
     "winston": "^3.8.2"
   },
   "keywords": [
