@@ -3,13 +3,13 @@ const { getSuccessObject } = require('../util/utils');
 async function getLiveBreaks(pageSize, pageNumber, Parse) {
     let queryForLive = new Parse.Query('LiveBreak');
     queryForLive.equalTo("isLive", true);
-    queryForLive.descending("startTime");
+    queryForLive.descending("actualDateTime");
 
     let queryForScheduled = new Parse.Query('LiveBreak');
     queryForScheduled.equalTo("isLive", false);
-    queryForScheduled.exists("startDate");
-    queryForScheduled.doesNotExist("startTime");
-    queryForScheduled.descending("startTime");
+    queryForScheduled.exists("scheduledDateTime");
+    queryForScheduled.doesNotExist("actualDateTime");
+    queryForScheduled.descending("actualDateTime");
 
     const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
     mainQuery.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));

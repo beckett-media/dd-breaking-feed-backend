@@ -12,7 +12,7 @@ async function createLiveBreak(user, payload, LiveBreak) {
     try {
       await liveBreak.save({
         ...payload,
-        startDate: new Date(payload.startDate),
+        scheduledDateTime: new Date(payload.scheduledDateTime),
         userId: user.id,
         sellerId: user.username,
         playbackUrl: channel.playbackUrl,

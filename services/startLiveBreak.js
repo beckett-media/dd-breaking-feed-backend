@@ -6,7 +6,7 @@ async function startLiveBreak(payload, LiveBreak) {
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
     liveBreak.set("isLive", true);
-    liveBreak.set("startTime", nowDate);
+    liveBreak.set("actualDateTime", nowDate);
     try {
         await liveBreak.save();
         return getSuccessObject({});

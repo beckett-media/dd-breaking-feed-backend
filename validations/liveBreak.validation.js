@@ -6,7 +6,7 @@ const {
 
 const createLiveBreak = {
   body: Joi.object().keys({
-    startDate: Joi.date()
+    scheduledDateTime: Joi.date()
       .format("yyyy-MM-dd'T'HH:mm:ssZ")
       .iso()
       .greater("now")
@@ -34,7 +34,7 @@ const updateLiveBreak = {
     id: Joi.string().required(),
   }),
   body: Joi.object().keys({
-    startDate: Joi.date()
+    scheduledDateTime: Joi.date()
       .format("yyyy-MM-dd'T'HH:mm:ssZ")
       .iso()
       .greater("now")
