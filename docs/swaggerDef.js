@@ -8,7 +8,10 @@ const swaggerDef = {
   },
   servers: [
     {
-      url: `http://localhost:${process.env.PORT}/v1`,
+      url: `http://localhost:${process.env.PORT}/api`,
+    },
+    {
+      url: `https://breaking-staging.duedilly.co/api`,
     },
   ],
 };

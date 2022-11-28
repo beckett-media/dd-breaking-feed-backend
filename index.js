@@ -48,7 +48,7 @@ Parse.useMasterKey = true;
 
 app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json());
-app.use(makeResponse);
+// app.use(makeResponse);
 app.use(morgan.successHandler);
 app.use(morgan.errorHandler);
 

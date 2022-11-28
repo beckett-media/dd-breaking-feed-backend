@@ -24,7 +24,7 @@ defaultRoutes.forEach((route) => {
 });
 
 /* istanbul ignore next */
-if (config.env === "development") {
+if (process.env.NODE_ENV === "development") {
   devRoutes.forEach((route) => {
     router.use(route.path, route.route);
   });

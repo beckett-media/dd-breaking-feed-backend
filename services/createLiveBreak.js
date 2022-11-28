@@ -20,7 +20,8 @@ async function createLiveBreak(user, payload, LiveBreak) {
         ingestServer: channel.ingestServer,
         arn: channel.arn,
         isLive: false,
-        soldItems: false,
+        soldItems: 0,
+        soldSlots: 0,
         sellerImageUrl: profilePic,
       });
 
