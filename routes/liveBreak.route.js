@@ -94,6 +94,13 @@ module.exports = router;
 
 /**
  * @swagger
+ * tags:
+ *   name: UpdateLiveBreak
+ *   description: Update Live Break
+ */
+
+/**
+ * @swagger
  * /live-break/update/{id}:
  *   patch:
  *     summary: Update Live Break
@@ -148,6 +155,13 @@ module.exports = router;
  *               description: 123
  *               buyInCost: 12
  *               slotsAvailable: 10
+ */
+
+/**
+ * @swagger
+ * tags:
+ *   name: DeleteLiveBreak
+ *   description: Delete Live Break
  */
 
 /**
