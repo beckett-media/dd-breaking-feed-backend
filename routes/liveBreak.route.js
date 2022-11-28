@@ -53,7 +53,7 @@ module.exports = router;
  *             type: object
  *             required:
  *               - title
- *               - startDate
+ *               - scheduledDateTime
  *               - category
  *               - breakType
  *               - description
@@ -61,7 +61,7 @@ module.exports = router;
  *               title:
  *                 type: string
  *                 required: true
- *               startDate:
+ *               scheduledDateTime:
  *                 type: date
  *                 required: true
  *                 format: YYYY-MM-DDTHH:MM:SS:000Z
@@ -86,7 +86,7 @@ module.exports = router;
  *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
- *               startDate: 2022-11-29T11:37:17.560Z
+ *               scheduledDateTime: 2022-11-29T11:37:17.560Z
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123
@@ -120,7 +120,7 @@ module.exports = router;
  *             type: object
  *             required:
  *               - title
- *               - startDate
+ *               - scheduledDateTime
  *               - category
  *               - breakType
  *               - description
@@ -128,7 +128,7 @@ module.exports = router;
  *               title:
  *                 type: string
  *                 required: true
- *               startDate:
+ *               scheduledDateTime:
  *                 type: date
  *                 required: true
  *                 format: YYYY-MM-DDTHH:MM:SS:000Z
@@ -153,7 +153,7 @@ module.exports = router;
  *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
- *               startDate: 2022-11-29T11:37:17.560Z
+ *               scheduledDateTime: 2022-11-29T11:37:17.560Z
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123

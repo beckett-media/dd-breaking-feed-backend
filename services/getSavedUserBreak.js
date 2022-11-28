@@ -7,14 +7,14 @@ async function getSavedUserBreak(payload, Parse) {
     let query = new Parse.Query('LiveBreak');
     query.equalTo("isLive", false);
     query.equalTo("userId", user.id);
-    query.doesNotExist("startTime"); //This stream has not gone live
+    query.doesNotExist("actualDateTime"); //This stream has not gone live
     try {
         let queryResult = await query.find( {useMasterKey: true});
         let breaks = queryResult.map(function(liveBreak) {
-            let startDate = liveBreak.get("startDate");
-            if (startDate !== undefined) {
-                let dateTimeStamp = Math.floor(new Date(startDate).getTime() / 1000);
-                liveBreak.set("startDate", Number(dateTimeStamp)); //startDate will pass back to the client unix timestamp in seconds
+            let scheduledDateTime = liveBreak.get("scheduledDateTime");
+            if (scheduledDateTime !== undefined) {
+                let dateTimeStamp = Math.floor(new Date(scheduledDateTime).getTime() / 1000);
+                liveBreak.set("scheduledDateTime", Number(dateTimeStamp)); //scheduledDateTime will pass back to the client unix timestamp in seconds
             }
             return liveBreak.toJSON();
         });

@@ -16,7 +16,7 @@ async function updateLiveBreak(user, liveBreakId, payload, Parse) {
       "you are not allowed to delete this live break."
     );
 
-  const timeDiffInMinutes = diffMinutes(new Date(), liveBreak.get("startDate"));
+  const timeDiffInMinutes = diffMinutes(new Date(), liveBreak.get("scheduledDateTime"));
 
   if (timeDiffInMinutes < 60)
     throw new ApiError(

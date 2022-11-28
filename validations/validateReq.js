@@ -64,7 +64,7 @@ const validateReq = (req, res, next) => {
   const {
     action = "",
     title = "",
-    startDate = "",
+    scheduledDateTime = "",
     page = "",
     liveBreakId = "",
     userId = "",
