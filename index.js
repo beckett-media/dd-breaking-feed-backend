@@ -80,14 +80,6 @@ app.post("/api", async function (req, res, next) {
     const liveBreakId = req.body.liveBreakId;
     const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "stop_live_break":
-        if (liveBreakId !== undefined) {
-          const stopResponse = await stopLiveStream(liveBreakId, Parse);
-          sendResponse(stopResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid liveBreakId provided"), res);
-        }
-        break;
       case "get_live_breaks":
         const pageSize = req.body.pageSize;
         const pageNumber = req.body.pageNumber;

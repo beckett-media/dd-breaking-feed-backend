@@ -33,6 +33,13 @@ router.patch(
   liveBreakController.startLiveBreak
 );
 
+router.patch(
+  "/stop/:id",
+  validate(liveBreakValidation.startLiveBreak),
+  auth,
+  liveBreakController.stopLiveBreak
+);
+
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
@@ -248,3 +255,29 @@ module.exports = router;
  *             example:
  */
 
+/**
+ * @swagger
+ * tags:
+ *   name: StopLiveBreak
+ *   description: Stop Live Break
+ */
+
+/**
+ * @swagger
+ * /live-break/stop/{id}:
+ *   patch:
+ *     summary: Stop Live Break
+ *     tags: [StopLiveBreak]
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
