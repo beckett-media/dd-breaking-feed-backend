@@ -70,11 +70,11 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
- *               breakType: 
+ *               breakType:
  *                 type: string
  *                 required: true
  *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
- *               description: 
+ *               description:
  *                 type: string
  *                 required: true
  *               buyInCost:
@@ -137,11 +137,11 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
- *               breakType: 
+ *               breakType:
  *                 type: string
  *                 required: true
  *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
- *               description: 
+ *               description:
  *                 type: string
  *                 required: true
  *               buyInCost:
@@ -199,13 +199,19 @@ module.exports = router;
 
 /**
  * @swagger
- * /live-break/info/:
+ * /live-break/info/?select=cat,cat_with_sub,break_type:
  *   get:
- *     summary: Live Break Info
+ *     summary: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
  *     tags: [LiveBreakInfo]
  *     security:
  *       - bearerAuth: []
  *     parameters:
+ *       - in: query
+ *         name: select
+ *         schema:
+ *           type: string
+ *         description: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
+ *         example: cat,cat_with_sub,break_type 
  *     requestBody:
  *       required: false
  *       content:
