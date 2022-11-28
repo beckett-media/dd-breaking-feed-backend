@@ -1,48 +1,39 @@
-const getUser = require('./getUser');
-const createChannel = require('./createChannel');
-const { getSuccessObject } = require('../util/utils');
+const createChannel = require("./createChannel");
+const { getSuccessObject } = require("../util/utils");
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
 
-async function createLiveBreak(payload, LiveBreak) {
-    //Creating a live break also creates a channel
-    let startDateTimestamp = payload.startDate;
-    let title = payload.title;
+async function createLiveBreak(user, payload, LiveBreak) {
+  //Creating a live break also creates a channel
+  try {
+    let profilePic = user.profilePicture;
+    let channel = await createChannel(user.username);
+    let liveBreak = new LiveBreak();
     try {
-        let { success, user: userObject } = await getUser(payload);
-        if (!success) return userObject;
-        let profilePic = userObject.profilePicture;
-        let channel = await createChannel(userObject.username);
-        let liveBreak = new LiveBreak();
-        if (profilePic !== undefined) {
-            liveBreak.set("sellerImageUrl", profilePic);
-        }
-        liveBreak.set("title", title);
-        liveBreak.set("userId", userObject.id);
-        liveBreak.set("sellerId", userObject.username);
-        liveBreak.set("playbackUrl", channel.playbackUrl);
-        liveBreak.set("streamKey", channel.streamKey);
-        liveBreak.set("ingestServer", channel.ingestServer);
-        liveBreak.set("arn", channel.arn);
-        liveBreak.set("isLive", false);
-        liveBreak.set("soldItems", false);
-        if (startDateTimestamp !== undefined) {
-            let startDate = new Date(startDateTimestamp * 1000);
-            liveBreak.set("startDate", startDate);
-        }
-        try {
-            await liveBreak.save();
-            liveBreak.set("liveBreakId", liveBreak.id);
-            if (startDateTimestamp !== undefined) {
-                liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
-            }
-            return getSuccessObject(liveBreak.toJSON());
-        } catch (e) {
-            console.log("Error creating channel: " + JSON.stringify(e.message));
-            throw new Error("Error creating live stream: " + e.message);
-        }
+      await liveBreak.save({
+        ...payload,
+        startDate: new Date(payload.startDate),
+        userId: user.id,
+        sellerId: user.username,
+        playbackUrl: channel.playbackUrl,
+        streamKey: channel.streamKey,
+        ingestServer: channel.ingestServer,
+        arn: channel.arn,
+        isLive: false,
+        soldItems: 0,
+        soldSlots: 0,
+        sellerImageUrl: profilePic,
+      });
+
+      liveBreak.set("liveBreakId", liveBreak.id);
+
+      return getSuccessObject(liveBreak.toJSON());
     } catch (e) {
-        console.log("Error creating channel: " + JSON.stringify(e.message));
-        throw new Error("Error creating channel: " + e.message);
+      throw new ApiError( httpStatus.BAD_REQUEST, "Error creating live stream: " + e.message);
     }
+  } catch (e) {
+    throw new ApiError(httpStatus.BAD_REQUEST, e.message);
+  }
 }
 
 module.exports = createLiveBreak;

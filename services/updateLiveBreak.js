@@ -1,42 +1,38 @@
-const { getSuccessObject } = require('../util/utils');
-const getLiveBreak = require('./getLiveBreak');
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
+const { diffMinutes } = require("../util/time");
+const { getSuccessObject } = require("../util/utils");
+const getLiveBreak = require("./getLiveBreak");
 
-async function updateLiveBreak(payload, Parse) {
-    let startDateTimestamp = payload.startDate; //UNIX Timestamp
-    const liveBreakId = payload.liveBreakId;
-    const liveBreakTitle = payload.title;
-    if (liveBreakId === undefined) {
-        console.log("Missing liveStreamId.");
-        throw new Error("Missing liveStreamId.");
-    } else {
-        //Fetch live break object
-        let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
-        if (liveBreak !== undefined) {
-            if (startDateTimestamp !== undefined) {
-                let startDate = new Date(startDateTimestamp * 1000);
-                liveBreak.set("startDate", startDate);
-            } else {
-                //There wasn't a timestamp sent in, check database for one and send in response.
-                let startDate = liveBreak.get("startDate");
-                startDateTimestamp = startDate.getTime() / 1000;
-            }
-            if (liveBreakTitle !== undefined) {
-                liveBreak.set("title", liveBreakTitle);
-            }
-            try {
-                await liveBreak.save();
-                liveBreak.set("liveBreakId", liveBreak.id);
-                if (startDateTimestamp !== undefined) {
-                    liveBreak.set("startDate", Number(startDateTimestamp)); //startDate will pass back to the client unix timestamp in seconds
-                }
-                return getSuccessObject(liveBreak.toJSON());
-            } catch (e) {
-                throw new Error(e.message);
-            }
-        } else {
-            throw new Error("Could not find LiveBreak.");
-        }
-    }
+async function updateLiveBreak(user, liveBreakId, payload, Parse) {
+  let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+  if (!liveBreak)
+    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
+
+  let liveBreakCreator = liveBreak.get("userId");
+  if (liveBreakCreator !== user.id)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "you are not allowed to delete this live break."
+    );
+
+  const timeDiffInMinutes = diffMinutes(new Date(), liveBreak.get("startDate"));
+
+  if (timeDiffInMinutes < 60)
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Live Break is about to start!, You can't update it"
+    );
+
+  if(payload.buyInCost === undefined || payload.slotsAvailable === undefined)
+  {
+    liveBreak.set("buyInCost", undefined);
+    liveBreak.set("slotsAvailable", undefined);
+  }
+
+  await liveBreak.save(payload);
+  liveBreak.set("liveBreakId", liveBreak.id);
+  return getSuccessObject(liveBreak.toJSON());
 }
 
 module.exports = updateLiveBreak;

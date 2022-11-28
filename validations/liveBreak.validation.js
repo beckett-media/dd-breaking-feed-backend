@@ -1,0 +1,70 @@
+const Joi = require("joi").extend(require("@joi/date"));
+const {
+  BreakTypesEnums,
+  LiveBreakCategoriesAndSubCategories,
+} = require("../util/enums");
+
+const createLiveBreak = {
+  body: Joi.object().keys({
+    startDate: Joi.date()
+      .format("yyyy-MM-dd'T'HH:mm:ssZ")
+      .iso()
+      .greater("now")
+      .message("Date must be in future")
+      .required(),
+    title: Joi.string().required(),
+    category: Joi.string()
+      .required()
+      .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
+    breakType: Joi.string()
+      .required()
+      .valid(...BreakTypesEnums),
+    description: Joi.string().required(),
+    buyInCost: Joi.number().min(1),
+    slotsAvailable: Joi.number().when("buyInCost", {
+      is: Joi.exist(),
+      then: Joi.number().required().min(1),
+      otherwise: Joi.forbidden(),
+    }),
+  }),
+};
+
+const updateLiveBreak = {
+  params: Joi.object().keys({
+    id: Joi.string().required(),
+  }),
+  body: Joi.object().keys({
+    startDate: Joi.date()
+      .format("yyyy-MM-dd'T'HH:mm:ssZ")
+      .iso()
+      .greater("now")
+      .message("Date must be in future")
+      .required(),
+    title: Joi.string().required(),
+    category: Joi.string()
+      .required()
+      .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
+    breakType: Joi.string()
+      .required()
+      .valid(...BreakTypesEnums),
+    description: Joi.string().required(),
+    buyInCost: Joi.number().min(1),
+    slotsAvailable: Joi.number().when("buyInCost", {
+      is: Joi.exist(),
+      then: Joi.number().required().min(1),
+      otherwise: Joi.forbidden(),
+    }),
+  }),
+};
+
+const deleteLiveBreak = {
+  params: Joi.object().keys({
+    id: Joi.string().required(),
+  }),
+};
+
+module.exports = {
+  createLiveBreak,
+  updateLiveBreak,
+  deleteLiveBreak,
+};
