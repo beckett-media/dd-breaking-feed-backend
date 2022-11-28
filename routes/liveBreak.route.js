@@ -43,6 +43,8 @@ module.exports = router;
  *   post:
  *     summary: Create Live Break
  *     tags: [CreateLiveBreak]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -105,6 +107,8 @@ module.exports = router;
  *   patch:
  *     summary: Update Live Break
  *     tags: [UpdateLiveBreak]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *      - in: path
  *        name: id
@@ -170,9 +174,38 @@ module.exports = router;
  *   delete:
  *     summary: Delete Live Break
  *     tags: [DeleteLiveBreak]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *      - in: path
  *        name: id
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * @swagger
+ * tags:
+ *   name: LiveBreakInfo
+ *   description: Get values like break type, categories, etc
+ */
+
+/**
+ * @swagger
+ * /live-break/info/:
+ *   get:
+ *     summary: Live Break Info
+ *     tags: [LiveBreakInfo]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
  *     requestBody:
  *       required: false
  *       content:
