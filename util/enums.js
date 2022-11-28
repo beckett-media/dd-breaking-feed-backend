@@ -5,12 +5,6 @@ module.exports.BreakTypesEnums = [
   "Random Break",
 ];
 
-module.exports.LiveBreakCategories = [
-  "Sports Cards",
-  "Non-Sports Cards",
-  "Trading Cards",
-];
-
 module.exports.LiveBreakCategoriesAndSubCategories = {
   "Sports Cards": [
     "Baseball",
