@@ -24,9 +24,6 @@ async function createLiveBreak(user, payload, LiveBreak) {
         soldSlots: 0,
         sellerImageUrl: profilePic,
       });
-
-      liveBreak.set("liveBreakId", liveBreak.id);
-
       return getSuccessObject(liveBreak.toJSON());
     } catch (e) {
       throw new ApiError( httpStatus.BAD_REQUEST, "Error creating live stream: " + e.message);
