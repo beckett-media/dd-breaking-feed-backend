@@ -26,4 +26,6 @@ router.patch(
   liveBreakController.updateLiveBreak
 );
 
+router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+
 module.exports = router;
