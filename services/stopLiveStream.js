@@ -2,6 +2,7 @@ const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
 const { IvsClient, StopStreamCommand } = require("@aws-sdk/client-ivs");
 const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
 
 async function stopLiveStream(liveBreakId, Parse) {
   let liveBreak = await getLiveBreak(liveBreakId, true, Parse);

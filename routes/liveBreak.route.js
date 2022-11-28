@@ -42,6 +42,8 @@ router.patch(
 
 router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
 
+router.get("/save/user/:id", validate(liveBreakValidation.getSavedLiveBreaksByUserId), auth, liveBreakController.getSavedLiveBreaksByUserId);
+
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
@@ -128,6 +130,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        required: true
  *     requestBody:
  *       required: true
  *       content:
@@ -195,6 +198,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -248,6 +252,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -277,6 +282,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -296,6 +302,8 @@ module.exports = router;
  */
 
 /**
+ * 
+ * 
  * @swagger
  * /live-break:
  *   get:
@@ -303,9 +311,6 @@ module.exports = router;
  *     tags: [GetLiveBreak]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: id
  *     requestBody:
  *       required: false
  *       content:
@@ -321,4 +326,36 @@ module.exports = router;
  *             example:
  *               pageSize: 2
  *               pageNumber: 1 
+ */
+
+/**
+ * @swagger
+ * tags:
+ *   name: GetUserSavedLiveBreak
+ *   description: Get User Saved Live Break
+ */
+
+/**
+ * 
+ * 
+ * @swagger
+ * /live-break/save/user/{id}:
+ *   get:
+ *     summary: Get User Saved Live Break
+ *     tags: [GetUserSavedLiveBreak]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
  */

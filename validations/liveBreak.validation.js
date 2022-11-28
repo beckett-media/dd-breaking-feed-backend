@@ -76,10 +76,17 @@ const getLiveBreaks = {
   }),
 };
 
+const getSavedLiveBreaksByUserId = {
+  params: Joi.object().keys({
+    id: Joi.string().required(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
   deleteLiveBreak,
   startLiveBreak,
   getLiveBreaks,
+  getSavedLiveBreaksByUserId
 };

@@ -83,6 +83,14 @@ const getLiveBreaks = catchAsync(async (req, res) => {
   res.json(liveBreaksResponse);
 });
 
+const getSavedLiveBreaksByUserId = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getSavedUserBreak(
+    req.user,
+    Parse
+  );
+  res.json(liveBreaksResponse);
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -91,4 +99,5 @@ module.exports = {
   startLiveBreak,
   stopLiveBreak,
   getLiveBreaks,
+  getSavedLiveBreaksByUserId
 };

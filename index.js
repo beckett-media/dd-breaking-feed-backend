@@ -80,13 +80,6 @@ app.post("/api", async function (req, res, next) {
     const liveBreakId = req.body.liveBreakId;
     const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "get_saved_user_break":
-        const savedUserBreakResponse = await getSavedUserBreak(
-          clientPayload,
-          Parse
-        );
-        sendResponse(savedUserBreakResponse, res);
-        break;
       case "send_chat_message":
         if (liveBreakId !== undefined && chatMessage !== undefined) {
           const sendChatResponse = await sendChatMessage(

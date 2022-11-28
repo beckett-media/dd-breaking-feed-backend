@@ -1,3 +1,4 @@
+const ApiError = require("../util/ApiError");
 const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
 
