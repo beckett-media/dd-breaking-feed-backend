@@ -38,10 +38,28 @@ const deleteLiveBreak = catchAsync(async (req, res) => {
 });
 
 const getLiveBreakInfo = catchAsync(async (req, res) => {
-  let liveBreakInfo = {
-    categories: LiveBreakCategoriesAndSubCategories,
-    breakTypes: BreakTypesEnums,
-  };
+  let liveBreakInfo = {};
+  const query = req.query.select?.split(",");
+
+  if (query.includes("cat_with_sub")) {
+    liveBreakInfo = {
+      ...liveBreakInfo,
+      categories: LiveBreakCategoriesAndSubCategories,
+    };
+  } else if (query.includes("cat")) {
+    liveBreakInfo = {
+      ...liveBreakInfo,
+      categories: Object.keys(LiveBreakCategoriesAndSubCategories),
+    };
+  }
+
+  if (query.includes("break_type")) {
+    liveBreakInfo = {
+      ...liveBreakInfo,
+      breakTypes: BreakTypesEnums,
+    };
+  }
+
   const successObject = getSuccessObject(liveBreakInfo);
   res.json(successObject);
 });
