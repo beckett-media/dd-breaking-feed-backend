@@ -1,6 +1,7 @@
 const { getSuccessObject } = require('../util/utils');
 
-async function getBreakSaleItems(payload, pageSize, pageNumber, LiveBreak, Parse) {
+async function getBreakSaleItems(payload, LiveBreak, Parse) {
+    let {pageSize, pageNumber} = payload;
     const liveBreakId = payload.liveBreakId;
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;

@@ -77,67 +77,7 @@ app.post("/api", async function (req, res, next) {
     validateReq(req, res, next);
     clientPayload["headers"] = { appToken, authToken };
     const action = req.body.action;
-    const liveBreakId = req.body.liveBreakId;
-    const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "create_sale_item":
-        try {
-          const response = await createSaleItem(
-            clientPayload,
-            LiveBreak,
-            SaleItem
-          );
-          sendResponse(response, res);
-        } catch (e) {
-          sendResponse(getErrorObject(e.message), res);
-        }
-        break;
-      case "get_break_sale_items":
-        if (liveBreakId !== undefined) {
-          const pageSize = req.body.pageSize;
-          const pageNumber = req.body.pageNumber;
-          let payload = {
-            liveBreakId: liveBreakId,
-          };
-          const saleItemsResponse = await getBreakSaleItems(
-            payload,
-            pageSize,
-            pageNumber,
-            LiveBreak,
-            Parse
-          );
-          sendResponse(saleItemsResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid parameters provided"), res);
-        }
-        break;
-      case "update_sale_item":
-        try {
-          const response = await updateSaleItem(clientPayload, Parse);
-          sendResponse(response, res);
-        } catch (e) {
-          sendResponse(getErrorObject(e.message), res);
-        }
-        break;
-      case "delete_sale_item":
-        try {
-          const response = await deleteSaleItem(clientPayload, Parse);
-          sendResponse(response, res);
-        } catch (e) {
-          const error = {
-            message: e,
-          };
-          sendResponse(getErrorObject(e.message), res);
-        }
-        break;
-      case "purchase_sale_item":
-        try {
-          const purchaseResponse = await purchaseSaleItem(clientPayload, Parse);
-          sendResponse(purchaseResponse, res);
-        } catch (e) {
-          sendResponse(getErrorObject(e.message), res);
-        }
-        break;
       case "update_user_webhook":
         const response = await updateUserWebhook(clientPayload, Parse);
         sendResponse(response, res);
