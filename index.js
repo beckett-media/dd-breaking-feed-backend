@@ -18,29 +18,14 @@ const routes = require('./routes');
 const http = require('http');
 const bodyParser = require('body-parser');
 const errorHandler = require('./middlewares/errorHandler');
-const makeResponse = require('./middlewares/makeResponse');
 const validateReq = require('./validations/validateReq');
 const { getErrorObject } = require('./util/utils');
 const updateUserWebhook = require('./services/updateUserWebhook');
 const updateBreakInfo = require('./services/updateBreakInfo');
-const startLiveBreak = require('./services/startLiveBreak');
-const stopLiveStream = require('./services/stopLiveStream');
-const getLiveBreaks = require('./services/getLiveBreaks');
-const getSavedUserBreak = require('./services/getSavedUserBreak');
-const sendChatMessage = require('./services/sendChatMessage');
-const getChatMessages = require('./services/getChatMessages');
-const createSaleItem = require('./services/createSaleItem');
-const getBreakSaleItems = require('./services/getBreakSaleItems');
-const updateSaleItem = require('./services/updateSaleItem');
-const deleteSaleItem = require('./services/deleteSaleItem');
-const purchaseSaleItem = require('./services/purchaseSaleItem');
 const checkPayment = require('./services/checkPayment');
 
 //Classes
 const LiveBreak = Parse.Object.extend("LiveBreak");
-const SaleItem = Parse.Object.extend("SaleItem");
-const ChatMessage = Parse.Object.extend("ChatMessage");
-const PurchaseOrder = Parse.Object.extend("PurchaseOrder");
 
 Parse.initialize(PARSE_APP_ID, '', PARSE_MASTER_KEY);
 Parse.serverURL = PARSE_SERVER_URL;
