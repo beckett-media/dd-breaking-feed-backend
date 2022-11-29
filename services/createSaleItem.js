@@ -1,9 +1,6 @@
-const getUser = require('./getUser');
 const { getSuccessObject } = require('../util/utils');
 
-async function createSaleItem(payload, LiveBreak, SaleItem) {
-    let { success, user } = await getUser(payload);
-    if (!success) return user;
+async function createSaleItem(user, payload, LiveBreak, SaleItem) {
     const listedDate = new Date();
     const liveBreakId = payload.liveBreakId;
     const sellerId = user.username;

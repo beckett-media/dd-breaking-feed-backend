@@ -1,9 +1,8 @@
-const getUser = require('./getUser');
+const httpStatus = require('http-status');
+const ApiError = require('../util/ApiError');
 const { getSuccessObject } = require('../util/utils');
 
-async function getSavedUserBreak(payload, Parse) {
-    let { success, user } = await getUser(payload);
-    if (!success) return user;
+async function getSavedUserBreak(user, Parse) {
     let query = new Parse.Query('LiveBreak');
     query.equalTo("isLive", false);
     query.equalTo("userId", user.id);
@@ -20,8 +19,7 @@ async function getSavedUserBreak(payload, Parse) {
         });
         return getSuccessObject(breaks);
     } catch (error) {
-        console.log(error.message);
-        throw new Error(error.message);
+        throw new ApiError(httpStatus.BAD_REQUEST, error.message);
     }
 }
 

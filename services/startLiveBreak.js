@@ -1,18 +1,19 @@
-const { getErrorObject, getSuccessObject } = require('../util/utils');
+const ApiError = require("../util/ApiError");
+const { getSuccessObject } = require("../util/utils");
+const getLiveBreak = require("./getLiveBreak");
 
-async function startLiveBreak(payload, LiveBreak) {
-    const liveBreakId = payload.liveBreakId;
-    let nowDate = new Date();
-    let liveBreak = new LiveBreak();
-    liveBreak.id = liveBreakId;
-    liveBreak.set("isLive", true);
-    liveBreak.set("actualDateTime", nowDate);
-    try {
-        await liveBreak.save();
-        return getSuccessObject({});
-    } catch (e) {
-        return getErrorObject(e.message);
-    }
+async function startLiveBreak(liveBreakId, Parse) {
+  let nowDate = new Date();
+  let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+  try {
+    await liveBreak.save({
+      isLive: true,
+      actualDateTime: nowDate,
+    });
+    return getSuccessObject(liveBreak.toJSON());
+  } catch (e) {
+    throw new ApiError(httpStatus.BAD_REQUEST, e.message);
+  }
 }
 
 module.exports = startLiveBreak;

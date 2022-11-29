@@ -2,12 +2,7 @@ const getUser = require('./getUser');
 const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
 
-async function updateSaleItem(payload, Parse) {
-    const { success, user } = await getUser(payload);
-    if (!success) return user;
-    if (user === undefined) {
-        throw new Error("Failed to authenticate user.");
-    }
+async function updateSaleItem(user, payload, Parse) {
     const objectId = payload.liveBreakId;
     if (objectId === undefined) {
         throw new Error("Missing objectId");
@@ -23,7 +18,7 @@ async function updateSaleItem(payload, Parse) {
     }
     if (pendingBuyerId !== undefined) {
         //This item is already going through payment process
-        if (pendingBuyerId !== userName) {
+        if (pendingBuyerId !== user.userName) {
             //someone other than this user is trying to purchase first - END THIS
             throw new Error("This item is pending a purchase.");
         }

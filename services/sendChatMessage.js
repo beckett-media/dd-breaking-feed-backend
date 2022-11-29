@@ -1,13 +1,10 @@
-const getUser = require('./getUser');
 const { getSuccessObject, getErrorObject } = require('../util/utils');
 
-async function sendChatMessage(payload, LiveBreak, ChatMessage) {
+async function sendChatMessage(user, payload, LiveBreak, ChatMessage) {
     const date = new Date();
     let liveBreak = new LiveBreak();
     const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
-    const { success, user } = await getUser(payload);
-    if (!success) return user;
     const userId = user.id;
     const userName = user.username;
     const profilePic = user.profilePicture;

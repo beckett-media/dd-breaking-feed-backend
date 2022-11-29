@@ -64,9 +64,40 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
   res.json(successObject);
 });
 
+const startLiveBreak = catchAsync(async (req, res) => {
+  const liveBreak = await liveBreakService.startLiveBreak(req.params.id, Parse);
+  res.json(liveBreak);
+});
+
+const stopLiveBreak = catchAsync(async (req, res) => {
+  const liveBreak = await liveBreakService.stopLiveStream(req.params.id, Parse);
+  res.json(liveBreak);
+});
+
+const getLiveBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getLiveBreaks(
+    req.body.pageSize,
+    req.body.pageNumber,
+    Parse
+  );
+  res.json(liveBreaksResponse);
+});
+
+const getSavedLiveBreaksByUserId = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getSavedUserBreak(
+    req.user,
+    Parse
+  );
+  res.json(liveBreaksResponse);
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
   deleteLiveBreak,
   getLiveBreakInfo,
+  startLiveBreak,
+  stopLiveBreak,
+  getLiveBreaks,
+  getSavedLiveBreaksByUserId
 };

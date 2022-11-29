@@ -26,6 +26,24 @@ router.patch(
   liveBreakController.updateLiveBreak
 );
 
+router.patch(
+  "/start/:id",
+  validate(liveBreakValidation.startLiveBreak),
+  auth,
+  liveBreakController.startLiveBreak
+);
+
+router.patch(
+  "/stop/:id",
+  validate(liveBreakValidation.startLiveBreak),
+  auth,
+  liveBreakController.stopLiveBreak
+);
+
+router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
+
+router.get("/save/user/:id", validate(liveBreakValidation.getSavedLiveBreaksByUserId), auth, liveBreakController.getSavedLiveBreaksByUserId);
+
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
@@ -112,6 +130,8 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
+ *        required: true
  *     requestBody:
  *       required: true
  *       content:
@@ -179,6 +199,8 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
+ *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -211,7 +233,127 @@ module.exports = router;
  *         schema:
  *           type: string
  *         description: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
- *         example: cat,cat_with_sub,break_type 
+ *         example: cat,cat_with_sub,break_type
+ */
+
+/**
+ * swagger
+ * tags:
+ *   name: StartLiveBreak
+ *   description: Start Live Break
+ */
+
+/**
+ * swagger
+ * /live-break/start/{id}:
+ *   patch:
+ *     summary: Start Live Break
+ *     tags: [StartLiveBreak]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        description: id will be LiveBreak Id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * swagger
+ * tags:
+ *   name: StopLiveBreak
+ *   description: Stop Live Break
+ */
+
+/**
+ * swagger
+ * /live-break/stop/{id}:
+ *   patch:
+ *     summary: Stop Live Break
+ *     tags: [StopLiveBreak]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        description: id will be LiveBreak Id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * swagger
+ * tags:
+ *   name: GetLiveBreaks
+ *   description: Get Live Breaks
+ */
+
+/**
+ * 
+ * 
+ * swagger
+ * /live-break:
+ *   get:
+ *     summary: Get Live Breaks
+ *     tags: [GetLiveBreaks]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *               pageSize:
+ *                 type: number
+ *               pageNumber:
+ *                 type: number
+ *             example:
+ *               pageSize: 2
+ *               pageNumber: 1 
+ */
+
+/**
+ * swagger
+ * tags:
+ *   name: GetUserSavedLiveBreak
+ *   description: Get User Saved Live Break
+ */
+
+/**
+ * 
+ * 
+ * swagger
+ * /live-break/save/user/{id}:
+ *   get:
+ *     summary: Get User Saved Live Break
+ *     tags: [GetUserSavedLiveBreak]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        description: id will be User Id
+ *        required: true
  *     requestBody:
  *       required: false
  *       content:

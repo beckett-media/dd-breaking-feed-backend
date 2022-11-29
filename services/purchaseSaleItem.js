@@ -1,13 +1,9 @@
-const getUser = require('./getUser');
 const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
 const processPayment = require('./processPayment');
 
-async function purchaseSaleItem(payload, Parse) {
-    const { success, user } = await getUser(payload);
-    if (!success) return user;
+async function purchaseSaleItem(user, payload, Parse) {
     const userName = user.username;
-
     const objectId = payload.objectId;
     const saleItem = await getSaleItem(objectId, Parse);
     const pendingBuyerId = saleItem.get("pendingBuyerId");
@@ -29,7 +25,7 @@ async function purchaseSaleItem(payload, Parse) {
     if (liveBreak !== undefined) {
         const hasSoldItems = liveBreak.get("soldItems");
         if (!hasSoldItems) {
-            liveBreak.set("soldItems", true);
+            liveBreak.set("soldItems", hasSoldItems+1);
             await liveBreak.save();
         }
     }
