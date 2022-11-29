@@ -130,6 +130,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
  *        required: true
  *     requestBody:
  *       required: true
@@ -198,6 +199,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
  *        required: true
  *     requestBody:
  *       required: false
@@ -252,6 +254,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
  *        required: true
  *     requestBody:
  *       required: false
@@ -282,6 +285,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be LiveBreak Id
  *        required: true
  *     requestBody:
  *       required: false
@@ -297,8 +301,8 @@ module.exports = router;
 /**
  * @swagger
  * tags:
- *   name: GetLiveBreak
- *   description: Get Live Break
+ *   name: GetLiveBreaks
+ *   description: Get Live Breaks
  */
 
 /**
@@ -307,8 +311,8 @@ module.exports = router;
  * @swagger
  * /live-break:
  *   get:
- *     summary: Get Live Break
- *     tags: [GetLiveBreak]
+ *     summary: Get Live Breaks
+ *     tags: [GetLiveBreaks]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -348,6 +352,7 @@ module.exports = router;
  *     parameters:
  *      - in: path
  *        name: id
+ *        description: id will be User Id
  *        required: true
  *     requestBody:
  *       required: false
