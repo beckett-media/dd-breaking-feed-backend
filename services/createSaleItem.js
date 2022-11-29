@@ -16,14 +16,6 @@ async function createSaleItem(user, payload) {
   if (!liveBreak)
     throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
 
-  let addedItems = liveBreak.get("addedItems") || 0;
-  let slotsAvailable = liveBreak.get("slotsAvailable");
-  if (addedItems + payload.quantity > slotsAvailable)
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Available slots are less than this quantity"
-    );
-
   let saleItem = new SaleItem();
 
   let liveBreakRef = new LiveBreak();

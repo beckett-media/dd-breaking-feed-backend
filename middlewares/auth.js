@@ -20,7 +20,7 @@ module.exports = async (req, res, next) => {
     if (!success)
       return next(new ApiError(httpStatus.BAD_REQUEST, "User not found"));
       if (!user.username)
-        return next(new ApiError(httpStatus.BAD_REQUEST, "User don't have any username"));
+        return next(new ApiError(httpStatus.BAD_REQUEST, "Please update your profile, username is missing"));
     req.user = user;
     return next();
   } catch (ex) {
