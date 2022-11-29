@@ -1,17 +1,21 @@
-async function getSaleItem(objectId, Parse) {
-    let query = new Parse.Query('SaleItem');
-    query.equalTo("objectId", objectId);
-    try {
-        let queryResult = await query.find({useMasterKey: true});
-        const saleItem = queryResult[0];
-        if (saleItem !== undefined) {
-            return saleItem;
-        } else {
-            return undefined;
-        }
-    } catch (error) {
-        throw new Error(error.message);
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
+const {Parse} = require("../classes");
+
+async function getSaleItem(objectId) {
+  let query = new Parse.Query("SaleItem");
+  query.equalTo("objectId", objectId);
+  query.include("liveBreak");
+  try {
+    let queryResult = await query.find({ useMasterKey: true });
+    const saleItem = queryResult[0];
+    if (!saleItem) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Sale Item not found");
     }
+    return saleItem;
+  } catch (error) {
+    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+  }
 }
 
 module.exports = getSaleItem;

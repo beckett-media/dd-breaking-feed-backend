@@ -16,7 +16,7 @@ const defaultRoutes = [
     route: chatRoute,
   },
   {
-    path: "/saleItem",
+    path: "/sale-item",
     route: saleItemRoute,
   },
 ];

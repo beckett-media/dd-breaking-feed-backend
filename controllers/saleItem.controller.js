@@ -1,16 +1,10 @@
 const catchAsync = require("../util/CatchAsync");
 const saleItemService = require("../services/saleItem.service");
-const Parse = require("parse/node").Parse;
-
-const LiveBreak = Parse.Object.extend("LiveBreak");
-const SaleItem = Parse.Object.extend("SaleItem");
 
 const createSaleItem = catchAsync(async (req, res) => {
   const saleItem = await saleItemService.createSaleItem(
     req.user,
-    req.body,
-    LiveBreak,
-    SaleItem
+    req.body
   );
   res.json(saleItem);
 });
@@ -18,8 +12,8 @@ const createSaleItem = catchAsync(async (req, res) => {
 const updateSaleItem = catchAsync(async (req, res) => {
   const saleItem = await saleItemService.updateSaleItem(
     req.user,
+    req.params.saleItemId,
     req.body,
-    Parse
   );
   res.json(saleItem);
 });
@@ -27,8 +21,7 @@ const updateSaleItem = catchAsync(async (req, res) => {
 const deleteSaleItem = catchAsync(async (req, res) => {
   const saleItem = await saleItemService.deleteSaleItem(
     req.user,
-    req.body,
-    Parse
+    req.params.saleItemId,
   );
   res.json(saleItem);
 });
@@ -36,8 +29,6 @@ const deleteSaleItem = catchAsync(async (req, res) => {
 const getSaleItems = catchAsync(async (req, res) => {
   const saleItemsResponse = await saleItemService.getBreakSaleItems(
     req.body,
-    LiveBreak,
-    Parse
   );
   res.json(saleItemsResponse);
 });
@@ -46,7 +37,13 @@ const purchaseSaleItem = catchAsync(async (req, res) => {
   const saleItemsResponse = await saleItemService.purchaseSaleItem(
     req.user,
     req.body,
-    Parse
+  );
+  res.json(saleItemsResponse);
+});
+
+const getSaleItemById = catchAsync(async (req, res) => {
+  const saleItemsResponse = await saleItemService.getSaleItem(
+    req.params.saleItemId,
   );
   res.json(saleItemsResponse);
 });
@@ -57,4 +54,5 @@ module.exports = {
   deleteSaleItem,
   getSaleItems,
   purchaseSaleItem,
+  getSaleItemById
 };

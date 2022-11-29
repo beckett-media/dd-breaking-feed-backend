@@ -1,39 +1,32 @@
-const getUser = require('./getUser');
 const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
+const httpStatus = require('http-status');
+const ApiError = require('../util/ApiError');
+const {Parse} = require("../classes");
 
-async function updateSaleItem(user, payload, Parse) {
-    const objectId = payload.liveBreakId;
-    if (objectId === undefined) {
-        throw new Error("Missing objectId");
-    }
+async function updateSaleItem(user, saleItemId, payload) {
+    const objectId = saleItemId;
     const saleItem = await getSaleItem(objectId, Parse);
-    if (saleItem === undefined) {
-        throw new Error("Item does not exist.");
+    if (!saleItem) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Sale Item not found");
     }
+
     const pendingBuyerId = saleItem.get("pendingBuyerId");
     const soldDate = saleItem.get("soldDate");
-    if (soldDate !== undefined) {
-        throw new Error("This item has already been sold!");
+    if (soldDate) {
+        throw new ApiError(httpStatus.BAD_REQUEST, "This item has already been sold!");
     }
-    if (pendingBuyerId !== undefined) {
+    if (pendingBuyerId) {
         //This item is already going through payment process
         if (pendingBuyerId !== user.userName) {
             //someone other than this user is trying to purchase first - END THIS
-            throw new Error("This item is pending a purchase.");
+            throw new ApiError(httpStatus.BAD_REQUEST, "This item is pending a purchase.");
         }
     }
-    const itemName = payload.itemName;
-    if (itemName !== undefined) {
-        saleItem.set("itemName", itemName);
-    }
-    const price = Number(payload.price);
-    if (price !== undefined) {
-        saleItem.set("price", price);
-    }
+
     try {
-        await saleItem.save();
-        return getSuccessObject({});
+        await saleItem.save(payload);
+        return getSuccessObject(saleItem.toJSON());
     } catch (e) {
         console.log("Error creating sale item: " + e);
         throw new Error("Error creating sale item: " + e);

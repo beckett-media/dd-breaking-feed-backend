@@ -1,12 +1,14 @@
 const { getSuccessObject } = require('../util/utils');
+const {Parse, LiveBreak} = require("../classes");
 
-async function getBreakSaleItems(payload, LiveBreak, Parse) {
+async function getBreakSaleItems(payload) {
     let {pageSize, pageNumber} = payload;
     const liveBreakId = payload.liveBreakId;
     let liveBreak = new LiveBreak();
     liveBreak.id = liveBreakId;
     let query = new Parse.Query('SaleItem');
     query.equalTo("liveBreak", liveBreak);
+    query.include("liveBreak");
     query.descending("listedDate");
     query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 

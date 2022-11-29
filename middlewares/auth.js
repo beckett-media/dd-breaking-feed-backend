@@ -19,6 +19,8 @@ module.exports = async (req, res, next) => {
     let { success, user } = await getUser(payload);
     if (!success)
       return next(new ApiError(httpStatus.BAD_REQUEST, "User not found"));
+      if (!user.username)
+        return next(new ApiError(httpStatus.BAD_REQUEST, "User don't have any username"));
     req.user = user;
     return next();
   } catch (ex) {
