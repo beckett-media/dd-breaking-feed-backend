@@ -237,14 +237,14 @@ module.exports = router;
  */
 
 /**
- * @swagger
+ * swagger
  * tags:
  *   name: StartLiveBreak
  *   description: Start Live Break
  */
 
 /**
- * @swagger
+ * swagger
  * /live-break/start/{id}:
  *   patch:
  *     summary: Start Live Break
@@ -268,14 +268,14 @@ module.exports = router;
  */
 
 /**
- * @swagger
+ * swagger
  * tags:
  *   name: StopLiveBreak
  *   description: Stop Live Break
  */
 
 /**
- * @swagger
+ * swagger
  * /live-break/stop/{id}:
  *   patch:
  *     summary: Stop Live Break
@@ -299,7 +299,7 @@ module.exports = router;
  */
 
 /**
- * @swagger
+ * swagger
  * tags:
  *   name: GetLiveBreaks
  *   description: Get Live Breaks
@@ -308,7 +308,7 @@ module.exports = router;
 /**
  * 
  * 
- * @swagger
+ * swagger
  * /live-break:
  *   get:
  *     summary: Get Live Breaks
@@ -333,7 +333,7 @@ module.exports = router;
  */
 
 /**
- * @swagger
+ * swagger
  * tags:
  *   name: GetUserSavedLiveBreak
  *   description: Get User Saved Live Break
@@ -342,7 +342,7 @@ module.exports = router;
 /**
  * 
  * 
- * @swagger
+ * swagger
  * /live-break/save/user/{id}:
  *   get:
  *     summary: Get User Saved Live Break
