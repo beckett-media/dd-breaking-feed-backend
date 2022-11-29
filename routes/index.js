@@ -1,6 +1,7 @@
 const express = require("express");
 const liveBreakRoute = require("./liveBreak.route");
-const docsRoute = require('./docs.route');
+const chatRoute = require("./chat.route");
+const docsRoute = require("./docs.route");
 
 const router = express.Router();
 
@@ -8,6 +9,10 @@ const defaultRoutes = [
   {
     path: "/live-break",
     route: liveBreakRoute,
+  },
+  {
+    path: "/chat",
+    route: chatRoute,
   },
 ];
 

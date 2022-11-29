@@ -80,37 +80,6 @@ app.post("/api", async function (req, res, next) {
     const liveBreakId = req.body.liveBreakId;
     const chatMessage = req.body.chatMessage;
     switch (action) {
-      case "send_chat_message":
-        if (liveBreakId !== undefined && chatMessage !== undefined) {
-          const sendChatResponse = await sendChatMessage(
-            clientPayload,
-            LiveBreak,
-            ChatMessage
-          );
-          sendResponse(sendChatResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid parameters provided"), res);
-        }
-        break;
-      case "get_chat_messages":
-        if (liveBreakId !== undefined) {
-          let payload = {
-            liveBreakId: liveBreakId,
-          };
-          const pageSize = req.body.pageSize;
-          const pageNumber = req.body.pageNumber;
-          const chatMessagesResponse = await getChatMessages(
-            payload,
-            pageSize,
-            pageNumber,
-            LiveBreak,
-            Parse
-          );
-          sendResponse(chatMessagesResponse, res);
-        } else {
-          sendResponse(getErrorObject("Invalid parameters provided"), res);
-        }
-        break;
       case "create_sale_item":
         try {
           const response = await createSaleItem(
