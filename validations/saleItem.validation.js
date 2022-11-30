@@ -5,12 +5,12 @@ const createSaleItem = {
     liveBreakId: Joi.string().required(),
     itemType: Joi.string().required(),
     itemCategory: Joi.string().required(),
-    division: Joi.string().required(),
+    break: Joi.string().required(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
-    photo: Joi.string(),
+    image: Joi.string(),
   }),
 };
 
@@ -21,12 +21,12 @@ const updateSaleItem = {
   body: Joi.object().keys({
     itemType: Joi.string().required(),
     itemCategory: Joi.string().required(),
-    division: Joi.string().required(),
+    break: Joi.string().required(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
-    photo: Joi.string(),
+    image: Joi.string(),
   }),
 };
 

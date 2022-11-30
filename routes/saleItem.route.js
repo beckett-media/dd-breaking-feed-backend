@@ -72,7 +72,7 @@ module.exports = router;
  *               - price
  *               - itemCategory
  *               - itemType
- *               - division
+ *               - break
  *               - description
  *               - quantity
  *             properties:
@@ -93,11 +93,10 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
- *                 description: No validation on item category value
- *               division:
+ *               break:
  *                 type: string
  *                 required: true
- *                 description: No validation on item category value
+ *                 description: No validation yet on break (division)
  *               description:
  *                 type: string
  *                 required: true
@@ -105,13 +104,17 @@ module.exports = router;
  *                 type: number
  *                 required: true
  *                 description: must be positive integer and minimum 0
+ *               image:
+ *                 type: string
+ *                 required: true
+ *                 description: must be url of image
  *             example:
  *               liveBreakId: cLkYnlTcZJ
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               division: division 1
+ *               break: break 1
  *               description: xyz
  *               quantity: 120
  */
@@ -141,7 +144,7 @@ module.exports = router;
  *               - price
  *               - itemCategory
  *               - itemType
- *               - division
+ *               - break
  *               - description
  *               - quantity
  *             properties:
@@ -154,7 +157,7 @@ module.exports = router;
  *               itemType:
  *                 type: string
  *                 required: true
- *                 description: No validation on item category value
+ *                 description: No validation on item category type
  *               Price:
  *                 type: number
  *                 required: true
@@ -162,11 +165,10 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
- *                 description: No validation on item category value
- *               division:
+ *               break:
  *                 type: string
  *                 required: true
- *                 description: No validation on item category value
+ *                 description: No validation yet on break (division)
  *               description:
  *                 type: string
  *                 required: true
@@ -174,13 +176,17 @@ module.exports = router;
  *                 type: number
  *                 required: true
  *                 description: must be positive integer and minimum 0
+ *               image:
+ *                 type: string
+ *                 required: true
+ *                 description: must be url of image
  *             example:
  *               liveBreakId: cLkYnlTcZJ
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               division: division 1
+ *               break: break 1
  *               description: xyz
  *               quantity: 120
  */

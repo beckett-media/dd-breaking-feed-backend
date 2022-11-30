@@ -1,16 +1,10 @@
-const Parse = require("parse/node").Parse;
-const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
 const httpStatus = require('http-status');
 const ApiError = require('../util/ApiError');
+const getSaleItem = require('./getSaleItem');
 
 async function updateSaleItem(user, saleItemId, payload) {
-    const objectId = saleItemId;
-    const saleItem = await getSaleItem(objectId, Parse);
-    if (!saleItem) {
-        throw new ApiError(httpStatus.BAD_REQUEST, "Sale Item not found");
-    }
-
+    const saleItem = await getSaleItem(saleItemId);
     const pendingBuyerId = saleItem.get("pendingBuyerId");
     const soldDate = saleItem.get("soldDate");
     if (soldDate) {

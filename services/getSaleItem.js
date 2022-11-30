@@ -4,17 +4,12 @@ const Parse = require("parse/node").Parse;
 
 async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
-  query.equalTo("objectId", objectId);
   query.include("liveBreak");
   try {
-    let queryResult = await query.find({ useMasterKey: true });
-    const saleItem = queryResult[0];
-    if (!saleItem) {
-      throw new ApiError(httpStatus.BAD_REQUEST, "Sale Item not found");
-    }
+    const saleItem = await query.get(objectId);
     return saleItem;
   } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+      throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
 }
 

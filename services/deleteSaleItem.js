@@ -1,4 +1,3 @@
-const Parse = require("parse/node").Parse;
 const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
 const httpStatus = require('http-status');
@@ -6,7 +5,7 @@ const ApiError = require('../util/ApiError');
 
 async function deleteSaleItem(user, saleItemId) {
 
-    const saleItem = await getSaleItem(saleItemId, Parse);
+    const saleItem = await getSaleItem(saleItemId);
     if (!saleItem) {
         throw new ApiError(httpStatus.BAD_REQUEST, "Item does not exist.");
     }

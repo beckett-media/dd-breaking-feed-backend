@@ -1,3 +1,5 @@
+const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
+
 const isLiveBreakDeletable = (liveBreak) => {
   const soldItems = liveBreak.get("soldItems");
   const isLive = liveBreak.get("isLive");
@@ -10,6 +12,13 @@ const isLiveBreakDeletable = (liveBreak) => {
   return true;
 };
 
+const isSaleItemCategory = (liveBreakCategory, saleItemCategory) => {
+  return LiveBreakCategoriesAndSubCategories[liveBreakCategory].includes(
+    saleItemCategory
+  );
+};
+
 module.exports = {
   isLiveBreakDeletable,
+  isSaleItemCategory,
 };
