@@ -96,7 +96,7 @@ module.exports = router;
  *               breakTypeValue:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on breakTypeValue (division)
+ *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
  *               description:
  *                 type: string
  *                 required: true
@@ -168,7 +168,7 @@ module.exports = router;
  *               breakTypeValue:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on breakTypeValue (division)
+ *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
  *               description:
  *                 type: string
  *                 required: true
