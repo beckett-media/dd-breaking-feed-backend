@@ -1,33 +1,41 @@
-const { getSuccessObject } = require('../util/utils');
+const httpStatus = require("http-status");
+const Parse = require("parse/node").Parse;
+const { LiveBreak, SaleItem } = require("../classes");
+const ApiError = require("../util/ApiError");
+const { getSuccessObject } = require("../util/utils");
+const getLiveBreak = require("./getLiveBreak");
+const { isSaleItemCategory } = require("./helper");
 
-async function createSaleItem(user, payload, LiveBreak, SaleItem) {
-    const listedDate = new Date();
-    const liveBreakId = payload.liveBreakId;
-    const sellerId = user.username;
-    const userId = user.userId;
-    const itemName = payload.itemName;
-    const price = Number(payload.price);
-    if (liveBreakId !== undefined && sellerId !== undefined && itemName !== undefined && price !== undefined) {
-        let liveBreak = new LiveBreak();
-        liveBreak.id = liveBreakId;
-        let saleItem = new SaleItem();
-        saleItem.set("itemName", itemName);
-        saleItem.set("price", price);
-        saleItem.set("liveBreak", liveBreak);
-        saleItem.set("available", true);
-        saleItem.set("listedDate", listedDate);
-        saleItem.set("sellerId", sellerId);
-        saleItem.set("userId", userId);
-        try {
-            await saleItem.save();
-            return getSuccessObject({});
-        } catch (e) {
-            console.log("Error creating sale item: " + e);
-            throw new Error("Error creating sale item: " + e);
-        }
-    } else {
-        throw new Error("Invalid payload.");
-    }
+async function createSaleItem(user, payload) {
+  const liveBreakId = payload.liveBreakId;
+  delete payload.liveBreakId;
+  const sellerId = user.username;
+  const userId = user.id;
+
+  let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
+    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break and Sale Item Category mismatched");
+
+  let saleItem = new SaleItem();
+
+  let liveBreakRef = new LiveBreak();
+  liveBreakRef.id = liveBreakId;
+
+  try {
+    await saleItem.save({
+      ...payload,
+      userId,
+      sellerId,
+      available: true,
+      liveBreak: liveBreakRef,
+    });
+    return getSuccessObject(saleItem.toJSON());
+  } catch (e) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Error creating sale item: " + e.message
+    );
+  }
 }
 
 module.exports = createSaleItem;

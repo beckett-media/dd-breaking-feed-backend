@@ -5,26 +5,36 @@ const saleItemValidation = require("../validations/saleItem.validation");
 const { saleItemController } = require("../controllers");
 const router = express.Router();
 
-router.post(
-  "/create",
-  validate(saleItemValidation.createSaleItem),
-  auth,
-  saleItemController.createSaleItem
-);
+router
+  .route("/")
+  .post(
+    validate(saleItemValidation.createSaleItem),
+    auth,
+    saleItemController.createSaleItem
+  )
+  .get(
+    validate(saleItemValidation.getSaleItems),
+    auth,
+    saleItemController.getSaleItems
+  );
 
-router.delete(
-  "/delete",
-  validate(saleItemValidation.deleteSaleItem),
-  auth,
-  saleItemController.deleteSaleItem
-);
-
-router.patch(
-  "/update",
-  validate(saleItemValidation.updateSaleItem),
-  auth,
-  saleItemController.updateSaleItem
-);
+router
+  .route("/:saleItemId")
+  .get(
+    validate(saleItemValidation.getSaleItemById),
+    auth,
+    saleItemController.getSaleItemById
+  )
+  .patch(
+    validate(saleItemValidation.updateSaleItem),
+    auth,
+    saleItemController.updateSaleItem
+  )
+  .delete(
+    validate(saleItemValidation.deleteSaleItem),
+    auth,
+    saleItemController.deleteSaleItem
+  );
 
 router.post(
   "/purchase",
@@ -33,6 +43,228 @@ router.post(
   saleItemController.purchaseSaleItem
 );
 
-router.get("/", validate(saleItemValidation.getSaleItems), auth, saleItemController.getSaleItems);
-
 module.exports = router;
+
+/**
+ * @swagger
+ * tags:
+ *   name: Sale Item Api
+ *   description: Api to create, update, delete, get sale item by id and get all sale items
+ */
+
+/**
+ * @swagger
+ * /sale-item:
+ *   post:
+ *     summary: Create Sale Item
+ *     tags: [Sale Item Api]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - liveBreakId
+ *               - itemName
+ *               - price
+ *               - itemCategory
+ *               - itemType
+ *               - breakTypeValue
+ *               - description
+ *               - quantity
+ *             properties:
+ *               liveBreakId:
+ *                 type: string
+ *                 required: true
+ *               itemName:
+ *                 type: string
+ *                 required: true
+ *               Price:
+ *                 type: number
+ *                 required: true
+ *                 description: should be greater than zero
+ *               itemType:
+ *                 type: string
+ *                 required: true
+ *                 description: No validation on item category value
+ *               itemCategory:
+ *                 type: string
+ *                 required: true
+ *               breakTypeValue:
+ *                 type: string
+ *                 required: true
+ *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
+ *               description:
+ *                 type: string
+ *                 required: true
+ *               quantity:
+ *                 type: number
+ *                 required: true
+ *                 description: must be positive integer and minimum 0
+ *               image:
+ *                 type: string
+ *                 required: true
+ *                 description: must be url of image
+ *             example:
+ *               liveBreakId: cLkYnlTcZJ
+ *               itemName: Test Item cLkYnlTcZJ
+ *               price: 1000
+ *               itemType: Item 1
+ *               itemCategory: Hockey
+ *               breakTypeValue: breakTypeValue 1
+ *               description: xyz
+ *               quantity: 120
+ */
+
+/**
+ * @swagger
+ * /sale-item/{saleItemId}:
+ *   patch:
+ *     summary: Update Sale Item
+ *     tags: [Sale Item Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: saleItemId
+ *        description: this will be SaleItem Id
+ *        required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - liveBreakId
+ *               - itemName
+ *               - price
+ *               - itemCategory
+ *               - itemType
+ *               - breakTypeValue
+ *               - description
+ *               - quantity
+ *             properties:
+ *               liveBreakId:
+ *                 type: string
+ *                 required: true
+ *               itemName:
+ *                 type: string
+ *                 required: true
+ *               itemType:
+ *                 type: string
+ *                 required: true
+ *                 description: No validation on item category type
+ *               Price:
+ *                 type: number
+ *                 required: true
+ *                 description: minimum value 1
+ *               itemCategory:
+ *                 type: string
+ *                 required: true
+ *               breakTypeValue:
+ *                 type: string
+ *                 required: true
+ *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
+ *               description:
+ *                 type: string
+ *                 required: true
+ *               quantity:
+ *                 type: number
+ *                 required: true
+ *                 description: must be positive integer and minimum 0
+ *               image:
+ *                 type: string
+ *                 required: true
+ *                 description: must be url of image
+ *             example:
+ *               liveBreakId: cLkYnlTcZJ
+ *               itemName: Test Item cLkYnlTcZJ
+ *               price: 1000
+ *               itemType: Item 1
+ *               itemCategory: Hockey
+ *               breakTypeValue: breakTypeValue 1
+ *               description: xyz
+ *               quantity: 120
+ */
+
+/**
+ * @swagger
+ * /sale-item/{saleItemId}:
+ *   delete:
+ *     summary: Delete Sale Item
+ *     tags: [Sale Item Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: saleItemId
+ *        description: this will be SaleItem Id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * @swagger
+ * /sale-item/{saleItemId}:
+ *   get:
+ *     summary: Get Sale Item
+ *     tags: [Sale Item Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: saleItemId
+ *        description: this will be SaleItem Id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * 
+ * @swagger
+ * /sale-item:
+ *   get:
+ *     summary: Get Sale Items
+ *     tags: [Sale Item Api]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               liveBreakId
+ *             properties:
+ *               liveBreakId:
+ *                 type: String
+ *                 required: true
+ *               pageSize:
+ *                 type: number
+ *               pageNumber:
+ *                 type: number
+ *             example:
+ *               pageSize: 2
+ *               pageNumber: 1 
+ */

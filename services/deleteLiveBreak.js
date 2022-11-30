@@ -2,7 +2,7 @@ const ApiError = require("../util/ApiError");
 const httpStatus = require("http-status");
 const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
-const { isLiveBreakDeletable } = require("./liveBreak.helper");
+const { isLiveBreakDeletable } = require("./helper");
 
 async function deleteLiveBreak(user, liveBreakId, Parse) {
   // A live break can only be deleted if items have not been purchased associated with the live break, and if the seller has not already started the live break.

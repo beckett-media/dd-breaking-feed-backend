@@ -51,8 +51,8 @@ module.exports = router;
 /**
  * @swagger
  * tags:
- *   name: CreateLiveBreak
- *   description: Create Live Break
+ *   name: Live Break Api
+ *   description: Api to create, update, delete, get live break info (categories, sub-categories, breakType)
  */
 
 /**
@@ -60,7 +60,7 @@ module.exports = router;
  * /live-break/create:
  *   post:
  *     summary: Create Live Break
- *     tags: [CreateLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -114,17 +114,10 @@ module.exports = router;
 
 /**
  * @swagger
- * tags:
- *   name: UpdateLiveBreak
- *   description: Update Live Break
- */
-
-/**
- * @swagger
  * /live-break/update/{id}:
  *   patch:
  *     summary: Update Live Break
- *     tags: [UpdateLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -183,17 +176,10 @@ module.exports = router;
 
 /**
  * @swagger
- * tags:
- *   name: DeleteLiveBreak
- *   description: Delete Live Break
- */
-
-/**
- * @swagger
  * /live-break/delete/{id}:
  *   delete:
  *     summary: Delete Live Break
- *     tags: [DeleteLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -214,17 +200,10 @@ module.exports = router;
 
 /**
  * @swagger
- * tags:
- *   name: LiveBreakInfo
- *   description: Get values like break type, categories, etc
- */
-
-/**
- * @swagger
  * /live-break/info/?select=cat,cat_with_sub,break_type:
  *   get:
  *     summary: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
- *     tags: [LiveBreakInfo]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -238,17 +217,10 @@ module.exports = router;
 
 /**
  * swagger
- * tags:
- *   name: StartLiveBreak
- *   description: Start Live Break
- */
-
-/**
- * swagger
  * /live-break/start/{id}:
  *   patch:
  *     summary: Start Live Break
- *     tags: [StartLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -265,13 +237,6 @@ module.exports = router;
  *             required:
  *             properties:
  *             example:
- */
-
-/**
- * swagger
- * tags:
- *   name: StopLiveBreak
- *   description: Stop Live Break
  */
 
 /**
@@ -279,7 +244,7 @@ module.exports = router;
  * /live-break/stop/{id}:
  *   patch:
  *     summary: Stop Live Break
- *     tags: [StopLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -296,13 +261,6 @@ module.exports = router;
  *             required:
  *             properties:
  *             example:
- */
-
-/**
- * swagger
- * tags:
- *   name: GetLiveBreaks
- *   description: Get Live Breaks
  */
 
 /**
@@ -312,7 +270,7 @@ module.exports = router;
  * /live-break:
  *   get:
  *     summary: Get Live Breaks
- *     tags: [GetLiveBreaks]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -333,20 +291,13 @@ module.exports = router;
  */
 
 /**
- * swagger
- * tags:
- *   name: GetUserSavedLiveBreak
- *   description: Get User Saved Live Break
- */
-
-/**
  * 
  * 
  * swagger
  * /live-break/save/user/{id}:
  *   get:
  *     summary: Get User Saved Live Break
- *     tags: [GetUserSavedLiveBreak]
+ *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
  *     parameters:

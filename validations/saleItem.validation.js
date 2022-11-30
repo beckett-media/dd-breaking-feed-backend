@@ -3,22 +3,42 @@ const Joi = require("joi").extend(require("@joi/date"));
 const createSaleItem = {
   body: Joi.object().keys({
     liveBreakId: Joi.string().required(),
+    itemType: Joi.string().required(),
+    itemCategory: Joi.string().required(),
+    breakTypeValue: Joi.string().required(),
     itemName: Joi.string().required(),
+    description: Joi.string().required(),
     price: Joi.number().min(1).required(),
+    quantity: Joi.number().min(1).required(),
+    image: Joi.string(),
   }),
 };
 
 const updateSaleItem = {
+  params: Joi.object().keys({
+    saleItemId: Joi.string().required(),
+  }),
   body: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
+    itemType: Joi.string().required(),
+    itemCategory: Joi.string().required(),
+    breakTypeValue: Joi.string().required(),
     itemName: Joi.string().required(),
+    description: Joi.string().required(),
     price: Joi.number().min(1).required(),
+    quantity: Joi.number().min(1).required(),
+    image: Joi.string(),
   }),
 };
 
 const deleteSaleItem = {
-  body: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
+  params: Joi.object().keys({
+    saleItemId: Joi.string().required(),
+  }),
+};
+
+const getSaleItemById = {
+  params: Joi.object().keys({
+    saleItemId: Joi.string().required(),
   }),
 };
 
@@ -35,4 +55,5 @@ module.exports = {
   updateSaleItem,
   deleteSaleItem,
   getSaleItems,
+  getSaleItemById
 };
