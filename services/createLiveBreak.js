@@ -22,6 +22,7 @@ async function createLiveBreak(user, payload, LiveBreak) {
         isLive: false,
         soldItems: 0,
         soldSlots: 0,
+        addedItems: 0,
         sellerImageUrl: profilePic,
       });
       return getSuccessObject(liveBreak.toJSON());
