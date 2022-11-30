@@ -9,7 +9,6 @@ async function getBreakSaleItems(payload) {
     liveBreak.id = liveBreakId;
     let query = new Parse.Query('SaleItem');
     query.equalTo("liveBreak", liveBreak);
-    query.include("liveBreak");
     query.descending("createdAt");
     query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 

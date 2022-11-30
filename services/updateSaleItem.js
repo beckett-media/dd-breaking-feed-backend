@@ -1,7 +1,7 @@
 const { getSuccessObject } = require('../util/utils');
 const httpStatus = require('http-status');
 const ApiError = require('../util/ApiError');
-const getSaleItem = require('./getSaleItem');
+const { getSaleItem } = require('./helper');
 
 async function updateSaleItem(user, saleItemId, payload) {
     const saleItem = await getSaleItem(saleItemId);
