@@ -1,27 +1,25 @@
-const { getSuccessObject, getErrorObject } = require('../util/utils');
+const httpStatus = require('http-status');
+const { LiveBreak, ChatMessage } = require('../classes');
+const ApiError = require('../util/ApiError');
+const { getSuccessObject } = require('../util/utils');
 
-async function sendChatMessage(user, payload, LiveBreak, ChatMessage) {
-    const date = new Date();
+async function sendChatMessage(user, payload) {
     let liveBreak = new LiveBreak();
-    const message = payload.chatMessage;
     liveBreak.id = payload.liveBreakId;
-    const userId = user.id;
-    const userName = user.username;
-    const profilePic = user.profilePicture;
     let chatMessage = new ChatMessage();
-    chatMessage.set("userId", userId);
-    chatMessage.set("userName", userName);
-    chatMessage.set("chatMessage", message);
-    chatMessage.set("liveBreak", liveBreak);
-    chatMessage.set("date", date);
-    if (profilePic !== undefined) {
-        chatMessage.set("userImageUrl", profilePic);
+    if (user.profilePicture) {
+        chatMessage.set("userImageUrl", user.profilePicture);
     }
     try {
-        await chatMessage.save();
-        return getSuccessObject({});
+        await chatMessage.save({
+            userId: user.id,
+            userName: user.name,
+            message: payload.chatMessage,
+            liveBreak,
+        });
+        return getSuccessObject(chatMessage.toJSON());
     } catch (e) {
-        return getErrorObject(e.message);
+        throw new ApiError(httpStatus.BAD_REQUEST, e.message);
     }
 }
 
