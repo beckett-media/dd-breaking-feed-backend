@@ -1,8 +1,8 @@
+const Parse = require("parse/node").Parse;
 const getSaleItem = require('./getSaleItem');
 const { getSuccessObject } = require('../util/utils');
 const httpStatus = require('http-status');
 const ApiError = require('../util/ApiError');
-const {Parse} = require("../classes");
 
 async function updateSaleItem(user, saleItemId, payload) {
     const objectId = saleItemId;

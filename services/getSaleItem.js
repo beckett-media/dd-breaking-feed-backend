@@ -1,6 +1,6 @@
 const httpStatus = require("http-status");
 const ApiError = require("../util/ApiError");
-const {Parse} = require("../classes");
+const Parse = require("parse/node").Parse;
 
 async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");

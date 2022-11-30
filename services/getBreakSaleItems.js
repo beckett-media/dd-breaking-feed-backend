@@ -1,5 +1,6 @@
+const Parse = require("parse/node").Parse;
 const { getSuccessObject } = require('../util/utils');
-const {Parse, LiveBreak} = require("../classes");
+const {LiveBreak} = require("../classes");
 
 async function getBreakSaleItems(payload) {
     let {pageSize, pageNumber} = payload;

@@ -1,12 +1,11 @@
 const httpStatus = require("http-status");
-const { LiveBreak } = require("../classes");
+const Parse = require("parse/node").Parse;
+const { LiveBreak, SaleItem } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { getSuccessObject } = require("../util/utils");
 const getLiveBreak = require("./getLiveBreak");
-const {Parse, SaleItem} = require("../classes")
 
 async function createSaleItem(user, payload) {
-  const listedDate = new Date();
   const liveBreakId = payload.liveBreakId;
   delete payload.liveBreakId;
   const sellerId = user.username;
@@ -28,7 +27,6 @@ async function createSaleItem(user, payload) {
       sellerId,
       available: true,
       liveBreak: liveBreakRef,
-      listedDate,
     });
     return getSuccessObject(saleItem.toJSON());
   } catch (e) {

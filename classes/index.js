@@ -6,5 +6,4 @@ const SaleItem = Parse.Object.extend("SaleItem");
 module.exports = {
     LiveBreak,
     SaleItem,
-    Parse
 }
