@@ -82,7 +82,7 @@ module.exports = router;
  *               itemName:
  *                 type: string
  *                 required: true
- *               Price:
+ *               price:
  *                 type: number
  *                 required: true
  *                 description: should be greater than zero
@@ -158,7 +158,7 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 description: No validation on item category type
- *               Price:
+ *               price:
  *                 type: number
  *                 required: true
  *                 description: minimum value 1
