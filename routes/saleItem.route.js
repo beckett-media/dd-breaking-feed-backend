@@ -72,7 +72,7 @@ module.exports = router;
  *               - price
  *               - itemCategory
  *               - itemType
- *               - break
+ *               - breakTypeValue
  *               - description
  *               - quantity
  *             properties:
@@ -93,10 +93,10 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
- *               break:
+ *               breakTypeValue:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on break (division)
+ *                 description: No validation yet on breakTypeValue (division)
  *               description:
  *                 type: string
  *                 required: true
@@ -114,7 +114,7 @@ module.exports = router;
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               break: break 1
+ *               breakTypeValue: breakTypeValue 1
  *               description: xyz
  *               quantity: 120
  */
@@ -144,7 +144,7 @@ module.exports = router;
  *               - price
  *               - itemCategory
  *               - itemType
- *               - break
+ *               - breakTypeValue
  *               - description
  *               - quantity
  *             properties:
@@ -165,10 +165,10 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
- *               break:
+ *               breakTypeValue:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on break (division)
+ *                 description: No validation yet on breakTypeValue (division)
  *               description:
  *                 type: string
  *                 required: true
@@ -186,7 +186,7 @@ module.exports = router;
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               break: break 1
+ *               breakTypeValue: breakTypeValue 1
  *               description: xyz
  *               quantity: 120
  */
