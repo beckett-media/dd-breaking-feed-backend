@@ -69,6 +69,12 @@ const startLiveBreak = {
   }),
 };
 
+const getLiveBreakById = {
+  params: Joi.object().keys({
+    liveBreakId: Joi.string().required(),
+  }),
+};
+
 const getLiveBreaks = {
   body: Joi.object().keys({
     pageSize: Joi.number(),
@@ -76,9 +82,9 @@ const getLiveBreaks = {
   }),
 };
 
-const getSavedLiveBreaksByUserId = {
-  params: Joi.object().keys({
-    id: Joi.string().required(),
+const getLiveBreakByUserId = {
+  query: Joi.object().keys({
+    isLive: Joi.string().required(),
   }),
 };
 
@@ -88,5 +94,6 @@ module.exports = {
   deleteLiveBreak,
   startLiveBreak,
   getLiveBreaks,
-  getSavedLiveBreaksByUserId
+  getLiveBreakByUserId,
+  getLiveBreakById
 };

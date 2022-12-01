@@ -1,30 +1,47 @@
-const httpStatus = require('http-status');
-const ApiError = require('../util/ApiError');
-const { getSuccessObject } = require('../util/utils');
+const httpStatus = require("http-status");
+const Parse = require("parse/node").Parse;
+const ApiError = require("../util/ApiError");
+const { getSuccessObject } = require("../util/utils");
 
-async function getLiveBreaks(pageSize, pageNumber, Parse) {
-    let queryForLive = new Parse.Query('LiveBreak');
-    queryForLive.equalTo("isLive", true);
-    queryForLive.descending("actualDateTime");
+async function getLiveBreaks(body, query) {
+  let { pageSize, pageNumber } = body;
+  let { isLive, userId, sellerId, breakType, category, scheduledDateTime } =
+    query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
 
-    let queryForScheduled = new Parse.Query('LiveBreak');
-    queryForScheduled.equalTo("isLive", false);
-    queryForScheduled.exists("scheduledDateTime");
-    queryForScheduled.doesNotExist("actualDateTime");
-    queryForScheduled.descending("actualDateTime");
+  if (userId) {
+    liveBreakQuery.equalTo("userId", userId);
+  }
+  if (sellerId) {
+    liveBreakQuery.equalTo("sellerId", sellerId);
+  }
+  if (breakType) {
+    liveBreakQuery.equalTo("breakType", breakType);
+  }
+  if (category) {
+    liveBreakQuery.equalTo("category", category);
+  }
+  if (scheduledDateTime) {
+    liveBreakQuery.equalTo("scheduledDateTime", scheduledDateTime);
+  }
 
-    const mainQuery = Parse.Query.or(queryForLive, queryForScheduled);
-    mainQuery.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
+  if (isLive === "true") {
+    liveBreakQuery.equalTo("isLive", true);
+    liveBreakQuery.descending("actualDateTime");
+  }
+  if (isLive === "false") {
+    liveBreakQuery.equalTo("isLive", false);
+    liveBreakQuery.exists("scheduledDateTime");
+    liveBreakQuery.doesNotExist("actualDateTime");
+    liveBreakQuery.descending("actualDateTime");
+  }
 
-    try {
-        let queryResult = await mainQuery.find( {useMasterKey: true});
-        let breaks = queryResult.map(function(liveBreak) {
-            return liveBreak.toJSON();
-        });
-        return getSuccessObject(breaks);
-    } catch (error) {
-        throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-    }
+  liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize));
+
+  let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
+  return getSuccessObject(breaks);
 }
 
 module.exports = getLiveBreaks;

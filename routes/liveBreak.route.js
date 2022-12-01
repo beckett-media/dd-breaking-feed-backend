@@ -33,6 +33,13 @@ router.patch(
   liveBreakController.startLiveBreak
 );
 
+router.get(
+  "/:liveBreakId",
+  validate(liveBreakValidation.getLiveBreakById),
+  auth,
+  liveBreakController.getLiveBreakById
+);
+
 router.patch(
   "/stop/:id",
   validate(liveBreakValidation.startLiveBreak),
@@ -40,9 +47,15 @@ router.patch(
   liveBreakController.stopLiveBreak
 );
 
-router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
+// router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
+router.get("/", auth, liveBreakController.getLiveBreaks);
 
-router.get("/save/user/:id", validate(liveBreakValidation.getSavedLiveBreaksByUserId), auth, liveBreakController.getSavedLiveBreaksByUserId);
+router.get(
+  "/save/user",
+  // validate(liveBreakValidation.getLiveBreakByUserId),
+  auth,
+  liveBreakController.getLiveBreakByUserId
+);
 
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
@@ -264,8 +277,8 @@ module.exports = router;
  */
 
 /**
- * 
- * 
+ *
+ *
  * swagger
  * /live-break:
  *   get:
@@ -287,12 +300,12 @@ module.exports = router;
  *                 type: number
  *             example:
  *               pageSize: 2
- *               pageNumber: 1 
+ *               pageNumber: 1
  */
 
 /**
- * 
- * 
+ *
+ *
  * swagger
  * /live-break/save/user/{id}:
  *   get:

@@ -6,7 +6,8 @@ const createLiveBreak = require("./createLiveBreak");
 const updateLiveBreak = require("./updateLiveBreak");
 const deleteLiveBreak = require("./deleteLiveBreak");
 const getLiveBreaks = require("./getLiveBreaks");
-const getSavedUserBreak = require("./getSavedUserBreak");
+const getLiveBreakById = require("./getLiveBreakById");
+const getLiveBreakByUserId = require("./getLiveBreakByUserId");
 const sendChatMessage = require("./sendChatMessage");
 const getChatMessages = require("./getChatMessages");
 const createSaleItem = require("./createSaleItem");
@@ -21,7 +22,7 @@ module.exports = {
   updateSaleItem,
   purchaseSaleItem,
   checkPayment,
-  getSavedUserBreak,
+  getLiveBreakByUserId,
   sendChatMessage,
   getChatMessages,
   createSaleItem,
@@ -34,4 +35,5 @@ module.exports = {
   updateLiveBreak,
   deleteLiveBreak,
   getLiveBreaks,
+  getLiveBreakById
 };
