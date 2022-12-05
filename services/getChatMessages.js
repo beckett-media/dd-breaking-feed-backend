@@ -1,6 +1,10 @@
-const { getSuccessObject, getErrorObject } = require("../util/utils");
+const Parse = require("parse/node").Parse;
+const httpStatus = require("http-status");
+const { LiveBreak } = require("../classes");
+const ApiError = require("../util/ApiError");
+const { getSuccessObject } = require("../util/utils");
 
-async function getChatMessages(payload, LiveBreak, Parse) {
+async function getChatMessages(payload) {
   let liveBreak = new LiveBreak();
   let { pageSize, pageNumber } = payload;
   liveBreak.id = payload.liveBreakId;
@@ -13,16 +17,11 @@ async function getChatMessages(payload, LiveBreak, Parse) {
   try {
     let queryResult = await query.find({ useMasterKey: true });
     let messages = queryResult.map(function (chatMessage) {
-      let date = chatMessage.get("date");
-      let unixDate = Math.floor(new Date(date).getTime() / 1000);
-      let liveBreakId = chatMessage.get("liveBreak").id;
-      chatMessage.set("date", unixDate);
-      chatMessage.set("liveBreakId", liveBreakId);
       return chatMessage.toJSON();
     });
     return getSuccessObject(messages);
   } catch (error) {
-    return getErrorObject(error.message);
+    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
 }
 
