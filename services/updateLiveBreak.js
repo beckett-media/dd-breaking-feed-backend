@@ -24,10 +24,11 @@ async function updateLiveBreak(user, liveBreakId, payload, Parse) {
       "Live Break is about to start!, You can't update it"
     );
 
-  if(payload.buyInCost === undefined || payload.slotsAvailable === undefined)
+    // || payload.slotsAvailable === undefined)
+  if(payload.buyInCost === undefined )
   {
     liveBreak.set("buyInCost", undefined);
-    liveBreak.set("slotsAvailable", undefined);
+    // liveBreak.set("slotsAvailable", undefined);
   }
 
   await liveBreak.save(payload);

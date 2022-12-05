@@ -41,7 +41,7 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
   let liveBreakInfo = {};
   const query = req.query.select?.split(",");
 
-  if (query.includes("cat_with_sub")) {
+  if (query.includes("detailed_cat")) {
     liveBreakInfo = {
       ...liveBreakInfo,
       categories: LiveBreakCategoriesAndSubCategories,
@@ -50,13 +50,6 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
     liveBreakInfo = {
       ...liveBreakInfo,
       categories: Object.keys(LiveBreakCategoriesAndSubCategories),
-    };
-  }
-
-  if (query.includes("break_type")) {
-    liveBreakInfo = {
-      ...liveBreakInfo,
-      breakTypes: BreakTypesEnums,
     };
   }
 

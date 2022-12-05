@@ -2,10 +2,16 @@ const createChannel = require("./createChannel");
 const { getSuccessObject } = require("../util/utils");
 const httpStatus = require("http-status");
 const ApiError = require("../util/ApiError");
+const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 
 async function createLiveBreak(user, payload, LiveBreak) {
   //Creating a live break also creates a channel
   try {
+    if(payload.breakType){
+      if(!(LiveBreakCategoriesAndSubCategories[payload.category].breakTypes.includes(payload.breakType)))
+        throw new ApiError(httpStatus.BAD_REQUEST, "Please Select Break Type respective to Category")
+    }
+
     let profilePic = user.profilePicture;
     let channel = await createChannel(user.username);
     let liveBreak = new LiveBreak();
@@ -21,7 +27,6 @@ async function createLiveBreak(user, payload, LiveBreak) {
         arn: channel.arn,
         isLive: false,
         soldItems: 0,
-        soldSlots: 0,
         addedItems: 0,
         sellerImageUrl: profilePic,
       });

@@ -5,6 +5,8 @@ const liveBreakValidation = require("../validations/liveBreak.validation");
 const { liveBreakController } = require("../controllers");
 const router = express.Router();
 
+router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
@@ -56,8 +58,6 @@ router.get(
   auth,
   liveBreakController.getLiveBreakByUserId
 );
-
-router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
 module.exports = router;
 
@@ -111,10 +111,6 @@ module.exports = router;
  *               buyInCost:
  *                 type: number,
  *                 description: must be positive integer
- *               slotsAvailable:
- *                 type: Number,
- *                 description: must be positive integer
- *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
@@ -122,7 +118,6 @@ module.exports = router;
  *               breakType: Team Break
  *               description: 123
  *               buyInCost: 12
- *               slotsAvailable: 10
  */
 
 /**
@@ -173,10 +168,6 @@ module.exports = router;
  *               buyInCost:
  *                 type: number,
  *                 description: must be positive integer
- *               slotsAvailable:
- *                 type: Number,
- *                 description: must be positive integer
- *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
@@ -184,7 +175,6 @@ module.exports = router;
  *               breakType: Team Break
  *               description: 123
  *               buyInCost: 12
- *               slotsAvailable: 10
  */
 
 /**
@@ -213,9 +203,9 @@ module.exports = router;
 
 /**
  * @swagger
- * /live-break/info/?select=cat,cat_with_sub,break_type:
+ * /live-break/info/?select=cat,detailed_cat:
  *   get:
- *     summary: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
+ *     summary: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -224,8 +214,8 @@ module.exports = router;
  *         name: select
  *         schema:
  *           type: string
- *         description: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
- *         example: cat,cat_with_sub,break_type
+ *         description: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
+ *         example: cat,detailed_cat
  */
 
 /**
