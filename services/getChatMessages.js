@@ -13,7 +13,7 @@ async function getChatMessages(payload) {
   query.equalTo("liveBreak", liveBreak);
   query.descending("createdAt");
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
-  query.include('liveBreak');
+
   try {
     let queryResult = await query.find({ useMasterKey: true });
     let messages = queryResult.map(function (chatMessage) {
@@ -21,7 +21,7 @@ async function getChatMessages(payload) {
     });
     return getSuccessObject(messages);
   } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message)
+    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
 }
 
