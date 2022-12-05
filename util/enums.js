@@ -1,10 +1,4 @@
 module.exports = {
-  BreakTypesEnums: [
-    "Team Break",
-    "Division Break",
-    "Character Break",
-    "Random Break",
-  ],
   LiveBreakCategoriesAndSubCategories: {
     "Sports Cards": {
       breakTypes: ["Team Break", "Division Break", "Random Break"],

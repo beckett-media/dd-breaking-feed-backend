@@ -1,10 +1,7 @@
 const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
 const Parse = require("parse/node").Parse;
-const {
-  LiveBreakCategoriesAndSubCategories,
-  BreakTypesEnums,
-} = require("../util/enums");
+const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 const { getSuccessObject } = require("../util/utils");
 
 const LiveBreak = Parse.Object.extend("LiveBreak");
@@ -22,8 +19,7 @@ const updateLiveBreak = catchAsync(async (req, res) => {
   const liveBreak = await liveBreakService.updateLiveBreak(
     req.user,
     req.params.id,
-    req.body,
-    Parse
+    req.body
   );
   res.json(liveBreak);
 });
@@ -31,8 +27,7 @@ const updateLiveBreak = catchAsync(async (req, res) => {
 const deleteLiveBreak = catchAsync(async (req, res) => {
   const liveBreak = await liveBreakService.deleteLiveBreak(
     req.user,
-    req.params.id,
-    Parse
+    req.params.id
   );
   res.json(liveBreak);
 });
@@ -58,12 +53,12 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
 });
 
 const startLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.startLiveBreak(req.params.id, Parse);
+  const liveBreak = await liveBreakService.startLiveBreak(req.params.id);
   res.json(liveBreak);
 });
 
 const stopLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.stopLiveStream(req.params.id, Parse);
+  const liveBreak = await liveBreakService.stopLiveStream(req.params.id);
   res.json(liveBreak);
 });
 

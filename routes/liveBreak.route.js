@@ -49,12 +49,16 @@ router.patch(
   liveBreakController.stopLiveBreak
 );
 
-// router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
-router.get("/", auth, liveBreakController.getLiveBreaks);
+router.get(
+  "/",
+  validate(liveBreakValidation.getLiveBreaks),
+  auth,
+  liveBreakController.getLiveBreaks
+);
 
 router.get(
-  "/save/user",
-  // validate(liveBreakValidation.getLiveBreakByUserId),
+  "/current/user",
+  validate(liveBreakValidation.getLiveBreakByUserId),
   auth,
   liveBreakController.getLiveBreakByUserId
 );

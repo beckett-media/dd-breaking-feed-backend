@@ -1,8 +1,5 @@
 const Joi = require("joi").extend(require("@joi/date"));
-const {
-  BreakTypesEnums,
-  LiveBreakCategoriesAndSubCategories,
-} = require("../util/enums");
+const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 
 const createLiveBreak = {
   body: Joi.object().keys({
@@ -16,8 +13,7 @@ const createLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string(),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
     // slotsAvailable: Joi.number().when("buyInCost", {
@@ -43,8 +39,7 @@ const updateLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string(),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
     // slotsAvailable: Joi.number().when("buyInCost", {
@@ -93,5 +88,5 @@ module.exports = {
   startLiveBreak,
   getLiveBreaks,
   getLiveBreakByUserId,
-  getLiveBreakById
+  getLiveBreakById,
 };

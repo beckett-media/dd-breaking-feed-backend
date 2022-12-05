@@ -3,7 +3,7 @@ const Parse = require("parse/node").Parse;
 const { LiveBreak, SaleItem } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { getSuccessObject } = require("../util/utils");
-const getLiveBreak = require("./getLiveBreak");
+const { getLiveBreak } = require("./liveBreak.service");
 const { isSaleItemCategory } = require("./helper");
 
 async function createSaleItem(user, payload) {
@@ -14,7 +14,10 @@ async function createSaleItem(user, payload) {
 
   let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
   if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
-    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break and Sale Item Category mismatched");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Live Break and Sale Item Category mismatched"
+    );
 
   let saleItem = new SaleItem();
 
