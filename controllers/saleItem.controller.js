@@ -44,6 +44,7 @@ const purchaseSaleItem = catchAsync(async (req, res) => {
 const getSaleItemById = catchAsync(async (req, res) => {
   const saleItemsResponse = await saleItemService.getSaleItem(
     req.params.saleItemId,
+    true
   );
   res.json(saleItemsResponse);
 });

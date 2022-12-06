@@ -21,7 +21,7 @@ const errorHandler = require('./middlewares/errorHandler');
 const validateReq = require('./validations/validateReq');
 const { getErrorObject } = require('./util/utils');
 const updateUserWebhook = require('./services/updateUserWebhook');
-const updateBreakInfo = require('./services/updateBreakInfo');
+const { updateBreakInfo } = require('./services/liveBreak.service');
 const checkPayment = require('./services/checkPayment');
 
 //Classes

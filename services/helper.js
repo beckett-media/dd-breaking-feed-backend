@@ -20,22 +20,11 @@ const isSaleItemCategory = (liveBreakCategory, saleItemCategory) => {
   );
 };
 
-async function getSaleItem(objectId) {
-  let query = new Parse.Query("SaleItem");
-  try {
-    const saleItem = await query.get(objectId);
-    return saleItem;
-  } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-  }
-}
-
 const verifyCategoryWithBreakType = (category, breakType) =>
   LiveBreakCategoriesAndSubCategories[category].breakTypes.includes(breakType);
 
 module.exports = {
   isLiveBreakDeletable,
   isSaleItemCategory,
-  getSaleItem,
   verifyCategoryWithBreakType,
 };
