@@ -16,8 +16,7 @@ const createLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...BreakTypesEnums),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
     // slotsAvailable: Joi.number().when("buyInCost", {
@@ -43,8 +42,7 @@ const updateLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...BreakTypesEnums),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
     // slotsAvailable: Joi.number().when("buyInCost", {
@@ -78,11 +76,20 @@ const getLiveBreaks = {
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),
+  query: Joi.object().keys({
+    scheduled: Joi.boolean(),
+    category: Joi.string().valid(
+      ...Object.keys(LiveBreakCategoriesAndSubCategories)
+    ),
+    breakType: Joi.string().valid(...BreakTypesEnums),
+    buyInCost: Joi.number().min(1),
+    isLive: Joi.boolean(),
+  }),
 };
 
 const getLiveBreakByUserId = {
   query: Joi.object().keys({
-    isLive: Joi.string().required(),
+    isLive: Joi.string(),
   }),
 };
 
@@ -93,5 +100,5 @@ module.exports = {
   startLiveBreak,
   getLiveBreaks,
   getLiveBreakByUserId,
-  getLiveBreakById
+  getLiveBreakById,
 };

@@ -192,7 +192,7 @@ async function deleteLiveBreak(user, liveBreakId) {
 
 async function getLiveBreaks(body, query) {
   let { pageSize, pageNumber } = body;
-  let { isLive, userId, sellerId, breakType, category, scheduledDateTime } =
+  let { isLive, userId, sellerId, breakType, category, scheduled } =
     query;
   let liveBreakQuery = new Parse.Query("LiveBreak");
 
@@ -208,8 +208,8 @@ async function getLiveBreaks(body, query) {
   if (category) {
     liveBreakQuery.equalTo("category", category);
   }
-  if (scheduledDateTime) {
-    liveBreakQuery.equalTo("scheduledDateTime", scheduledDateTime);
+  if (scheduled === "true") {
+    liveBreakQuery.greaterThan("scheduledDateTime", new Date());
   }
 
   if (isLive === "true") {
