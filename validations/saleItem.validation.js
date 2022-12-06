@@ -1,10 +1,12 @@
+const { getAllSubCategories } = require("../util/enums");
+
 const Joi = require("joi").extend(require("@joi/date"));
 
 const createSaleItem = {
   body: Joi.object().keys({
     liveBreakId: Joi.string().required(),
     itemType: Joi.string().required(),
-    itemCategory: Joi.string().required(),
+    itemCategory: Joi.string().required().valid(...getAllSubCategories()),
     breakTypeValue: Joi.string().required(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
@@ -20,7 +22,7 @@ const updateSaleItem = {
   }),
   body: Joi.object().keys({
     itemType: Joi.string().required(),
-    itemCategory: Joi.string().required(),
+    itemCategory: Joi.string().required().valid(...getAllSubCategories()),
     breakTypeValue: Joi.string().required(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),

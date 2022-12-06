@@ -13,7 +13,7 @@ async function createSaleItem(user, payload) {
   const sellerId = user.username;
   const userId = user.id;
 
-  let liveBreak = await getLiveBreak(liveBreakId, true, Parse);
+  let liveBreak = await getLiveBreak(liveBreakId, true);
   if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -71,12 +71,22 @@ async function getBreakSaleItems(payload) {
   }
 }
 
-async function getSaleItem(objectId, populate = false) {
+async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
-  if (populate) query.include("liveBreak");
   try {
     const saleItem = await query.get(objectId);
     return saleItem;
+  } catch (error) {
+    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+  }
+}
+
+async function getSaleItemApiCall(objectId) {
+  let query = new Parse.Query("SaleItem");
+  query.include("liveBreak");
+  try {
+    const saleItem = await query.get(objectId);
+    return getSuccessObject(saleItem);
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
@@ -102,6 +112,12 @@ async function updateSaleItem(user, saleItemId, payload) {
       );
     }
   }
+  let liveBreak = await getLiveBreak(saleItem.get('liveBreak').id, true);
+  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Live Break and Sale Item Category mismatched"
+    );
 
   try {
     await saleItem.save(payload);
@@ -194,4 +210,5 @@ module.exports = {
   createSaleItem,
   getBreakSaleItems,
   getSaleItem,
+  getSaleItemApiCall
 };

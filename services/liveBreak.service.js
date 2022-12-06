@@ -192,8 +192,7 @@ async function deleteLiveBreak(user, liveBreakId) {
 
 async function getLiveBreaks(body, query) {
   let { pageSize, pageNumber } = body;
-  let { isLive, userId, sellerId, breakType, category, scheduled } =
-    query;
+  let { isLive, userId, sellerId, breakType, category, scheduled } = query;
   let liveBreakQuery = new Parse.Query("LiveBreak");
 
   if (userId) {
@@ -208,19 +207,20 @@ async function getLiveBreaks(body, query) {
   if (category) {
     liveBreakQuery.equalTo("category", category);
   }
-  if (scheduled === "true") {
+  if (scheduled) {
     liveBreakQuery.greaterThan("scheduledDateTime", new Date());
   }
 
-  if (isLive === "true") {
+  if (isLive) {
     liveBreakQuery.equalTo("isLive", true);
     liveBreakQuery.descending("actualDateTime");
   }
-  if (isLive === "false") {
+
+  if (!isLive && query.isLive) {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
-    liveBreakQuery.descending("actualDateTime");
+    liveBreakQuery.descending("scheduledDateTime");
   }
 
   let queryResult = await liveBreakQuery
@@ -234,7 +234,7 @@ async function getLiveBreaks(body, query) {
 
 async function getLiveBreakByUserId(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
-  let { isLive, breakType, category, scheduledDateTime } = query;
+  let { isLive, breakType, category, scheduled } = query;
 
   liveBreakQuery.equalTo("userId", user.id);
 
@@ -244,20 +244,18 @@ async function getLiveBreakByUserId(user, query) {
   if (category) {
     liveBreakQuery.equalTo("category", category);
   }
-  //   need to fix it yet
-  //   if (scheduledDateTime) {
-  //     liveBreakQuery.equalTo("scheduledDateTime", scheduledDateTime);
-  //   }
-
-  if (isLive === "true") {
+  if (isLive) {
     liveBreakQuery.equalTo("isLive", true);
     liveBreakQuery.descending("actualDateTime");
   }
-  if (isLive === "false") {
+  if (!isLive && query.isLive) {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
     liveBreakQuery.descending("actualDateTime");
+  }
+  if (scheduled) {
+    liveBreakQuery.greaterThan("scheduledDateTime", new Date());
   }
 
   let queryResult = await liveBreakQuery.find({ useMasterKey: true });

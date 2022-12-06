@@ -89,7 +89,13 @@ const getLiveBreaks = {
 
 const getLiveBreakByUserId = {
   query: Joi.object().keys({
-    isLive: Joi.string(),
+    scheduled: Joi.boolean(),
+    category: Joi.string().valid(
+      ...Object.keys(LiveBreakCategoriesAndSubCategories)
+    ),
+    breakType: Joi.string().valid(...BreakTypesEnums),
+    buyInCost: Joi.number().min(1),
+    isLive: Joi.boolean(),
   }),
 };
 
