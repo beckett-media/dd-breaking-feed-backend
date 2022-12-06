@@ -63,10 +63,7 @@ const stopLiveBreak = catchAsync(async (req, res) => {
 });
 
 const getLiveBreaks = catchAsync(async (req, res) => {
-  const liveBreaksResponse = await liveBreakService.getLiveBreaks(
-    req.body,
-    req.query
-  );
+  const liveBreaksResponse = await liveBreakService.getLiveBreaks(req.query);
   res.json(liveBreaksResponse);
 });
 

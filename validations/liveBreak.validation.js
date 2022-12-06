@@ -72,10 +72,6 @@ const getLiveBreakById = {
 };
 
 const getLiveBreaks = {
-  body: Joi.object().keys({
-    pageSize: Joi.number(),
-    pageNumber: Joi.number(),
-  }),
   query: Joi.object().keys({
     scheduled: Joi.boolean(),
     category: Joi.string().valid(
@@ -84,6 +80,8 @@ const getLiveBreaks = {
     breakType: Joi.string().valid(...BreakTypesEnums),
     sellerId: Joi.string(),
     isLive: Joi.boolean(),
+    pageSize: Joi.number(),
+    pageNumber: Joi.number(),
   }),
 };
 
