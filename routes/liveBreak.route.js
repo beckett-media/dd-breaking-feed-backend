@@ -108,7 +108,7 @@ module.exports = router;
  *               breakType:
  *                 type: string
  *                 required: true
- *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
+ *                 enum: ["Team Break", "Division Break", "Character Break", "Random Break"]
  *               description:
  *                 type: string
  *                 required: true
@@ -165,7 +165,7 @@ module.exports = router;
  *               breakType:
  *                 type: string
  *                 required: true
- *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
+ *                 enum: ["Team Break", "Division Break", "Character Break", "Random Break"]
  *               description:
  *                 type: string
  *                 required: true
@@ -223,10 +223,10 @@ module.exports = router;
  */
 
 /**
- * swagger
+ * @swagger
  * /live-break/start/{id}:
- *   patch:
- *     summary: Start Live Break
+ *   get:
+ *     summary: get Live Break by Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -271,12 +271,10 @@ module.exports = router;
  */
 
 /**
- *
- *
- * swagger
+ * @swagger
  * /live-break:
  *   get:
- *     summary: Get Live Breaks
+ *     summary: Get all Live Breaks with filters
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -295,23 +293,46 @@ module.exports = router;
  *             example:
  *               pageSize: 2
  *               pageNumber: 1
+ *     parameters:
+ *       - in: query
+ *         name: isLive
+ *         schema:
+ *           type: boolean
+ *         description: true for live break, false for breaks that are not live
+ *       - in: query
+ *         name: breakType
+ *         schema:
+ *           type: string
+ *           enums: ["Team Break", "Division Break", "Character Break", "Random Break"]
+ *         description: Break type of live break
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *           enums: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
+ *         description: Category of live break
+ *       - in: query
+ *         name: scheduled
+ *         schema:
+ *           type: boolean
+ *         description: true for upcoming break, false for past live breaks
+ *       - in: query
+ *         name: sellerId
+ *         schema:
+ *           type: string
+ *         description: username of the seller
  */
 
 /**
  *
  *
- * swagger
- * /live-break/save/user/{id}:
+ * @swagger
+ * /live-break/current/user:
  *   get:
- *     summary: Get User Saved Live Break
+ *     summary: Get Current User Live Breaks
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: id
- *        description: id will be User Id
- *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -321,4 +342,32 @@ module.exports = router;
  *             required:
  *             properties:
  *             example:
+ *     parameters:
+ *       - in: query
+ *         name: isLive
+ *         schema:
+ *           type: boolean
+ *         description: true for live break, false for breaks that are not live
+ *       - in: query
+ *         name: breakType
+ *         schema:
+ *           type: string
+ *           enums: ["Team Break", "Division Break", "Character Break", "Random Break"]
+ *         description: Break type of live break
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *           enums: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
+ *         description: Category of live break
+ *       - in: query
+ *         name: scheduled
+ *         schema:
+ *           type: boolean
+ *         description: true for upcoming break, false for past live breaks
+ *       - in: query
+ *         name: sellerId
+ *         schema:
+ *           type: string
+ *         description: username of the seller
  */

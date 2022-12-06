@@ -82,7 +82,7 @@ const getLiveBreaks = {
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
     breakType: Joi.string().valid(...BreakTypesEnums),
-    buyInCost: Joi.number().min(1),
+    sellerId: Joi.string(),
     isLive: Joi.boolean(),
   }),
 };
@@ -94,7 +94,7 @@ const getLiveBreakByUserId = {
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
     breakType: Joi.string().valid(...BreakTypesEnums),
-    buyInCost: Joi.number().min(1),
+    sellerId: Joi.string(),
     isLive: Joi.boolean(),
   }),
 };

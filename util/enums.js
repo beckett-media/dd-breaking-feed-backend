@@ -17,7 +17,7 @@ const LiveBreakCategoriesAndSubCategories = {
     ],
   },
   "Non-Sports Cards": {
-    breakTypes: [],
+    breakTypes: ["Random Break"],
     subCategory: ["Celebrity", "Culture"],
   },
   "Trading Cards": {
