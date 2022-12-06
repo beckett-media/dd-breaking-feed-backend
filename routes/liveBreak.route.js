@@ -278,22 +278,17 @@ module.exports = router;
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
- *     requestBody:
- *       required: false
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *             properties:
- *               pageSize:
- *                 type: number
- *               pageNumber:
- *                 type: number
- *             example:
- *               pageSize: 2
- *               pageNumber: 1
  *     parameters:
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: number
+ *         description: page size will be the number of saleitems you want in one request
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: number
+ *         description: pageNumber is for pagination, which page you want to get
  *       - in: query
  *         name: isLive
  *         schema:
