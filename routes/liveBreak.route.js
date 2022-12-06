@@ -57,7 +57,7 @@ router.get(
 );
 
 router.get(
-  "/current/user",
+  "/current-user",
   validate(liveBreakValidation.getLiveBreakByUserId),
   auth,
   liveBreakController.getLiveBreakByUserId
@@ -226,7 +226,7 @@ module.exports = router;
  * @swagger
  * /live-break/start/{id}:
  *   get:
- *     summary: get Live Break by Id
+ *     summary: Start Live Break by Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -247,10 +247,10 @@ module.exports = router;
  */
 
 /**
- * swagger
+ * @swagger
  * /live-break/stop/{id}:
  *   patch:
- *     summary: Stop Live Break
+ *     summary: Stop Live Break By Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -327,7 +327,7 @@ module.exports = router;
  *
  *
  * @swagger
- * /live-break/current/user:
+ * /live-break/current-user:
  *   get:
  *     summary: Get Current User Live Breaks
  *     tags: [Live Break Api]
