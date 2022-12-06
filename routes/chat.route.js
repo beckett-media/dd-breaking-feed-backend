@@ -25,7 +25,7 @@ module.exports = router;
  * @swagger
  * tags:
  *   name: Chat Api
- *   description: Api to send chat message annd get live break messages
+ *   description: Api to send chat message and get live break messages
  */
 
 /**

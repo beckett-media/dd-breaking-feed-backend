@@ -16,16 +16,14 @@ const createLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .required()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...BreakTypesEnums),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
-    slotsAvailable: Joi.number().when("buyInCost", {
-      is: Joi.exist(),
-      then: Joi.number().required().min(1),
-      otherwise: Joi.forbidden(),
-    }),
+    // slotsAvailable: Joi.number().when("buyInCost", {
+    //   is: Joi.exist(),
+    //   then: Joi.number().required().min(1),
+    //   otherwise: Joi.forbidden(),
+    // }),
   }),
 };
 
@@ -44,16 +42,14 @@ const updateLiveBreak = {
     category: Joi.string()
       .required()
       .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string()
-      .required()
-      .valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...BreakTypesEnums),
     description: Joi.string().required(),
     buyInCost: Joi.number().min(1),
-    slotsAvailable: Joi.number().when("buyInCost", {
-      is: Joi.exist(),
-      then: Joi.number().required().min(1),
-      otherwise: Joi.forbidden(),
-    }),
+    // slotsAvailable: Joi.number().when("buyInCost", {
+    //   is: Joi.exist(),
+    //   then: Joi.number().required().min(1),
+    //   otherwise: Joi.forbidden(),
+    // }),
   }),
 };
 
@@ -69,16 +65,37 @@ const startLiveBreak = {
   }),
 };
 
+const getLiveBreakById = {
+  params: Joi.object().keys({
+    liveBreakId: Joi.string().required(),
+  }),
+};
+
 const getLiveBreaks = {
   body: Joi.object().keys({
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),
+  query: Joi.object().keys({
+    scheduled: Joi.boolean(),
+    category: Joi.string().valid(
+      ...Object.keys(LiveBreakCategoriesAndSubCategories)
+    ),
+    breakType: Joi.string().valid(...BreakTypesEnums),
+    sellerId: Joi.string(),
+    isLive: Joi.boolean(),
+  }),
 };
 
-const getSavedLiveBreaksByUserId = {
-  params: Joi.object().keys({
-    id: Joi.string().required(),
+const getLiveBreakByUserId = {
+  query: Joi.object().keys({
+    scheduled: Joi.boolean(),
+    category: Joi.string().valid(
+      ...Object.keys(LiveBreakCategoriesAndSubCategories)
+    ),
+    breakType: Joi.string().valid(...BreakTypesEnums),
+    sellerId: Joi.string(),
+    isLive: Joi.boolean(),
   }),
 };
 
@@ -88,5 +105,6 @@ module.exports = {
   deleteLiveBreak,
   startLiveBreak,
   getLiveBreaks,
-  getSavedLiveBreaksByUserId
+  getLiveBreakByUserId,
+  getLiveBreakById,
 };

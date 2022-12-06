@@ -93,6 +93,7 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
+ *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
  *               breakTypeValue:
  *                 type: string
  *                 required: true
@@ -106,7 +107,6 @@ module.exports = router;
  *                 description: must be positive integer and minimum 0
  *               image:
  *                 type: string
- *                 required: true
  *                 description: must be url of image
  *             example:
  *               liveBreakId: cLkYnlTcZJ
@@ -165,6 +165,7 @@ module.exports = router;
  *               itemCategory:
  *                 type: string
  *                 required: true
+ *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
  *               breakTypeValue:
  *                 type: string
  *                 required: true
@@ -244,18 +245,18 @@ module.exports = router;
  * @swagger
  * /sale-item:
  *   get:
- *     summary: Get Sale Items
+ *     summary: Get Sale Items for a Live Break
  *     tags: [Sale Item Api]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
- *       required: false
+ *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
  *             required:
- *               liveBreakId
+ *               - liveBreakId
  *             properties:
  *               liveBreakId:
  *                 type: String
@@ -265,6 +266,7 @@ module.exports = router;
  *               pageNumber:
  *                 type: number
  *             example:
- *               pageSize: 2
+ *               liveBreakId: cLkYnlTcZJ
+ *               pageSize: 1
  *               pageNumber: 1 
  */

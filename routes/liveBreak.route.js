@@ -5,6 +5,8 @@ const liveBreakValidation = require("../validations/liveBreak.validation");
 const { liveBreakController } = require("../controllers");
 const router = express.Router();
 
+router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
@@ -33,6 +35,13 @@ router.patch(
   liveBreakController.startLiveBreak
 );
 
+router.get(
+  "/:liveBreakId",
+  validate(liveBreakValidation.getLiveBreakById),
+  auth,
+  liveBreakController.getLiveBreakById
+);
+
 router.patch(
   "/stop/:id",
   validate(liveBreakValidation.startLiveBreak),
@@ -40,11 +49,19 @@ router.patch(
   liveBreakController.stopLiveBreak
 );
 
-router.get("/", validate(liveBreakValidation.getLiveBreaks), auth, liveBreakController.getLiveBreaks);
+router.get(
+  "/",
+  validate(liveBreakValidation.getLiveBreaks),
+  auth,
+  liveBreakController.getLiveBreaks
+);
 
-router.get("/save/user/:id", validate(liveBreakValidation.getSavedLiveBreaksByUserId), auth, liveBreakController.getSavedLiveBreaksByUserId);
-
-router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+router.get(
+  "/current-user",
+  validate(liveBreakValidation.getLiveBreakByUserId),
+  auth,
+  liveBreakController.getLiveBreakByUserId
+);
 
 module.exports = router;
 
@@ -91,17 +108,13 @@ module.exports = router;
  *               breakType:
  *                 type: string
  *                 required: true
- *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
+ *                 enum: ["Team Break", "Division Break", "Character Break", "Random Break"]
  *               description:
  *                 type: string
  *                 required: true
  *               buyInCost:
  *                 type: number,
  *                 description: must be positive integer
- *               slotsAvailable:
- *                 type: Number,
- *                 description: must be positive integer
- *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
@@ -109,7 +122,6 @@ module.exports = router;
  *               breakType: Team Break
  *               description: 123
  *               buyInCost: 12
- *               slotsAvailable: 10
  */
 
 /**
@@ -153,17 +165,13 @@ module.exports = router;
  *               breakType:
  *                 type: string
  *                 required: true
- *                 enum: ["Team Break", "Division Break", "Player Break", "Random Break"]
+ *                 enum: ["Team Break", "Division Break", "Character Break", "Random Break"]
  *               description:
  *                 type: string
  *                 required: true
  *               buyInCost:
  *                 type: number,
  *                 description: must be positive integer
- *               slotsAvailable:
- *                 type: Number,
- *                 description: must be positive integer
- *                 required: true if buyInCost exists
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
@@ -171,7 +179,6 @@ module.exports = router;
  *               breakType: Team Break
  *               description: 123
  *               buyInCost: 12
- *               slotsAvailable: 10
  */
 
 /**
@@ -200,9 +207,9 @@ module.exports = router;
 
 /**
  * @swagger
- * /live-break/info/?select=cat,cat_with_sub,break_type:
+ * /live-break/info/?select=cat,detailed_cat:
  *   get:
- *     summary: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
+ *     summary: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -211,15 +218,15 @@ module.exports = router;
  *         name: select
  *         schema:
  *           type: string
- *         description: You can pass cat for getting categories, cat_with_sub for categories with sub categories, and break_type for getting break types
- *         example: cat,cat_with_sub,break_type
+ *         description: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
+ *         example: cat,detailed_cat
  */
 
 /**
- * swagger
+ * @swagger
  * /live-break/start/{id}:
- *   patch:
- *     summary: Start Live Break
+ *   get:
+ *     summary: Start Live Break by Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -240,10 +247,10 @@ module.exports = router;
  */
 
 /**
- * swagger
+ * @swagger
  * /live-break/stop/{id}:
  *   patch:
- *     summary: Stop Live Break
+ *     summary: Stop Live Break By Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -264,12 +271,10 @@ module.exports = router;
  */
 
 /**
- * 
- * 
- * swagger
+ * @swagger
  * /live-break:
  *   get:
- *     summary: Get Live Breaks
+ *     summary: Get all Live Breaks with filters
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -287,24 +292,47 @@ module.exports = router;
  *                 type: number
  *             example:
  *               pageSize: 2
- *               pageNumber: 1 
+ *               pageNumber: 1
+ *     parameters:
+ *       - in: query
+ *         name: isLive
+ *         schema:
+ *           type: boolean
+ *         description: true for live break, false for breaks that are not live
+ *       - in: query
+ *         name: breakType
+ *         schema:
+ *           type: string
+ *           enums: ["Team Break", "Division Break", "Character Break", "Random Break"]
+ *         description: Break type of live break
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *           enums: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
+ *         description: Category of live break
+ *       - in: query
+ *         name: scheduled
+ *         schema:
+ *           type: boolean
+ *         description: true for upcoming break, false for past live breaks
+ *       - in: query
+ *         name: sellerId
+ *         schema:
+ *           type: string
+ *         description: username of the seller
  */
 
 /**
- * 
- * 
- * swagger
- * /live-break/save/user/{id}:
+ *
+ *
+ * @swagger
+ * /live-break/current-user:
  *   get:
- *     summary: Get User Saved Live Break
+ *     summary: Get Current User Live Breaks
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: id
- *        description: id will be User Id
- *        required: true
  *     requestBody:
  *       required: false
  *       content:
@@ -314,4 +342,32 @@ module.exports = router;
  *             required:
  *             properties:
  *             example:
+ *     parameters:
+ *       - in: query
+ *         name: isLive
+ *         schema:
+ *           type: boolean
+ *         description: true for live break, false for breaks that are not live
+ *       - in: query
+ *         name: breakType
+ *         schema:
+ *           type: string
+ *           enums: ["Team Break", "Division Break", "Character Break", "Random Break"]
+ *         description: Break type of live break
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *           enums: ["Sports Cards", "Non-Sports Cards", "Trading Cards"]
+ *         description: Category of live break
+ *       - in: query
+ *         name: scheduled
+ *         schema:
+ *           type: boolean
+ *         description: true for upcoming break, false for past live breaks
+ *       - in: query
+ *         name: sellerId
+ *         schema:
+ *           type: string
+ *         description: username of the seller
  */

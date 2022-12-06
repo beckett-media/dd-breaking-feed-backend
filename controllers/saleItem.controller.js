@@ -42,7 +42,7 @@ const purchaseSaleItem = catchAsync(async (req, res) => {
 });
 
 const getSaleItemById = catchAsync(async (req, res) => {
-  const saleItemsResponse = await saleItemService.getSaleItem(
+  const saleItemsResponse = await saleItemService.getSaleItemApiCall(
     req.params.saleItemId,
   );
   res.json(saleItemsResponse);

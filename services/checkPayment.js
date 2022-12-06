@@ -1,6 +1,6 @@
 const fetchPayment = require('./fetchPayment');
 const getUser = require('./getUser');
-const getSaleItem = require('./getSaleItem');
+const { getSaleItem } = require('./saleItem.service');
 const { getErrorObject } = require('../util/utils');
 
 const checkPayment = async (payload, Parse) => {
