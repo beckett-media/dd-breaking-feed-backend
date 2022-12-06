@@ -53,15 +53,16 @@ async function getBreakSaleItems(payload) {
 
   try {
     let queryResult = await query.find({ useMasterKey: true });
+
+    // const listedDateObject = saleItem.get("createdAt");
+    // const soldDateObject = saleItem.get("soldDate");
+    // const listedDate = parseInt(listedDateObject.getTime() / 1000, 10);
+    // if (soldDateObject !== undefined) {
+    //   const soldDate = parseInt(soldDateObject.getTime() / 1000, 10);
+    //   saleItem.set("soldDate", soldDate);
+    // }
+    // saleItem.set("listedDate", listedDate);
     let saleItems = queryResult.map(function (saleItem) {
-      const listedDateObject = saleItem.get("createdAt");
-      const soldDateObject = saleItem.get("soldDate");
-      const listedDate = parseInt(listedDateObject.getTime() / 1000, 10);
-      if (soldDateObject !== undefined) {
-        const soldDate = parseInt(soldDateObject.getTime() / 1000, 10);
-        saleItem.set("soldDate", soldDate);
-      }
-      saleItem.set("listedDate", listedDate);
       return saleItem.toJSON();
     });
     return getSuccessObject(saleItems);
