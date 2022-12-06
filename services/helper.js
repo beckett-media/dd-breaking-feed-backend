@@ -30,8 +30,12 @@ async function getSaleItem(objectId) {
   }
 }
 
+const verifyCategoryWithBreakType = (category, breakType) =>
+  LiveBreakCategoriesAndSubCategories[category].breakTypes.includes(breakType);
+
 module.exports = {
   isLiveBreakDeletable,
   isSaleItemCategory,
-  getSaleItem
+  getSaleItem,
+  verifyCategoryWithBreakType,
 };

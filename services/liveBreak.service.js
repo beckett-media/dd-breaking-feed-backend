@@ -4,21 +4,11 @@ const { IvsClient, StopStreamCommand } = require("@aws-sdk/client-ivs");
 const createChannel = require("./createChannel");
 const { getSuccessObject, getErrorObject } = require("../util/utils");
 const ApiError = require("../util/ApiError");
-const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 const { diffMinutes } = require("../util/time");
-const { isLiveBreakDeletable } = require("./helper");
-
-const verifyCategoryWithBreakType = (category, breakType) => {
-  if (
-    !LiveBreakCategoriesAndSubCategories[category].breakTypes.includes(
-      breakType
-    )
-  )
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Please Select Break Type respective to Category"
-    );
-};
+const {
+  isLiveBreakDeletable,
+  verifyCategoryWithBreakType,
+} = require("./helper");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
@@ -51,8 +41,12 @@ async function getLiveBreak(liveBreakId, internalUsage) {
 async function createLiveBreak(user, payload, LiveBreak) {
   //Creating a live break also creates a channel
   try {
-    verifyCategoryWithBreakType(payload.category, payload.breakType);
-
+    if (!verifyCategoryWithBreakType(payload.category, payload.breakType)) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Please Select Break Type respective to Category"
+      );
+    }
     let profilePic = user.profilePicture;
     let channel = await createChannel(user.username);
     let liveBreak = new LiveBreak();
@@ -125,6 +119,13 @@ async function startLiveBreak(liveBreakId) {
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
+  if (!verifyCategoryWithBreakType(payload.category, payload.breakType)) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Please Select Break Type respective to Category"
+    );
+  }
+
   let liveBreak = await getLiveBreak(liveBreakId, true);
   if (!liveBreak)
     throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
@@ -307,7 +308,6 @@ async function stopLiveStream(liveBreakId) {
 }
 
 module.exports = {
-  verifyCategoryWithBreakType,
   createLiveBreak,
   updateBreakInfo,
   startLiveBreak,
@@ -318,6 +318,4 @@ module.exports = {
   getLiveBreakByUserId,
   stopLiveStream,
   getLiveBreak,
-  updateUserWebhook: require("./updateUserWebhook"),
-  checkPayment: require("./checkPayment"),
 };
