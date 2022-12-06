@@ -14,11 +14,10 @@ const isLiveBreakDeletable = (liveBreak) => {
   return true;
 };
 
-const isSaleItemCategory = (liveBreakCategory, saleItemCategory) => {
-  return LiveBreakCategoriesAndSubCategories[liveBreakCategory].includes(
+const isSaleItemCategory = (liveBreakCategory, saleItemCategory) =>
+  LiveBreakCategoriesAndSubCategories[liveBreakCategory].subCategory.includes(
     saleItemCategory
   );
-};
 
 const verifyCategoryWithBreakType = (category, breakType) =>
   LiveBreakCategoriesAndSubCategories[category].breakTypes.includes(breakType);

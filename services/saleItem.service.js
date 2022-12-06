@@ -5,7 +5,6 @@ const ApiError = require("../util/ApiError");
 const { getSuccessObject } = require("../util/utils");
 const { getLiveBreak } = require("./liveBreak.service");
 const { isSaleItemCategory } = require("./helper");
-const getSaleItem = require("./getSaleItem");
 const processPayment = require("./processPayment");
 
 async function createSaleItem(user, payload) {
@@ -44,8 +43,7 @@ async function createSaleItem(user, payload) {
 }
 
 async function getBreakSaleItems(payload) {
-  let { pageSize, pageNumber } = payload;
-  const liveBreakId = payload.liveBreakId;
+  let { pageSize, pageNumber, liveBreakId } = payload;
   let liveBreak = new LiveBreak();
   liveBreak.id = liveBreakId;
   let query = new Parse.Query("SaleItem");
