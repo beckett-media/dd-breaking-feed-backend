@@ -284,7 +284,7 @@ module.exports = router;
  *         name: pageSize
  *         schema:
  *           type: number
- *         description: page size will be the number of saleitems you want in one request
+ *         description: page size will be the number of live breaks you want in one request
  *       - in: query
  *         name: pageNumber
  *         schema:
@@ -343,7 +343,7 @@ module.exports = router;
  *         name: pageSize
  *         schema:
  *           type: number
- *         description: page size will be the number of saleitems you want in one request
+ *         description: page size will be the number of live breaks you want in one request
  *       - in: query
  *         name: pageNumber
  *         schema:
