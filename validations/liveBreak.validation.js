@@ -94,6 +94,8 @@ const getLiveBreakByUserId = {
     breakType: Joi.string().valid(...BreakTypesEnums),
     sellerId: Joi.string(),
     isLive: Joi.boolean(),
+    pageSize: Joi.number(),
+    pageNumber: Joi.number(),
   }),
 };
 

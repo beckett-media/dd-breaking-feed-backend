@@ -7,6 +7,13 @@ const router = express.Router();
 
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
 
+router.get(
+  "/current-user",
+  validate(liveBreakValidation.getLiveBreakByUserId),
+  auth,
+  liveBreakController.getLiveBreakByUserId
+);
+
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
@@ -56,12 +63,6 @@ router.get(
   liveBreakController.getLiveBreaks
 );
 
-router.get(
-  "/current-user",
-  validate(liveBreakValidation.getLiveBreakByUserId),
-  auth,
-  liveBreakController.getLiveBreakByUserId
-);
 
 module.exports = router;
 
@@ -338,6 +339,16 @@ module.exports = router;
  *             properties:
  *             example:
  *     parameters:
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: number
+ *         description: page size will be the number of saleitems you want in one request
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: number
+ *         description: pageNumber is for pagination, which page you want to get
  *       - in: query
  *         name: isLive
  *         schema:

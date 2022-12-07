@@ -238,7 +238,7 @@ async function getLiveBreaks(query) {
 
 async function getLiveBreakByUserId(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
-  let { isLive, breakType, category, scheduled } = query;
+  let { isLive, breakType, category, scheduled, pageSize, pageNumber } = query;
 
   liveBreakQuery.equalTo("userId", user.id);
 
@@ -262,7 +262,11 @@ async function getLiveBreakByUserId(user, query) {
     liveBreakQuery.greaterThan("scheduledDateTime", new Date());
   }
 
-  let queryResult = await liveBreakQuery.find({ useMasterKey: true });
+  let queryResult = await liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find();
+
   let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
   return getSuccessObject(breaks);
 }
