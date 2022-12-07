@@ -265,5 +265,5 @@ module.exports = router;
  *         schema:
  *           type: number
  *         description: pageNumber is for pagination, which page you want to get
- *       example: ?liveBreakId=cLkYnlTcZJ&pageSize=10&pageNumber=1
+ *         example: ?liveBreakId=cLkYnlTcZJ&pageSize=10&pageNumber=1
  */
