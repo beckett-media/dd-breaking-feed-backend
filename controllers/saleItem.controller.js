@@ -28,7 +28,7 @@ const deleteSaleItem = catchAsync(async (req, res) => {
 
 const getSaleItems = catchAsync(async (req, res) => {
   const saleItemsResponse = await saleItemService.getBreakSaleItems(
-    req.body,
+    req.query,
   );
   res.json(saleItemsResponse);
 });

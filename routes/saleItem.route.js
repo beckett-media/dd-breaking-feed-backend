@@ -249,24 +249,21 @@ module.exports = router;
  *     tags: [Sale Item Api]
  *     security:
  *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - liveBreakId
- *             properties:
- *               liveBreakId:
- *                 type: String
- *                 required: true
- *               pageSize:
- *                 type: number
- *               pageNumber:
- *                 type: number
- *             example:
- *               liveBreakId: cLkYnlTcZJ
- *               pageSize: 1
- *               pageNumber: 1 
+ *     parameters:
+ *       - in: query
+ *         name: liveBreakId
+ *         schema:
+ *           type: boolean
+ *         description: it will be liveBreakId
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: number
+ *         description: page size will be the number of saleitems you want in one request
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: number
+ *         description: pageNumber is for pagination, which page you want to get
+ *       example: ?liveBreakId=cLkYnlTcZJ&pageSize=10&pageNumber=1
  */
