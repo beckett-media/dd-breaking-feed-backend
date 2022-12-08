@@ -8,7 +8,7 @@ const sendChatMessage = {
 };
 
 const getChatMessages = {
-  body: Joi.object().keys({
+  query: Joi.object().keys({
     liveBreakId: Joi.string().required(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
