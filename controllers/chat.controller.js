@@ -11,7 +11,7 @@ const sendChatMessage = catchAsync(async (req, res) => {
 
 const getChatMessages = catchAsync(async (req, res) => {
   const liveBreak = await chatService.getChatMessages(
-    req.body
+    req.query
   );
   res.json(liveBreak);
 });

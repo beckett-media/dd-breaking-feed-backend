@@ -60,8 +60,6 @@ module.exports = router;
  */
 
 /**
- * 
- * 
  * @swagger
  * /chat:
  *   get:
@@ -69,25 +67,20 @@ module.exports = router;
  *     tags: [Chat Api]
  *     security:
  *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - liveBreakId
- *             properties:
- *               liveBreakId:
- *                 type: string
- *                 required: true
- *                 description: this should be id of existing live break 
- *               pageSize:
- *                 type: number
- *               pageNumber:
- *                 type: number
- *             example:
- *               liveBreakId : 9n7BPEBRWt
- *               pageSize: 2
- *               pageNumber: 1 
+ *     parameters:
+ *       - in: query
+ *         name: liveBreakId
+ *         schema:
+ *           type: string
+ *         description: this should be id of existing live break
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: number
+ *         description: page size will be the number of messages you want to get in one request
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: number
+ *         description: pageNumber is for pagination, which page you want to get
  */
