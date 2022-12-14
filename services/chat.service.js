@@ -8,14 +8,13 @@ async function sendChatMessage(user, payload) {
   let liveBreak = new LiveBreak();
   liveBreak.id = payload.liveBreakId;
   let chatMessage = new ChatMessage();
-  if (user.profilePicture) {
-    chatMessage.set("userImageUrl", user.profilePicture);
-  }
+  
   try {
     await chatMessage.save({
       userId: user.id,
-      userName: user.name,
+      userName: user.username,
       message: payload.chatMessage,
+      userImageUrl: user.profilePicture || null,
       liveBreak,
     });
     return getSuccessObject(chatMessage.toJSON());
