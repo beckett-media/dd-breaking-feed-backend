@@ -2,7 +2,7 @@ const express = require("express");
 const liveBreakRoute = require("./liveBreak.route");
 const chatRoute = require("./chat.route");
 const saleItemRoute = require("./saleItem.route");
-const paymentRoute = require("./payment.routes");
+const paymentRoute = require("./payment.route");
 const docsRoute = require("./docs.route");
 
 const router = express.Router();

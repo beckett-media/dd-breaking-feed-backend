@@ -3,7 +3,6 @@ const brainTreeService = require("../services/brainTree.service");
 const brainTreeTransactionService = require("../services/brainTreeTransaction.service");
 const { getSuccessObject } = require("../util/utils");
 const catchAsync = require("../util/CatchAsync");
-const { updateSaleItemQuantityAfterSale } = require("../helpers/saleItem.helper");
 
 const getClientToken = catchAsync(async (req, res) => {
   const clientToken = await brainTreeService.getClientToken(req.body);
@@ -42,7 +41,6 @@ const chargeSaleItem = catchAsync(async (req, res) => {
     req.body
   );
   res.json(getSuccessObject({ paymentMethod }));
-  updateSaleItemQuantityAfterSale(req.body.liveBreakItemId);
 });
 
 const getTransactions = catchAsync(async (req, res) => {

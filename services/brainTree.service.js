@@ -116,8 +116,13 @@ const chargeSaleItem = async (user, payload) => {
   let liveBreakItemSalePrice = liveBreakSaleItem.get("price");
   let liveBreakItemSaleQuantity = liveBreakSaleItem.get("quantity");
 
+  // race condition to be dealed for multiple users request...
+  // to purchase same item with quantity 1
   if (liveBreakSaleItem.get("liveBreak").id !== liveBreakId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "LiveBreakItem does not belong to the LiveBreak");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "LiveBreakItem does not belong to the LiveBreak"
+    );
   }
 
   if (liveBreakItemSaleQuantity <= 0) {
@@ -150,6 +155,9 @@ const chargeSaleItem = async (user, payload) => {
     amount: liveBreakItemSalePrice,
   };
   await createBrainTreeTransaction(transactionPayload);
+
+  liveBreakSaleItem.set("quantity", liveBreakSaleItem.get("quantity") - 1);
+  await liveBreakSaleItem.save();
 };
 
 module.exports = {
