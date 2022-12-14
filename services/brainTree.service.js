@@ -9,6 +9,8 @@ const {
 } = require("./brainTreeTransaction.service");
 const { getLiveBreakById } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
+const ApiError = require("../util/ApiError");
+const httpStatus = require("http-status");
 
 const gateway = new braintree.BraintreeGateway({
   environment: braintree.Environment.Sandbox,
@@ -107,23 +109,34 @@ const createBrainTreeCustomer = async (authtokens, user) => {
 };
 
 const chargeSaleItem = async (user, payload) => {
-  let paymentMethod;
+  const { liveBreakItemId, liveBreakId, paymentMethodId } = payload;
 
-  await getLiveBreakById(payload.liveBreakId);
-  const liveBreakItem = await getSaleItem(payload.liveBreakItemId);
-  if (liveBreakItem.quantity <= 0) {
-    throw new Parse.Error(400, "Item is out of stock");
+  await getLiveBreakById(liveBreakId);
+  let liveBreakSaleItem = await getSaleItem(liveBreakItemId);
+  let liveBreakItemSalePrice = liveBreakSaleItem.get("price");
+  let liveBreakItemSaleQuantity = liveBreakSaleItem.get("quantity");
+
+  if (liveBreakSaleItem.get("liveBreak").id !== liveBreakId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "LiveBreakItem does not belong to the LiveBreak");
   }
 
-  if (payload.paymentMethodId) {
-    paymentMethod = await findPaymentMethodById(payload.paymentMethodId);
+  if (liveBreakItemSaleQuantity <= 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `${liveBreakSaleItem.get("itemName")} is out of stock`
+    );
+  }
+
+  let paymentMethod;
+  if (paymentMethodId) {
+    paymentMethod = await findPaymentMethodById(paymentMethodId);
   } else {
     paymentMethod = await findDefaultPaymentMethod(user);
   }
 
   const response = await gateway.transaction.sale({
     paymentMethodToken: paymentMethod.token,
-    amount: liveBreakItem.price,
+    amount: liveBreakItemSalePrice,
   });
 
   if (!response.success) throwBrainTreeError(response);
@@ -133,8 +146,8 @@ const chargeSaleItem = async (user, payload) => {
     paymentMethod: paymentMethod.id,
     brainTreeTransactionId: response.transaction.id,
     brainTreeTransactionStatus: response.transaction.status,
-    soldItemId: liveBreakItem.objectId,
-    amount: liveBreakItem.price,
+    soldItemId: liveBreakItemId,
+    amount: liveBreakItemSalePrice,
   };
   await createBrainTreeTransaction(transactionPayload);
 };

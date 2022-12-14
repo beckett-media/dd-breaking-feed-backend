@@ -75,7 +75,7 @@ async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
   try {
     const saleItem = await query.get(objectId);
-    return saleItem.toJSON();
+    return saleItem;
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
