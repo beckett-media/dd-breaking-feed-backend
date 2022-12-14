@@ -75,7 +75,7 @@ async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
   try {
     const saleItem = await query.get(objectId);
-    return saleItem;
+    return saleItem.toJSON();
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
@@ -112,7 +112,7 @@ async function updateSaleItem(user, saleItemId, payload) {
       );
     }
   }
-  let liveBreak = await getLiveBreak(saleItem.get('liveBreak').id, true);
+  let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
   if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -210,5 +210,5 @@ module.exports = {
   createSaleItem,
   getBreakSaleItems,
   getSaleItem,
-  getSaleItemApiCall
+  getSaleItemApiCall,
 };

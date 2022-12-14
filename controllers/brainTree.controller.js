@@ -1,0 +1,71 @@
+const pick = require("../util/pick");
+const brainTreeService = require("../services/brainTree.service");
+const brainTreeTransactionService = require("../services/brainTreeTransaction.service");
+const { getSuccessObject } = require("../util/utils");
+const catchAsync = require("../util/CatchAsync");
+
+const getClientToken = catchAsync(async (req, res) => {
+  const clientToken = await brainTreeService.getClientToken(req.body);
+  res.json(getSuccessObject({ clientToken }));
+});
+
+const addPaymentMethod = catchAsync(async (req, res) => {
+  const authTokens = {
+    authToken: req.headers["x-auth-token"],
+    appToken: req.headers["x-app-token"],
+  };
+  await brainTreeService.addPaymentMethod(authTokens, req.user, req.body.nonce);
+  res.json({});
+});
+
+const getPaymentMethods = catchAsync(async (req, res) => {
+  const options = pick(req.query, ["limit", "page", "sort"]);
+  const paymentMethods = await brainTreeService.queryPaymentMethods(
+    { user: req.user.id },
+    {
+      ...options,
+      select: {
+        uniqueNumberIdentifier: 0,
+        expirationYear: 0,
+        expirationMonth: 0,
+        token: 0,
+      },
+    }
+  );
+  res.json(getSuccessObject({ paymentMethods }));
+});
+
+const chargeSaleItem = catchAsync(async (req, res) => {
+  const paymentMethod = await brainTreeService.chargeSaleItem(
+    req.user,
+    req.body
+  );
+  res.json(getSuccessObject({ paymentMethod }));
+});
+
+const getTransactions = catchAsync(async (req, res) => {
+  const options = pick(req.query, ["limit", "page", "sort"]);
+  const transactions = await brainTreeTransactionService.queryTransactions(
+    { user: req.user.id },
+    {
+      ...options,
+      populate: "paymentMethod",
+      populateSelect: {
+        paymentMethod: {
+          cardholderName: 1,
+          cardType: 1,
+          last4: 1,
+        },
+      },
+    }
+  );
+  res.json(getSuccessObject({ transactions }));
+});
+
+module.exports = {
+  addPaymentMethod,
+  getClientToken,
+  chargeSaleItem,
+  getPaymentMethods,
+  getTransactions,
+};

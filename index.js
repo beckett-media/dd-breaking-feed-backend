@@ -98,3 +98,5 @@ app.get('/', async function (req, res) {
 app.use((req, res, next) => {
   next(sendResponse(getErrorObject("End Point Not Found"), res));
 });
+
+require("./server")(server);

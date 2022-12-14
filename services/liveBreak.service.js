@@ -12,7 +12,8 @@ const {
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
-  return query.get(objectId);
+  const liveBreak = await query.get(objectId);
+  return liveBreak.toJSON();
 }
 
 async function getLiveBreak(liveBreakId, internalUsage) {

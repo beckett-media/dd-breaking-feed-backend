@@ -1,4 +1,3 @@
-const Parse = require("parse/node").Parse;
 const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 
 const isLiveBreakDeletable = (liveBreak) => {
@@ -7,7 +6,7 @@ const isLiveBreakDeletable = (liveBreak) => {
   // const soldSlots = liveBreak.get("soldSlots");
 
   if (isLive) return false;
-
+  
   if (soldItems) return false;
   // if (soldItems || soldSlots) return false;
 
