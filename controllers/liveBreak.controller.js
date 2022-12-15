@@ -58,9 +58,10 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
 });
 
 const getSubCategoriesForACategory = catchAsync(async (req, res) => {
-  const successObject = getSuccessObject(
-    LiveBreakCategoriesAndSubCategories[req.body.category].subCategory
-  );
+  const successObject = getSuccessObject({
+    subCategories:
+      LiveBreakCategoriesAndSubCategories[req.body.category].subCategory,
+  });
   res.json(successObject);
 });
 
