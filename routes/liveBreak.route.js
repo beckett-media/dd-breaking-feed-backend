@@ -213,19 +213,35 @@ module.exports = router;
 
 /**
  * @swagger
- * /live-break/info/?select=cat,detailed_cat:
+ * /live-break/info/:
  *   get:
- *     summary: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
+ *     summary: Get all categories with breakType
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: select
- *         schema:
- *           type: string
- *         description: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
- *         example: cat,detailed_cat
+ */
+
+/**
+ * @swagger
+ * /live-break/info-sub-cat/:
+ *   post:
+ *     summary: Get Live Break Sub Categories by Category
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             required:
+ *               - category
+ *             properties:
+ *               category:
+ *                 type: string
+ *                 required: true
+ *             example:
+ *               category : Sports Cards
  */
 
 /**
