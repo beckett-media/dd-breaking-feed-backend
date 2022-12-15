@@ -120,7 +120,7 @@ module.exports = router;
  *                 required: true
  *               isBuyIn:
  *                 type: boolean,
- *                 description: must be positive integer
+ *                 description: must be boolean
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
@@ -177,7 +177,7 @@ module.exports = router;
  *                 required: true
  *               isBuyIn:
  *                 type: boolean,
- *                 description: must be positive integer
+ *                 description: must be boolean
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
