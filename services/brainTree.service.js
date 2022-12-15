@@ -11,6 +11,7 @@ const { getLiveBreakById } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
 const ApiError = require("../util/ApiError");
 const httpStatus = require("http-status");
+const { isSaleItemSaleable } = require("./helper");
 
 const gateway = new braintree.BraintreeGateway({
   environment: braintree.Environment.Sandbox,
@@ -111,25 +112,15 @@ const createBrainTreeCustomer = async (authtokens, user) => {
 const chargeSaleItem = async (user, payload) => {
   const { liveBreakItemId, liveBreakId, paymentMethodId } = payload;
 
-  await getLiveBreakById(liveBreakId);
+  const liveBreak = await getLiveBreakById(liveBreakId);
   let liveBreakSaleItem = await getSaleItem(liveBreakItemId);
   let liveBreakItemSalePrice = liveBreakSaleItem.get("price");
-  let liveBreakItemSaleQuantity = liveBreakSaleItem.get("quantity");
 
   // race condition to be dealed for multiple users request...
   // to purchase same item with quantity 1
-  if (liveBreakSaleItem.get("liveBreak").id !== liveBreakId) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "LiveBreakItem does not belong to the LiveBreak"
-    );
-  }
 
-  if (liveBreakItemSaleQuantity <= 0) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      `${liveBreakSaleItem.get("itemName")} is out of stock`
-    );
+  if (!isSaleItemSaleable(liveBreak, liveBreakSaleItem)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "SaleItem is not available to sale yet");
   }
 
   let paymentMethod;
@@ -147,11 +138,13 @@ const chargeSaleItem = async (user, payload) => {
   if (!response.success) throwBrainTreeError(response);
 
   let transactionPayload = {
-    user: user.id,
-    paymentMethod: paymentMethod.id,
+    buyer: `${user.id}`,
+    seller: liveBreak.get("userId"),
+    paymentMethod: `${paymentMethod.id}`,
     brainTreeTransactionId: response.transaction.id,
     brainTreeTransactionStatus: response.transaction.status,
-    soldItemId: liveBreakItemId,
+    saleItem: liveBreakItemId,
+    liveBreak: liveBreakId,
     amount: liveBreakItemSalePrice,
   };
   await createBrainTreeTransaction(transactionPayload);

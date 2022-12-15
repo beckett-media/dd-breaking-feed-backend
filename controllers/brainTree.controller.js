@@ -44,9 +44,10 @@ const chargeSaleItem = catchAsync(async (req, res) => {
 });
 
 const getTransactions = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ["buyer", "seller", "liveBreak", "oldItemId"]);
   const options = pick(req.query, ["limit", "page", "sort"]);
   const transactions = await brainTreeTransactionService.queryTransactions(
-    { user: req.user.id },
+    filter,
     {
       ...options,
       populate: "paymentMethod",
@@ -59,6 +60,22 @@ const getTransactions = catchAsync(async (req, res) => {
       },
     }
   );
+  res.json(getSuccessObject({ transactions: transactions.results }));
+});
+
+const getBuyerOrders = catchAsync(async (req, res) => {
+  const orders = await brainTreeTransactionService.getBuyerOrders(
+    req.user,
+    req.query
+  );
+  res.json(getSuccessObject({ orders }));
+});
+
+const getSellerTransactions = catchAsync(async (req, res) => {
+  const transactions = await brainTreeTransactionService.getSellerTransactions(
+    req.user,
+    req.query
+  );
   res.json(getSuccessObject({ transactions }));
 });
 
@@ -68,4 +85,6 @@ module.exports = {
   chargeSaleItem,
   getPaymentMethods,
   getTransactions,
+  getBuyerOrders,
+  getSellerTransactions,
 };

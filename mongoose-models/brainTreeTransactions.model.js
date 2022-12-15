@@ -3,7 +3,12 @@ const { paginate, toJSON } = require("./plugins");
 
 const BrainTreeTransactionSchema = new mongoose.Schema(
   {
-    user: {
+    seller: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    buyer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
@@ -12,7 +17,11 @@ const BrainTreeTransactionSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    soldItemId: {
+    saleItem: {
+      type: String,
+      required: true,
+    },
+    liveBreak: {
       type: String,
       required: true,
     },

@@ -27,9 +27,19 @@ const getTransactions = {
     page: Joi.number(),
   }),
 };
+
+const getBuyerOrders = {
+  query: Joi.object({
+    liveBreakId: Joi.string(),
+    saleItemId: Joi.string(),
+    transactionId: Joi.string(),
+  }),
+};
+
 module.exports = {
   addPaymentMethod,
   chargeSaleItem,
   getPaymentMethods,
   getTransactions,
+  getBuyerOrders,
 };

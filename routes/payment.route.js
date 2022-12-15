@@ -30,6 +30,18 @@ router.get(
   brainTreeController.getTransactions
 );
 
+router.get(
+  "/buyer-orders",
+  [auth, validate(brainTreeValidation.getBuyerOrders)],
+  brainTreeController.getBuyerOrders
+);
+
+router.get(
+  "/seller-transactions",
+  [auth, validate(brainTreeValidation.getBuyerOrders)],
+  brainTreeController.getBuyerOrders
+);
+
 module.exports = router;
 
 /**
@@ -111,6 +123,51 @@ module.exports = router;
  *     requestBody:
  *       required: false
  */
+
+/**
+ * @swagger
+ * /braintree-payment/buyer-orders:
+ *   get:
+ *     summary: Get Buyer Orders (detailed transactions)
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: liveBreakId
+ *        description: Incase you want to get orders of a specific live break
+ *      - in: path
+ *        name: saleItemId
+ *        description: Incase you want to get orders of a specific sale item
+ *      - in: path
+ *        name: transactionId
+ *        description: Incase you want to get order for a specific transaction
+ *     requestBody:
+ *       required: false
+ */
+
+/**
+ * @swagger
+ * /braintree-payment/seller-transactions:
+ *   get:
+ *     summary: Get seller transactions (detailed transactions)
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: liveBreakId
+ *        description: Incase you want to get transactions of a specific live break
+ *      - in: path
+ *        name: saleItemId
+ *        description: Incase you want to get transactions of a specific sale item
+ *      - in: path
+ *        name: transactionId
+ *        description: Incase you want a specific transaction
+ *     requestBody:
+ *       required: false
+ */
+
 
 /**
  * @swagger
