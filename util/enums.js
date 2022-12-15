@@ -26,28 +26,18 @@ const LiveBreakCategoriesAndSubCategories = {
   },
 };
 
-const LiveBreakCategoriesAndSubCategoriesMobileFormat = {
+const LiveBreakCategoriesWithBreakTypesMobileFormat = {
   categories: [
     {
       category: "Sports Cards",
-      subCategory: [
-        "Baseball",
-        "Hockey",
-        "Football",
-        "Basketball",
-        "Soccer",
-        "F1",
-      ],
       breakTypes: ["Team Break", "Division Break", "Random Break"],
     },
     {
       category: "Non-Sports Cards",
-      subCategory: ["Celebrity", "Culture"],
       breakTypes: ["Random Break"],
     },
     {
       category: "Trading Cards",
-      subCategory: ["Pokemon", "Magic The Gathering"],
       breakTypes: ["Character Break", "Random Break"],
     },
   ],
@@ -68,5 +58,5 @@ module.exports = {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
   getAllSubCategories,
-  LiveBreakCategoriesAndSubCategoriesMobileFormat,
+  LiveBreakCategoriesWithBreakTypesMobileFormat,
 };

@@ -99,6 +99,14 @@ const getLiveBreakByUserId = {
   }),
 };
 
+const getSubCategoriesForACategory = {
+  body: Joi.object().keys({
+    category: Joi.string()
+      .valid(...Object.keys(LiveBreakCategoriesAndSubCategories))
+      .required(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -107,4 +115,5 @@ module.exports = {
   getLiveBreaks,
   getLiveBreakByUserId,
   getLiveBreakById,
+  getSubCategoriesForACategory
 };

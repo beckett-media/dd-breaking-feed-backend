@@ -6,6 +6,12 @@ const { liveBreakController } = require("../controllers");
 const router = express.Router();
 
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+router.post(
+  "/info-sub-cat",
+  validate(liveBreakValidation.getSubCategoriesForACategory),
+  auth,
+  liveBreakController.getSubCategoriesForACategory
+);
 
 router.get(
   "/current-user",
@@ -62,7 +68,6 @@ router.get(
   auth,
   liveBreakController.getLiveBreaks
 );
-
 
 module.exports = router;
 

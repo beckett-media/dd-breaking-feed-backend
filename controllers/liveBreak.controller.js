@@ -2,7 +2,8 @@ const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
 const Parse = require("parse/node").Parse;
 const {
-  LiveBreakCategoriesAndSubCategoriesMobileFormat,
+  LiveBreakCategoriesWithBreakTypesMobileFormat,
+  LiveBreakCategoriesAndSubCategories,
 } = require("../util/enums");
 const { getSuccessObject } = require("../util/utils");
 
@@ -51,7 +52,14 @@ const getLiveBreakInfo = catchAsync(async (req, res) => {
   // }
 
   const successObject = getSuccessObject(
-    LiveBreakCategoriesAndSubCategoriesMobileFormat
+    LiveBreakCategoriesWithBreakTypesMobileFormat
+  );
+  res.json(successObject);
+});
+
+const getSubCategoriesForACategory = catchAsync(async (req, res) => {
+  const successObject = getSuccessObject(
+    LiveBreakCategoriesAndSubCategories[req.body.category].subCategory
   );
   res.json(successObject);
 });
@@ -96,4 +104,5 @@ module.exports = {
   getLiveBreaks,
   getLiveBreakByUserId,
   getLiveBreakById,
+  getSubCategoriesForACategory,
 };
