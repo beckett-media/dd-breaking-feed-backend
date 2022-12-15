@@ -118,8 +118,8 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               buyInCost:
- *                 type: number,
+ *               isBuyIn:
+ *                 type: boolean,
  *                 description: must be positive integer
  *             example:
  *               title : Test Stream 1234,
@@ -127,7 +127,7 @@ module.exports = router;
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123
- *               buyInCost: 12
+ *               isBuyIn: true
  */
 
 /**
@@ -175,8 +175,8 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               buyInCost:
- *                 type: number,
+ *               isBuyIn:
+ *                 type: boolean,
  *                 description: must be positive integer
  *             example:
  *               title : Test Stream 1234,
@@ -184,7 +184,7 @@ module.exports = router;
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123
- *               buyInCost: 12
+ *               isBuyIn: true
  */
 
 /**
