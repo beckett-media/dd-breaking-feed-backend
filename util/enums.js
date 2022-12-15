@@ -26,6 +26,33 @@ const LiveBreakCategoriesAndSubCategories = {
   },
 };
 
+const LiveBreakCategoriesAndSubCategoriesMobileFormat = {
+  categories: [
+    {
+      category: "Sports Cards",
+      subCategory: [
+        "Baseball",
+        "Hockey",
+        "Football",
+        "Basketball",
+        "Soccer",
+        "F1",
+      ],
+      breakTypes: ["Team Break", "Division Break", "Random Break"],
+    },
+    {
+      category: "Non-Sports Cards",
+      subCategory: ["Celebrity", "Culture"],
+      breakTypes: ["Random Break"],
+    },
+    {
+      category: "Trading Cards",
+      subCategory: ["Pokemon", "Magic The Gathering"],
+      breakTypes: ["Character Break", "Random Break"],
+    },
+  ],
+};
+
 //get all subcategories of all categories
 const getAllSubCategories = () => {
   let subCategories = [];
@@ -41,4 +68,5 @@ module.exports = {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
   getAllSubCategories,
+  LiveBreakCategoriesAndSubCategoriesMobileFormat,
 };

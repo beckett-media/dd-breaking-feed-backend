@@ -1,7 +1,9 @@
 const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
 const Parse = require("parse/node").Parse;
-const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
+const {
+  LiveBreakCategoriesAndSubCategoriesMobileFormat,
+} = require("../util/enums");
 const { getSuccessObject } = require("../util/utils");
 
 const LiveBreak = Parse.Object.extend("LiveBreak");
@@ -33,22 +35,24 @@ const deleteLiveBreak = catchAsync(async (req, res) => {
 });
 
 const getLiveBreakInfo = catchAsync(async (req, res) => {
-  let liveBreakInfo = {};
-  const query = req.query.select?.split(",");
+  // let liveBreakInfo = {};
+  // const query = req.query.select?.split(",");
 
-  if (query.includes("detailed_cat")) {
-    liveBreakInfo = {
-      ...liveBreakInfo,
-      categories: LiveBreakCategoriesAndSubCategories,
-    };
-  } else if (query.includes("cat")) {
-    liveBreakInfo = {
-      ...liveBreakInfo,
-      categories: Object.keys(LiveBreakCategoriesAndSubCategories),
-    };
-  }
+  // if (query.includes("detailed_cat")) {
+  //   liveBreakInfo = {
+  //     ...liveBreakInfo,
+  //     categories: LiveBreakCategoriesAndSubCategories,
+  //   };
+  // } else if (query.includes("cat")) {
+  //   liveBreakInfo = {
+  //     ...liveBreakInfo,
+  //     categories: Object.keys(LiveBreakCategoriesAndSubCategories),
+  //   };
+  // }
 
-  const successObject = getSuccessObject(liveBreakInfo);
+  const successObject = getSuccessObject(
+    LiveBreakCategoriesAndSubCategoriesMobileFormat
+  );
   res.json(successObject);
 });
 
