@@ -12,29 +12,26 @@ const {
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
-  return query.get(objectId);
+  const liveBreak = await query.get(objectId);
+  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
 }
 
 async function getLiveBreak(liveBreakId, internalUsage) {
   let query = new Parse.Query("LiveBreak");
   query.equalTo("objectId", liveBreakId);
-  try {
-    let queryResult = await query.find({ useMasterKey: true });
-    //If internalUsage is true, return the full fat object. If for the client return JSON.
-    if (internalUsage === true) {
-      let liveBreak = queryResult[0];
-      if (liveBreak !== undefined) {
-        return liveBreak;
-      }
-      throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
-    } else {
-      let breaks = queryResult.map(function (liveBreak) {
-        return liveBreak.toJSON();
-      });
-      return breaks;
+  let queryResult = await query.find({ useMasterKey: true });
+  //If internalUsage is true, return the full fat object. If for the client return JSON.
+  if (internalUsage === true) {
+    let liveBreak = queryResult[0];
+    if (liveBreak !== undefined) {
+      return liveBreak;
     }
-  } catch (error) {
-    throw new Error(error.message);
+    throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
+  } else {
+    let breaks = queryResult.map(function (liveBreak) {
+      return liveBreak.toJSON();
+    });
+    return breaks;
   }
 }
 
@@ -65,11 +62,11 @@ async function createLiveBreak(user, payload, LiveBreak) {
         addedItems: 0,
         sellerImageUrl: profilePic,
       });
-      return getSuccessObject(liveBreak.toJSON());
+      return getSuccessObject({ liveBreak: liveBreak.toJSON() });
     } catch (e) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "Error creating live stream: " + e.message
+        "Error creating live break: " + e.message
       );
     }
   } catch (e) {
@@ -78,44 +75,36 @@ async function createLiveBreak(user, payload, LiveBreak) {
 }
 
 const updateBreakInfo = async (payload, LiveBreak) => {
-  try {
-    const { type = "", arn = "" } = payload;
-    if (type === "start" || type === "end") {
-      const query = new Parse.Query("LiveBreak");
-      query.equalTo("arn", arn);
-      const queryResult = await query.find({ useMasterKey: true });
-      const liveBreak =
-        queryResult && queryResult[0] ? queryResult[0].toJSON() : {};
-      const { objectId = "" } = liveBreak;
-      if (objectId) {
-        const result =
-          type === "start"
-            ? await startLiveBreak({ liveBreakId: objectId }, LiveBreak)
-            : await stopLiveStream(objectId);
-        return result;
-      } else {
-        return getErrorObject("No Live Break Found");
-      }
+  const { type = "", arn = "" } = payload;
+  if (type === "start" || type === "end") {
+    const query = new Parse.Query("LiveBreak");
+    query.equalTo("arn", arn);
+    const queryResult = await query.find({ useMasterKey: true });
+    const liveBreak =
+      queryResult && queryResult[0] ? queryResult[0].toJSON() : {};
+    const { objectId = "" } = liveBreak;
+    if (objectId) {
+      const result =
+        type === "start"
+          ? await startLiveBreak({ liveBreakId: objectId }, LiveBreak)
+          : await stopLiveStream(objectId);
+      return result;
     } else {
-      return getErrorObject("Invalid Type");
+      return getErrorObject("No Live Break Found");
     }
-  } catch (e) {
-    console.log(e.message);
+  } else {
+    return getErrorObject("Invalid Type");
   }
 };
 
 async function startLiveBreak(liveBreakId) {
   let nowDate = new Date();
   let liveBreak = await getLiveBreak(liveBreakId, true);
-  try {
-    await liveBreak.save({
-      isLive: true,
-      actualDateTime: nowDate,
-    });
-    return getSuccessObject(liveBreak.toJSON());
-  } catch (e) {
-    throw new ApiError(httpStatus.BAD_REQUEST, e.message);
-  }
+  await liveBreak.save({
+    isLive: true,
+    actualDateTime: nowDate,
+  });
+  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
@@ -152,14 +141,14 @@ async function updateLiveBreak(user, liveBreakId, payload) {
 
   await liveBreak.save(payload);
   liveBreak.set("liveBreakId", liveBreak.id);
-  return getSuccessObject(liveBreak.toJSON());
+  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
 }
 
 async function deleteLiveBreak(user, liveBreakId) {
   // A live break can only be deleted if items have not been purchased associated with the live break, and if the seller has not already started the live break.
   let liveBreak = await getLiveBreak(liveBreakId, true);
   if (!liveBreak)
-    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
+    throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
 
   let liveBreakCreator = liveBreak.get("userId");
   if (liveBreakCreator !== user.id)
@@ -229,7 +218,7 @@ async function getLiveBreaks(query) {
     .find();
 
   let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
-  return getSuccessObject(breaks);
+  return getSuccessObject({ liveBreaks: breaks });
 }
 
 async function getLiveBreakByUserId(user, query) {
@@ -264,7 +253,7 @@ async function getLiveBreakByUserId(user, query) {
     .find();
 
   let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
-  return getSuccessObject(breaks);
+  return getSuccessObject({ liveBreaks: breaks });
 }
 
 async function stopLiveStream(liveBreakId) {
@@ -303,7 +292,7 @@ async function stopLiveStream(liveBreakId) {
   liveBreak.set("stopTime", stopTime);
   try {
     await liveBreak.save();
-    return getSuccessObject(liveBreak.toJSON());
+    return getSuccessObject({ liveBreak: liveBreak.toJSON() });
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }

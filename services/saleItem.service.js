@@ -33,7 +33,7 @@ async function createSaleItem(user, payload) {
       available: true,
       liveBreak: liveBreakRef,
     });
-    return getSuccessObject(saleItem.toJSON());
+    return getSuccessObject({ saleItem: saleItem.toJSON() });
   } catch (e) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -65,7 +65,7 @@ async function getBreakSaleItems(payload) {
     let saleItems = queryResult.map(function (saleItem) {
       return saleItem.toJSON();
     });
-    return getSuccessObject(saleItems);
+    return getSuccessObject({ saleItems });
   } catch (error) {
     throw new Error(error.message);
   }
@@ -86,7 +86,7 @@ async function getSaleItemApiCall(objectId) {
   query.include("liveBreak");
   try {
     const saleItem = await query.get(objectId);
-    return getSuccessObject(saleItem);
+    return getSuccessObject({ saleItem });
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
@@ -121,7 +121,7 @@ async function updateSaleItem(user, saleItemId, payload) {
 
   try {
     await saleItem.save(payload);
-    return getSuccessObject(saleItem.toJSON());
+    return getSuccessObject({ saleItem: saleItem.toJSON() });
   } catch (e) {
     console.log("Error creating sale item: " + e);
     throw new Error("Error creating sale item: " + e);

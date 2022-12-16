@@ -35,22 +35,7 @@ const deleteLiveBreak = catchAsync(async (req, res) => {
   res.json(liveBreak);
 });
 
-const getLiveBreakInfo = catchAsync(async (req, res) => {
-  // let liveBreakInfo = {};
-  // const query = req.query.select?.split(",");
-
-  // if (query.includes("detailed_cat")) {
-  //   liveBreakInfo = {
-  //     ...liveBreakInfo,
-  //     categories: LiveBreakCategoriesAndSubCategories,
-  //   };
-  // } else if (query.includes("cat")) {
-  //   liveBreakInfo = {
-  //     ...liveBreakInfo,
-  //     categories: Object.keys(LiveBreakCategoriesAndSubCategories),
-  //   };
-  // }
-
+const getLiveBreakInfo = catchAsync(async (_req, res) => {
   const successObject = getSuccessObject(
     LiveBreakCategoriesWithBreakTypesMobileFormat
   );
