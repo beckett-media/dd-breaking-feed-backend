@@ -134,7 +134,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   if (liveBreakCreator !== user.id)
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "you are not allowed to delete this live break."
+      "You are not allowed to Update this live break."
     );
 
   const timeDiffInMinutes = diffMinutes(
@@ -165,7 +165,7 @@ async function deleteLiveBreak(user, liveBreakId) {
   if (liveBreakCreator !== user.id)
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "you are not allowed to delete this live break."
+      "You are not allowed to delete this live break."
     );
 
   if (isLiveBreakDeletable(liveBreak)) {
