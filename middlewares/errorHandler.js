@@ -1,5 +1,7 @@
 const logger = require("../config/logger");
 const httpStatus = require("http-status");
+const { createBrainTreeErrorObject } = require("../util/utils");
+
 /**
  * @description Middleware to handle all global errors
  * @param {*} req
@@ -11,9 +13,13 @@ function errorHandler(err, req, res, next) {
   if (err) {
     let { statusCode, message } = err;
     let subCodeMessage = httpStatus[statusCode];
-    
+
     if (process.env.NODE_ENV === "development") {
       logger.error(err.stack);
+    }
+
+    if (err.errorType === "BrainTreeError") {
+      return res.status(400).send(createBrainTreeErrorObject(err.errors));
     }
 
     return res.status(statusCode || 500).send({

@@ -54,9 +54,16 @@ const getAllSubCategories = () => {
   return subCategories;
 };
 
+const brainTreeErrorMessages = {
+  93107: "Already added payment method using this card.",
+  93108: "Please try again, or your card is expired",
+  93117: "This payment method is not longer supported anymore.",
+};
+
 module.exports = {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
   getAllSubCategories,
   LiveBreakCategoriesWithBreakTypesMobileFormat,
+  brainTreeErrorMessages,
 };
