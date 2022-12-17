@@ -66,7 +66,11 @@ const addPaymentMethod = async (authTokens, user, paymentMethodNonce) => {
     token,
     default: existingPaymentMethods.totalResults > 0 ? false : true,
   });
-  return {};
+  return {
+    last4,
+    cardType,
+    message: "Payment method added successfully",
+  };
 };
 
 const findPaymentMethodById = async (paymentMethodId) => {
@@ -120,7 +124,10 @@ const chargeSaleItem = async (user, payload) => {
   // to purchase same item with quantity 1
 
   if (!isSaleItemSaleable(liveBreak, liveBreakSaleItem)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "SaleItem is not available to sale yet");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "SaleItem is not available to sale yet"
+    );
   }
 
   let paymentMethod;
