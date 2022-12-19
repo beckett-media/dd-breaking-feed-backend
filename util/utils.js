@@ -1,4 +1,5 @@
 const logger = require("../config/logger");
+const { brainTreeErrorMessages } = require("../util/enums");
 
 /**
  * @description prepare error object
@@ -46,7 +47,26 @@ const getSuccessObject = (data, msg = "Success") => {
   };
 };
 
+const createBrainTreeErrorObject = (errors) => {
+  if (errors) {
+    return {
+      success: false,
+      data: {},
+      message:
+        (errors.length > 0 && brainTreeErrorMessages[errors[0].code]) ||
+        errors[0].message,
+      error: {
+        errorCode: errors[0].code,
+        errorSubCode: errors[0].attribute,
+        errorMessage:
+          brainTreeErrorMessages[errors[0].code] || errors[0].message,
+      },
+    };
+  }
+};
+
 module.exports = {
   getErrorObject,
   getSuccessObject,
+  createBrainTreeErrorObject,
 };

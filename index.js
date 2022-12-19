@@ -37,8 +37,8 @@ app.use(bodyParser.json());
 app.use(morgan.successHandler);
 app.use(morgan.errorHandler);
 
-http.createServer(app).listen(process.env.PORT || 1201, ()=>{
-    console.log("Server is live on port: "+ process.env.PORT)
+const server = http.createServer(app).listen(process.env.PORT || 1201, ()=>{
+  console.log("Server is live on port: "+ process.env.PORT)
 });
 
 const unexpectedErrorHandler = (error) => {
@@ -98,3 +98,5 @@ app.get('/', async function (req, res) {
 app.use((req, res, next) => {
   next(sendResponse(getErrorObject("End Point Not Found"), res));
 });
+
+require("./server")(server);

@@ -6,6 +6,12 @@ const { liveBreakController } = require("../controllers");
 const router = express.Router();
 
 router.get("/info", auth, liveBreakController.getLiveBreakInfo);
+router.post(
+  "/info-sub-cat",
+  validate(liveBreakValidation.getSubCategoriesForACategory),
+  auth,
+  liveBreakController.getSubCategoriesForACategory
+);
 
 router.get(
   "/current-user",
@@ -63,7 +69,6 @@ router.get(
   liveBreakController.getLiveBreaks
 );
 
-
 module.exports = router;
 
 /**
@@ -113,16 +118,16 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               buyInCost:
- *                 type: number,
- *                 description: must be positive integer
+ *               isBuyIn:
+ *                 type: boolean,
+ *                 description: must be boolean
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123
- *               buyInCost: 12
+ *               isBuyIn: true
  */
 
 /**
@@ -170,16 +175,16 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               buyInCost:
- *                 type: number,
- *                 description: must be positive integer
+ *               isBuyIn:
+ *                 type: boolean,
+ *                 description: must be boolean
  *             example:
  *               title : Test Stream 1234,
  *               scheduledDateTime: 2022-11-29T11:37:17.560Z
  *               category: Sports Cards
  *               breakType: Team Break
  *               description: 123
- *               buyInCost: 12
+ *               isBuyIn: true
  */
 
 /**
@@ -208,19 +213,35 @@ module.exports = router;
 
 /**
  * @swagger
- * /live-break/info/?select=cat,detailed_cat:
+ * /live-break/info/:
  *   get:
- *     summary: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
+ *     summary: Get all categories with breakType
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: select
- *         schema:
- *           type: string
- *         description: You can pass cat for getting categories only, detailed_cat for categories with sub categories and respective break types
- *         example: cat,detailed_cat
+ */
+
+/**
+ * @swagger
+ * /live-break/info-sub-cat/:
+ *   post:
+ *     summary: Get Live Break Sub Categories by Category
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             required:
+ *               - category
+ *             properties:
+ *               category:
+ *                 type: string
+ *                 required: true
+ *             example:
+ *               category : Sports Cards
  */
 
 /**
