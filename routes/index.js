@@ -24,6 +24,10 @@ const defaultRoutes = [
     path: "/braintree-payment",
     route: paymentRoute,
   },
+  {
+    path: "/user",
+    route: require("./user.route"),
+  }
 ];
 
 const devRoutes = [

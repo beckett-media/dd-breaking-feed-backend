@@ -5,6 +5,13 @@ const chatValidation = require("../validations/chat.validation");
 const { chatController } = require("../controllers");
 const router = express.Router();
 
+let i = 0
+router.get("/test", (req, res) => {
+  i++;
+  console.log("test", i);
+  res.send("Hello World");
+});
+
 router.post(
   "/message",
   validate(chatValidation.sendChatMessage),
@@ -49,7 +56,7 @@ module.exports = router;
  *               liveBreakId:
  *                 type: string
  *                 required: true
- *                 description: this should be id of existing live break 
+ *                 description: this should be id of existing live break
  *               chatMessage:
  *                 type: string
  *                 required: true

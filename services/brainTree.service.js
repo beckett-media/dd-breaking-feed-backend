@@ -25,9 +25,9 @@ const getClientToken = async () => {
   return response.clientToken;
 };
 
-const addPaymentMethod = async (authTokens, user, paymentMethodNonce) => {
+const addPaymentMethod = async (_authTokens, user, paymentMethodNonce) => {
   if (!user.brainTreeId) {
-    user = await createBrainTreeCustomer(authTokens, user);
+    user = await createBrainTreeCustomerId(user);
   }
 
   const res = await gateway.paymentMethod.create({
@@ -93,7 +93,8 @@ const queryPaymentMethods = async (filter, options) => {
   return results;
 };
 
-const createBrainTreeCustomer = async (authtokens, user) => {
+// fix this
+const createBrainTreeCustomerId = async (user) => {
   if (user.brainTreeId) return user;
 
   const response = await gateway.customer.create({
@@ -105,12 +106,6 @@ const createBrainTreeCustomer = async (authtokens, user) => {
     SimpleLogger.error(deepErrors);
     return user;
   }
-
-  const updatedUser = await userServices.updateUser(authtokens, {
-    brainTreeId: response?.customer.id,
-  });
-
-  return updatedUser;
 };
 
 const chargeSaleItem = async (user, payload) => {
@@ -166,5 +161,5 @@ module.exports = {
   queryPaymentMethods,
   chargeSaleItem,
   findDefaultPaymentMethod,
-  createBrainTreeCustomer,
+  createBrainTreeCustomerId,
 };

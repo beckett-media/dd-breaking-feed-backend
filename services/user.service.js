@@ -1,38 +1,59 @@
-const DUE_DILLY_SERVER_URL = process.env.DUE_DILLY_SERVER_URL;
-const request = require("request-promise-native");
-const { getErrorObject } = require("../util/utils");
+const { User } = require("../mongoose-models/user.model");
+const { stringConstants } = require("../util/constants");
+const { errorObjects } = require("../util/errorObjects");
+const ApiError = require("../util/ApiError");
 
-async function updateUser(tokens, requestBody) {
-  const authToken = tokens.authToken;
-  const appToken = tokens.appToken;
-
-  const options = {
-    url: DUE_DILLY_SERVER_URL + "/user/update-info",
-    method: "PATCH",
-    headers: {
-      "x-auth-token": authToken,
-      "x-app-token": appToken,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(requestBody),
-  };
-  try {
-    let body = await request(options);
-    const responseData = JSON.parse(body);
-    return responseData.data.user;
-  } catch (e) {
-    try {
-      return {
-        success: false,
-        user: JSON.parse(e.error),
-      };
-    } catch (e) {
-      return {
-        success: false,
-        user: getErrorObject(e.message),
-      };
-    }
+const isUserNameExist = async (username) => {
+  let user = await User.findOne({ username });
+  if (user) {
+    return true;
   }
-}
+  return false;
+};
 
-module.exports = { updateUser };
+const findUserById = async (id) => {
+  let user = await User.findById(id);
+  if (user) {
+    return user;
+  }
+  throw new ApiError(
+    404,
+    stringConstants.USER_ID_DOEST_NOT_EXISTS,
+    errorObjects.USER_ID_DOEST_NOT_EXISTS
+  );
+};
+
+/**
+ * Update user
+ * @param {ObjectId} user
+ * @param {Object} updateBody
+ * @returns {Promise<User>}
+ */
+const updateUser = async (user, updateBody) => {
+  if (updateBody.username) {
+    if (await isUserNameExist(updateBody.username))
+      return {
+        isSuccess: false,
+        status: 400,
+        message: stringConstants.USERNAME_ALREADY_TAKEN,
+        error: errorObjects.USERNAME_ALREADY_TAKEN,
+      };
+  }
+
+  Object.assign(user, updateBody);
+  await user.save();
+
+  return {
+    isSuccess: true,
+    status: 200,
+    message: stringConstants.UPDATE_SUCCESSFUL,
+    data: {
+      user: user.getUserBasicInfo(),
+    },
+  };
+};
+
+module.exports = {
+  updateUser,
+  findUserById,
+};
