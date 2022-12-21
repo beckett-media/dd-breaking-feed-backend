@@ -107,6 +107,22 @@ const getSubCategoriesForACategory = {
   }),
 };
 
+const queryTeams = {
+  query: Joi.object().keys({
+    teamName: Joi.string(),
+    pageSize: Joi.number(),
+    pageNumber: Joi.number(),
+  }),
+};
+
+const queryDivisions = {
+  query: Joi.object().keys({
+    divisionName: Joi.string(),
+    pageSize: Joi.number(),
+    pageNumber: Joi.number(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -115,5 +131,7 @@ module.exports = {
   getLiveBreaks,
   getLiveBreakByUserId,
   getLiveBreakById,
-  getSubCategoriesForACategory
+  getSubCategoriesForACategory,
+  queryTeams,
+  queryDivisions,
 };

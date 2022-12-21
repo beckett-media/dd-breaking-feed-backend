@@ -49,6 +49,21 @@ router.patch(
 );
 
 router.get(
+  "/teams",
+  validate(liveBreakValidation.queryTeams),
+  auth,
+  liveBreakController.queryTeams
+);
+
+router.get(
+  "/divisions",
+  validate(liveBreakValidation.queryDivisions),
+  auth,
+  liveBreakController.queryDivisions
+);
+
+
+router.get(
   "/:liveBreakId",
   validate(liveBreakValidation.getLiveBreakById),
   auth,

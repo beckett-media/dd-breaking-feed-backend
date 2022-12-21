@@ -7,13 +7,10 @@ const {
 } = require("../util/enums");
 const { getSuccessObject } = require("../util/utils");
 
-const LiveBreak = Parse.Object.extend("LiveBreak");
-
 const createLiveBreak = catchAsync(async (req, res) => {
   const liveBreak = await liveBreakService.createLiveBreak(
     req.user,
     req.body,
-    LiveBreak
   );
   res.json(liveBreak);
 });
@@ -80,6 +77,17 @@ const getLiveBreakByUserId = catchAsync(async (req, res) => {
   res.json(liveBreaksResponse);
 });
 
+const queryTeams = catchAsync(async (req, res) => {
+  const teams = await liveBreakService.queryTeams(req.query);
+  res.json(getSuccessObject({ teams }));
+});
+
+const queryDivisions = catchAsync(async (req, res) => {
+  const divisions = await liveBreakService.queryDivisions(req.query);
+  res.json(getSuccessObject({ divisions }));
+});
+
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -91,4 +99,6 @@ module.exports = {
   getLiveBreakByUserId,
   getLiveBreakById,
   getSubCategoriesForACategory,
+  queryTeams,
+  queryDivisions,
 };

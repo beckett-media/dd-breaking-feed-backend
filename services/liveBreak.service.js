@@ -9,6 +9,7 @@ const {
   isLiveBreakDeletable,
   verifyCategoryWithBreakType,
 } = require("./helper");
+const { LiveBreak, classNames } = require("../classes");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
@@ -35,7 +36,7 @@ async function getLiveBreak(liveBreakId, internalUsage) {
   }
 }
 
-async function createLiveBreak(user, payload, LiveBreak) {
+async function createLiveBreak(user, payload) {
   //Creating a live break also creates a channel
   try {
     if (!verifyCategoryWithBreakType(payload.category, payload.breakType)) {
@@ -298,6 +299,34 @@ async function stopLiveStream(liveBreakId) {
   }
 }
 
+const queryTeams = async (query) => {
+  const { pageSize, pageNumber, teamName } = query;
+  const teamsQuery = new Parse.Query(classNames.Teams);
+  if (teamName) {
+    teamsQuery.fullText("teamName", teamName);
+  }
+  const queryResult = await teamsQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find();
+  const teams = queryResult.map((team) => team.toJSON());
+  return teams;
+};
+
+const queryDivisions = async (query) => {
+  const { pageSize, pageNumber, divisionName } = query;
+  const divisionsQuery = new Parse.Query(classNames.Divisions);
+  if (divisionName) {
+    divisionsQuery.fullText("name", divisionName);
+  }
+  const queryResult = await divisionsQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find();
+  const divisions = queryResult.map((division) => division.toJSON());
+  return divisions;
+};
+
 module.exports = {
   createLiveBreak,
   updateBreakInfo,
@@ -309,4 +338,6 @@ module.exports = {
   getLiveBreakByUserId,
   stopLiveStream,
   getLiveBreak,
+  queryTeams,
+  queryDivisions,
 };
