@@ -82,8 +82,8 @@ const queryTeams = catchAsync(async (req, res) => {
   res.json(getSuccessObject({ teams }));
 });
 
-const queryDivisions = catchAsync(async (req, res) => {
-  const divisions = await liveBreakService.queryDivisions(req.query);
+const getDivisionsNames = catchAsync(async (req, res) => {
+  const divisions = await liveBreakService.getDivisionsNames(req.query);
   res.json(getSuccessObject({ divisions }));
 });
 
@@ -100,5 +100,5 @@ module.exports = {
   getLiveBreakById,
   getSubCategoriesForACategory,
   queryTeams,
-  queryDivisions,
+  getDivisionsNames,
 };

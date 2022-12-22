@@ -4,7 +4,7 @@ const classNames = {
   LiveBreak: "LiveBreak",
   SaleItem: "SaleItem",
   ChatMessage: "ChatMessage",
-  Teams: "Teams",
+  Teams: "Team",
   Divisions: "Divisions",
 };
 

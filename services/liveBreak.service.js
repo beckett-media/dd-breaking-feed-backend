@@ -9,7 +9,7 @@ const {
   isLiveBreakDeletable,
   verifyCategoryWithBreakType,
 } = require("./helper");
-const { LiveBreak, classNames } = require("../classes");
+const { LiveBreak } = require("../classes");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
@@ -300,10 +300,16 @@ async function stopLiveStream(liveBreakId) {
 }
 
 const queryTeams = async (query) => {
-  const { pageSize, pageNumber, teamName } = query;
-  const teamsQuery = new Parse.Query(classNames.Teams);
+  const { pageSize, pageNumber, teamName, longTeamName, division } = query;
+  const teamsQuery = new Parse.Query("Team");
   if (teamName) {
-    teamsQuery.fullText("teamName", teamName);
+    teamsQuery.matches("teamName", teamName, "i");
+  }
+  if (longTeamName) {
+    teamsQuery.matches("longTeamName", longTeamName, "i");
+  }
+  if (division) {
+    teamsQuery.matches("division", division, "i");
   }
   const queryResult = await teamsQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -313,18 +319,17 @@ const queryTeams = async (query) => {
   return teams;
 };
 
-const queryDivisions = async (query) => {
-  const { pageSize, pageNumber, divisionName } = query;
-  const divisionsQuery = new Parse.Query(classNames.Divisions);
-  if (divisionName) {
-    divisionsQuery.fullText("name", divisionName);
-  }
-  const queryResult = await divisionsQuery
-    .skip((pageNumber - 1) * Number(pageSize))
-    .limit(Number(pageSize))
-    .find();
-  const divisions = queryResult.map((division) => division.toJSON());
-  return divisions;
+const getDivisionsNames = async () => {
+  const teamsQuery = new Parse.Query("Team");
+  const result = await teamsQuery.aggregate([
+    {
+      group: {
+        objectId: null,
+        divisions: { $addToSet: "$division" },
+      },
+    },
+  ]);
+  return result[0].divisions.sort();
 };
 
 module.exports = {
@@ -339,5 +344,5 @@ module.exports = {
   stopLiveStream,
   getLiveBreak,
   queryTeams,
-  queryDivisions,
+  getDivisionsNames,
 };

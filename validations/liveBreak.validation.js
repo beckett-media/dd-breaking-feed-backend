@@ -109,13 +109,15 @@ const getSubCategoriesForACategory = {
 
 const queryTeams = {
   query: Joi.object().keys({
+    division: Joi.string(),
+    longTeamName: Joi.string(),
     teamName: Joi.string(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),
 };
 
-const queryDivisions = {
+const getDivisionsNames = {
   query: Joi.object().keys({
     divisionName: Joi.string(),
     pageSize: Joi.number(),
@@ -133,5 +135,5 @@ module.exports = {
   getLiveBreakById,
   getSubCategoriesForACategory,
   queryTeams,
-  queryDivisions,
+  getDivisionsNames,
 };
