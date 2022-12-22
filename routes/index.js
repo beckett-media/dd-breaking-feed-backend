@@ -27,6 +27,10 @@ const defaultRoutes = [
   {
     path: "/user",
     route: require("./user.route"),
+  },
+  {
+    path: "/authenticate",
+    route: require("./auth.route"),
   }
 ];
 

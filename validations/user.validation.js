@@ -21,8 +21,16 @@ const joiUserSchema = {
       "username must contain alphabets (a-z), numbers (1-9), special characters ( . _ ) and cannot start or end with _ or ."
     ),
   email: Joi.string().email().max(255),
-  firstName: Joi.string().min(2).max(255),
-  lastName: Joi.string().min(2).max(255),
+  firstName: Joi.string()
+    .min(2)
+    .pattern(/^[a-zA-Z ]*$/)
+    .message("Only alphabets and spaces are allowed in first name")
+    .max(255),
+  lastName: Joi.string()
+    .min(2)
+    .pattern(/^[a-zA-Z ]*$/)
+    .message("Only alphabets and spaces are allowed in first name")
+    .max(255),
   profilePicture: Joi.string().allow(null).allow(""),
   gender: Joi.string()
     .allow(null)
@@ -36,8 +44,18 @@ const joiUserSchema = {
 
 const valRegisterRequest = {
   body: Joi.object().keys({
-    firstName: Joi.string().required().min(2).max(255),
-    lastName: Joi.string().required().min(2).max(255),
+    firstName: Joi.string()
+      .min(2)
+      .pattern(/^[a-zA-Z ]*$/)
+      .message("Only alphabets and spaces are allowed in first name")
+      .max(255)
+      .required(),
+    lastName: Joi.string()
+      .min(2)
+      .pattern(/^[a-zA-Z ]*$/)
+      .message("Only alphabets and spaces are allowed in last name")
+      .max(255)
+      .required(),
     email: Joi.string().email().required().min(5).max(255),
     password: Joi.string().required().min(6).max(255),
     osType: Joi.string()

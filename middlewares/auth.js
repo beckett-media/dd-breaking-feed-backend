@@ -1,29 +1,47 @@
-const httpStatus = require("http-status");
-const getUser = require("../services/getUser");
-const ApiError = require("../util/ApiError");
+const jwt = require("jsonwebtoken");
+const logger = require("../config/logger");
+const { createResObject } = require("../util/utilFunctions");
+const { stringConstants } = require("../util/constants");
+const { errorObjects } = require("../util/errorObjects");
+const { User } = require("../mongoose-models/user.model");
 
 module.exports = async (req, res, next) => {
-  const appToken = req.headers["x-app-token"];
-  const authToken = req.headers["x-auth-token"];
-
-  if (!appToken || !authToken)
-    return next(new ApiError(httpStatus.BAD_REQUEST, "Tokens not found"));
+  const token = req.header(stringConstants.AUTH_TOKEN_STRING);
+  if (!token) {
+    return next();
+  }
 
   try {
-    const payload = {
-      headers: {
-        authToken,
-        appToken,
-      },
-    };
-    let { success, user } = await getUser(payload);
-    if (!success)
-      return next(new ApiError(httpStatus.BAD_REQUEST, "User not found"));
-      if (!user.username)
-        return next(new ApiError(httpStatus.BAD_REQUEST, "Please update your profile, username is missing"));
+    const decoded = jwt.verify(token, process.env.JWT_PRIATE_KEY, {
+      ignoreExpiration: true,
+    });
+    const role = decoded.role;
+    // Check if user exists in the database, if not return from here itself
+    const user = await User.findById(decoded._id);
+    if (!user)
+      return res
+        .status(404)
+        .send(
+          createResObject(
+            false,
+            {},
+            stringConstants.USER_ID_DOEST_NOT_EXISTS,
+            errorObjects.USER_ID_DOEST_NOT_EXISTS
+          )
+        );
     req.user = user;
     return next();
   } catch (ex) {
-    return res.json(ex);
+    logger.error(ex);
+    return res
+      .status(401)
+      .send(
+        createResObject(
+          false,
+          {},
+          stringConstants.INVALID_OR_TOKEN_EXPIRED,
+          errorObjects.INVALID_OR_TOKEN_EXPIRED
+        )
+      );
   }
 };

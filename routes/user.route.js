@@ -9,7 +9,6 @@ const appAuth = require("../middlewares/authenticateApp");
 const { User } = require("../mongoose-models/user.model");
 const {
   valRegisterRequest,
-  valUsernameRequest,
   valChangePasswordRequest,
   valNewPasswordRequest,
   valVerifyOtp,
@@ -21,7 +20,7 @@ const { errorObjects } = require("../util/errorObjects");
 const sendMail = require("../services/email.service");
 
 const { userController } = require("../controllers");
-// const { createBrainTreeCustomerId } = require("../services/brainTree.service");
+const { createBrainTreeCustomerId } = require("../services/brainTree.service");
 
 /**
  * Register user with full name, email and password
@@ -51,7 +50,9 @@ router.post(
           )
         );
 
-    user = new User(_.pick(req.body, ["email", "password", "firstName", "lastName"]));
+    user = new User(
+      _.pick(req.body, ["email", "password", "firstName", "lastName"])
+    );
 
     user.addDeviceToken(deviceToken);
     user.metadata.osType = osType;
@@ -64,6 +65,9 @@ router.post(
     const refreshToken = user.generateRefreshToken();
 
     user.refreshToken = refreshToken.token;
+
+    const brainTreeId = await createBrainTreeCustomerId(user);
+    user.brainTreeId = brainTreeId;
 
     user = await user.save();
 
@@ -83,51 +87,6 @@ router.post(
         { user: returnObject },
         stringConstants.USER_REGISTERATION_SUCCESSFUL
       )
-    );
-  }
-);
-
-router.post(
-  "/add-update-username",
-  [appAuth, auth, validate(valUsernameRequest)],
-  async (req, res) => {
-    const userId = req.user._id;
-    const username = req.body.username.toLowerCase();
-    let user = await User.findOne({ username: username });
-    if (user)
-      return res
-        .status(400)
-        .send(
-          createResObject(
-            false,
-            {},
-            stringConstants.USERNAME_ALREADY_TAKEN,
-            errorObjects.USERNAME_ALREADY_TAKEN
-          )
-        );
-    user = await User.findById(userId);
-    if (!user)
-      return res
-        .status(404)
-        .send(
-          createResObject(
-            false,
-            {},
-            stringConstants.USER_ID_DOEST_NOT_EXISTS,
-            errorObjects.USER_ID_DOEST_NOT_EXISTS
-          )
-        );
-    user.username = username;
-    user.isComplete = user.isBasicInfoCompleted();
-    user = await user.save();
-
-    user = user.getUserBasicInfo();
-
-    // fix below
-    // updateUserWebhook(user, headers);
-
-    return res.send(
-      createResObject(true, { user }, stringConstants.UPDATE_SUCCESSFUL)
     );
   }
 );
@@ -156,7 +115,7 @@ router.post(
           )
         );
 
-        const valid = await bcrypt.compare(oldPassword, user.password);
+    const valid = await bcrypt.compare(oldPassword, user.password);
     if (!valid)
       return res
         .status(400)

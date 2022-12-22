@@ -1,9 +1,7 @@
-const Parse = require("parse/node").Parse;
 const braintree = require("braintree");
 const { throwBrainTreeError } = require("../helpers/brainTree.helper");
 const { BrainTreePaymentMethod } = require("../mongoose-models");
 const SimpleLogger = require("../config/logger");
-const userServices = require("./user.service");
 const {
   createBrainTreeTransaction,
 } = require("./brainTreeTransaction.service");
@@ -25,9 +23,11 @@ const getClientToken = async () => {
   return response.clientToken;
 };
 
-const addPaymentMethod = async (_authTokens, user, paymentMethodNonce) => {
+const addPaymentMethod = async (user, paymentMethodNonce) => {
   if (!user.brainTreeId) {
-    user = await createBrainTreeCustomerId(user);
+    const brainTreeId = await createBrainTreeCustomerId(user);
+    user.brainTreeId = brainTreeId;
+    user.save();
   }
 
   const res = await gateway.paymentMethod.create({
@@ -93,7 +93,6 @@ const queryPaymentMethods = async (filter, options) => {
   return results;
 };
 
-// fix this
 const createBrainTreeCustomerId = async (user) => {
   if (user.brainTreeId) return user;
 
@@ -106,6 +105,8 @@ const createBrainTreeCustomerId = async (user) => {
     SimpleLogger.error(deepErrors);
     return user;
   }
+
+  return response.customer.id;
 };
 
 const chargeSaleItem = async (user, payload) => {
