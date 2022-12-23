@@ -5,13 +5,6 @@ const chatValidation = require("../validations/chat.validation");
 const { chatController } = require("../controllers");
 const router = express.Router();
 
-let i = 0
-router.get("/test", (req, res) => {
-  i++;
-  console.log("test", i);
-  res.send("Hello World");
-});
-
 router.post(
   "/message",
   validate(chatValidation.sendChatMessage),

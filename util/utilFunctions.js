@@ -1,7 +1,7 @@
 const _ = require("lodash");
 const { stringConstants } = require("./constants");
 
-const createResObject = (success, object = {}, message, error) => {
+module.exports.createResObject = (success, object = {}, message, error) => {
   if (error) {
     return {
       success,
@@ -17,7 +17,7 @@ const createResObject = (success, object = {}, message, error) => {
   };
 };
 
-const createBrainTreeErrorObject = (errors) => {
+module.exports.createBrainTreeErrorObject = (errors) => {
   if (errors) {
     return {
       success: false,
@@ -35,9 +35,6 @@ const createBrainTreeErrorObject = (errors) => {
     };
   }
 };
-
-module.exports.createResObject = createResObject;
-module.exports.createBrainTreeErrorObject = createBrainTreeErrorObject;
 
 module.exports.errorResponse = (
   res,

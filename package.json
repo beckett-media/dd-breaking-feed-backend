@@ -3,8 +3,6 @@
   "version": "1.0.0",
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.45.0",
-    "@hapi/joi": "^17.1.1",
-    "@hapi/joi-date": "^2.0.1",
     "@joi/date": "^2.1.0",
     "@sendgrid/mail": "^7.7.0",
     "aws-sdk": "^2.1048.0",
@@ -42,7 +40,8 @@
     "prettier"
   ],
   "scripts": {
-    "start": "pm2 start ecosystem.config.json --no-daemon",
+    "start-pm2": "pm2 start ecosystem.config.json --no-daemon",
+    "start": "cross-env NODE_ENV=production node index.js",
     "dev": "cross-env NODE_ENV=development nodemon index.js",
     "dev-server": "cross-env NODE_ENV=development node index.js"
   }
