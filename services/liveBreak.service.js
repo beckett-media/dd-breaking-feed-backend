@@ -8,8 +8,9 @@ const { diffMinutes } = require("../util/time");
 const {
   isLiveBreakDeletable,
   verifyCategoryWithBreakType,
+  getBreakSaleItems,
 } = require("./helper");
-const { LiveBreak } = require("../classes");
+const { LiveBreak, Divisions } = require("../classes");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
@@ -117,8 +118,22 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   }
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
-  if (!liveBreak)
+  if (!liveBreak) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
+  }
+
+  if (
+    payload.category !== liveBreak.get("category") ||
+    payload.breakType !== liveBreak.get("breakType")
+  ) {
+    let existingSaleItems = await getBreakSaleItems({ liveBreakId });
+    if (existingSaleItems.length > 0) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You can't update category or break type, when there are items already added to the break."
+      );
+    }
+  }
 
   let liveBreakCreator = liveBreak.get("userId");
   if (liveBreakCreator !== user.id)
@@ -132,11 +147,12 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     liveBreak.get("scheduledDateTime")
   );
 
-  if (timeDiffInMinutes < 60)
+  if (timeDiffInMinutes < 60) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "Live Break is about to start!, You can't update it"
     );
+  }
 
   // liveBreak.set("isBuyIn", payload.isBuyIn);
 
@@ -300,16 +316,11 @@ async function stopLiveStream(liveBreakId) {
 }
 
 const queryTeams = async (query) => {
-  const { pageSize, pageNumber, teamName, longTeamName, division } = query;
+  const { pageSize, pageNumber, teamName } = query;
   const teamsQuery = new Parse.Query("Team");
+
   if (teamName) {
-    teamsQuery.matches("teamName", teamName, "i");
-  }
-  if (longTeamName) {
-    teamsQuery.matches("longTeamName", longTeamName, "i");
-  }
-  if (division) {
-    teamsQuery.matches("division", division, "i");
+    teamsQuery.matches("longTeamName", teamName, "i");
   }
   const queryResult = await teamsQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -319,17 +330,20 @@ const queryTeams = async (query) => {
   return teams;
 };
 
-const getDivisionsNames = async () => {
-  const teamsQuery = new Parse.Query("Team");
-  const result = await teamsQuery.aggregate([
-    {
-      group: {
-        objectId: null,
-        divisions: { $addToSet: "$division" },
-      },
-    },
-  ]);
-  return result[0].divisions.sort();
+const getDivisionsNames = async (query) => {
+  const { name, pageNumber, pageSize } = query;
+  const divisionQuery = new Parse.Query(Divisions);
+
+  if (name) {
+    divisionQuery.matches("lowerCasedName", name, "i");
+  }
+
+  const queryResult = await divisionQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find();
+  const divisions = queryResult.map((team) => team.toJSON());
+  return divisions;
 };
 
 module.exports = {

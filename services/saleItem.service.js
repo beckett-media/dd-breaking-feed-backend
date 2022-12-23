@@ -1,11 +1,13 @@
 const httpStatus = require("http-status");
 const Parse = require("parse/node").Parse;
-const { LiveBreak, SaleItem } = require("../classes");
+const { LiveBreak, SaleItem, Teams, Divisions } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { getSuccessObject } = require("../util/utils");
 const { getLiveBreak } = require("./liveBreak.service");
 const { isSaleItemCategory } = require("./helper");
 const processPayment = require("./processPayment");
+const { getTeamById } = require("../helpers/team.helper");
+const { getDivisionById } = require("../helpers/division.helper");
 
 async function createSaleItem(user, payload) {
   const liveBreakId = payload.liveBreakId;
@@ -19,11 +21,25 @@ async function createSaleItem(user, payload) {
       httpStatus.BAD_REQUEST,
       "Live Break and Sale Item Category mismatched"
     );
-
   let saleItem = new SaleItem();
 
   let liveBreakRef = new LiveBreak();
   liveBreakRef.id = liveBreakId;
+
+  if (payload.team) {
+    await getTeamById(payload.team);
+    let teamRef = new Teams();
+    teamRef.id = payload.team;
+    saleItem.set("team", teamRef);
+    delete payload.team;
+  }
+  if (payload.division) {
+    await getDivisionById(payload.division);
+    let divisionRef = new Divisions();
+    divisionRef.id = payload.division;
+    saleItem.set("division", divisionRef);
+    delete payload.division;
+  }
 
   try {
     await saleItem.save({
@@ -112,12 +128,29 @@ async function updateSaleItem(user, saleItemId, payload) {
       );
     }
   }
+
   let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
-  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
+  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory)) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "Live Break and Sale Item Category mismatched"
     );
+  }
+
+  if (payload.team) {
+    await getTeamById(payload.team);
+    let teamRef = new Teams();
+    teamRef.id = payload.team;
+    saleItem.set("team", teamRef);
+    delete payload.team;
+  }
+  if (payload.division) {
+    await getDivisionById(payload.division);
+    let divisionRef = new Divisions();
+    divisionRef.id = payload.division;
+    saleItem.set("division", divisionRef);
+    delete payload.division;
+  }
 
   try {
     await saleItem.save(payload);

@@ -3,17 +3,23 @@ const { getAllSubCategories } = require("../util/enums");
 const Joi = require("joi").extend(require("@joi/date"));
 
 const createSaleItem = {
-  body: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
-    itemType: Joi.string().required(),
-    itemCategory: Joi.string().required().valid(...getAllSubCategories()),
-    breakTypeValue: Joi.string().required(),
-    itemName: Joi.string().required(),
-    description: Joi.string().required(),
-    price: Joi.number().min(1).required(),
-    quantity: Joi.number().min(1).required(),
-    image: Joi.string(),
-  }),
+  body: Joi.object()
+    .keys({
+      liveBreakId: Joi.string().required(),
+      itemType: Joi.string().required(),
+      itemCategory: Joi.string()
+        .required()
+        .valid(...getAllSubCategories()),
+      team: Joi.string(),
+      division: Joi.string(),
+      itemName: Joi.string().required(),
+      description: Joi.string().required(),
+      price: Joi.number().min(1).required(),
+      quantity: Joi.number().min(1).required(),
+      image: Joi.string(),
+    })
+    .or("team", "division")
+    .required(),
 };
 
 const updateSaleItem = {
@@ -22,14 +28,19 @@ const updateSaleItem = {
   }),
   body: Joi.object().keys({
     itemType: Joi.string().required(),
-    itemCategory: Joi.string().required().valid(...getAllSubCategories()),
-    breakTypeValue: Joi.string().required(),
+    itemCategory: Joi.string()
+      .required()
+      .valid(...getAllSubCategories()),
+    team: Joi.string(),
+    division: Joi.string(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
     image: Joi.string(),
-  }),
+  })
+  .or("team", "division")
+  .required(),
 };
 
 const deleteSaleItem = {
@@ -57,5 +68,5 @@ module.exports = {
   updateSaleItem,
   deleteSaleItem,
   getSaleItems,
-  getSaleItemById
+  getSaleItemById,
 };

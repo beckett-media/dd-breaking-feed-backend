@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 2,
       maxlength: 255,
+      match: /^[a-zA-Z ]*$/,
       trim: true,
     },
     lastName: {
@@ -24,6 +25,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 2,
       maxlength: 255,
+      match: /^[a-zA-Z ]*$/,
       trim: true,
     },
     email: {

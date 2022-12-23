@@ -131,6 +131,8 @@ module.exports.stringConstants = {
 
   GOOGLE_NO_TOKEN: "Token Not found",
 
+  NO_AUTH_TOKEN_FOUND: "Auth Token Not found",
+
   FACEBOOK_NO_TOKEN: "Token Not found",
 
   TWITTER_NO_TOKEN: "Token Not found",

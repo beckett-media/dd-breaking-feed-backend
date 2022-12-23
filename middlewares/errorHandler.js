@@ -1,6 +1,8 @@
+const Parse = require("parse/node").Parse;
 const logger = require("../config/logger");
 const httpStatus = require("http-status");
 const { createBrainTreeErrorObject } = require("../util/utils");
+const { handleParseServerError } = require("../helpers/parse.helper");
 
 /**
  * @description Middleware to handle all global errors
@@ -11,6 +13,10 @@ const { createBrainTreeErrorObject } = require("../util/utils");
  */
 function errorHandler(err, req, res, next) {
   if (err) {
+    if (err instanceof Parse.Error) {
+      // handle parse error
+      err = handleParseServerError(err);
+    }
     let { statusCode, message } = err;
     let subCodeMessage = httpStatus[statusCode];
 

@@ -419,7 +419,7 @@ module.exports = router;
  * @swagger
  * /divisions:
  *   get:
- *     summary: Get the names of divisions
+ *     summary: Get the names of divisions and can filter using name string
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -443,6 +443,11 @@ module.exports = router;
  *         schema:
  *           type: number
  *         description: pageNumber is for pagination, which page you want to get
+ *       - in: query
+ *         name: name
+ *         schema:
+ *           type: string
+ *         description: name of the division or sub string of the name
  */
 
 /**
@@ -451,7 +456,7 @@ module.exports = router;
  * @swagger
  * /teams:
  *   get:
- *     summary: Get the teams and filter them by division, teamName or longTeamName
+ *     summary: Get the teams and filter them teamName
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -479,15 +484,5 @@ module.exports = router;
  *         name: teamName
  *         schema:
  *           type: String
- *         description: filter teams by teamName or part of string contained in teamName
- *       - in: query
- *         name: longTeamName
- *         schema:
- *           type: string
- *         description: filter teams by longTeamName or part of string contained in longTeamName
- *       - in: query
- *         name: division
- *         schema:
- *           type: string
- *         description: filter teams by division or part of string contained in division
+ *         description: filter teams by teamName or could be subString of fullTeamName
  */

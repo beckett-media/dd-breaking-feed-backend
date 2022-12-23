@@ -9,8 +9,11 @@ const createLiveBreak = {
     scheduledDateTime: Joi.date()
       .format("yyyy-MM-dd'T'HH:mm:ssZ")
       .iso()
-      .greater("now")
-      .message("Date must be in future")
+      .greater(new Date().setMinutes(new Date().getMinutes() + 5))
+      .less(new Date().setDate(new Date().getDate() + 2 * 7))
+      .message(
+        "Date should greater than 5 minutes and less than 2 weeks from now"
+      )
       .required(),
     title: Joi.string().required(),
     category: Joi.string()
@@ -35,8 +38,11 @@ const updateLiveBreak = {
     scheduledDateTime: Joi.date()
       .format("yyyy-MM-dd'T'HH:mm:ssZ")
       .iso()
-      .greater("now")
-      .message("Date must be in future")
+      .greater(new Date().setMinutes(new Date().getMinutes() + 5))
+      .less(new Date().setDate(new Date().getDate() + 2 * 7))
+      .message(
+        "Date should greater than 5 minutes and less than 2 weeks from now"
+      )
       .required(),
     title: Joi.string().required(),
     category: Joi.string()
@@ -109,8 +115,6 @@ const getSubCategoriesForACategory = {
 
 const queryTeams = {
   query: Joi.object().keys({
-    division: Joi.string(),
-    longTeamName: Joi.string(),
     teamName: Joi.string(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
@@ -119,7 +123,7 @@ const queryTeams = {
 
 const getDivisionsNames = {
   query: Joi.object().keys({
-    divisionName: Joi.string(),
+    name: Joi.string(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),

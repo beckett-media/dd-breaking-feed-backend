@@ -1,4 +1,6 @@
 const httpStatus = require("http-status");
+const Parse = require("parse/node").Parse;
+const { LiveBreak } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 
@@ -54,9 +56,29 @@ const isSaleItemCategory = (liveBreakCategory, saleItemCategory) =>
 const verifyCategoryWithBreakType = (category, breakType) =>
   LiveBreakCategoriesAndSubCategories[category].breakTypes.includes(breakType);
 
+  async function getBreakSaleItems(payload) {
+    let { liveBreakId } = payload;
+    let liveBreak = new LiveBreak();
+    liveBreak.id = liveBreakId;
+    let query = new Parse.Query("SaleItem");
+    query.equalTo("liveBreak", liveBreak);
+  
+    try {
+      let queryResult = await query.find({ useMasterKey: true });
+
+      let saleItems = queryResult.map(function (saleItem) {
+        return saleItem.toJSON();
+      });
+      return saleItems;
+    } catch (error) {
+      throw new Error(error.message);
+    }
+  }
+
 module.exports = {
   isLiveBreakDeletable,
   isSaleItemCategory,
   verifyCategoryWithBreakType,
   isSaleItemSaleable,
+  getBreakSaleItems,
 };

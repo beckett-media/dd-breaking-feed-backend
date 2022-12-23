@@ -62,6 +62,7 @@ module.exports = router;
  *       - bearerAuth: []
  *     requestBody:
  *       required: true
+ *       description: One value from team or division is required
  *       content:
  *         application/json:
  *           schema:
@@ -72,6 +73,8 @@ module.exports = router;
  *               - price
  *               - itemCategory
  *               - itemType
+ *               - team
+ *               - division
  *               - breakTypeValue
  *               - description
  *               - quantity
@@ -94,10 +97,14 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
- *               breakTypeValue:
+ *               team:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
+ *                 description: This will be teamId.
+ *               division:
+ *                 type: string
+ *                 required: true
+ *                 description: this will be divisionId
  *               description:
  *                 type: string
  *                 required: true
@@ -114,7 +121,7 @@ module.exports = router;
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               breakTypeValue: breakTypeValue 1
+ *               team: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
  */
@@ -166,10 +173,14 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
- *               breakTypeValue:
+ *               team:
  *                 type: string
  *                 required: true
- *                 description: No validation yet on breakTypeValue (division). Its value is dependent on the Live Break Type.
+ *                 description: This will be teamId.
+ *               division:
+ *                 type: string
+ *                 required: true
+ *                 description: this will be divisionId
  *               description:
  *                 type: string
  *                 required: true
@@ -187,7 +198,7 @@ module.exports = router;
  *               price: 1000
  *               itemType: Item 1
  *               itemCategory: Hockey
- *               breakTypeValue: breakTypeValue 1
+ *               team: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
  */
@@ -241,7 +252,7 @@ module.exports = router;
  */
 
 /**
- * 
+ *
  * @swagger
  * /sale-item:
  *   get:

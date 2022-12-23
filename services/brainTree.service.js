@@ -27,7 +27,7 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
   if (!user.brainTreeId) {
     const brainTreeId = await createBrainTreeCustomerId(user);
     user.brainTreeId = brainTreeId;
-    user.save();
+    await user.save();
   }
 
   const res = await gateway.paymentMethod.create({
@@ -94,7 +94,7 @@ const queryPaymentMethods = async (filter, options) => {
 };
 
 const createBrainTreeCustomerId = async (user) => {
-  if (user.brainTreeId) return user;
+  if (user.brainTreeId) return user.brainTreeId;
 
   const response = await gateway.customer.create({
     email: user.email,

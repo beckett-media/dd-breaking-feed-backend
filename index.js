@@ -1,7 +1,9 @@
 const path = require('path');
 const dotenv = require("dotenv");
 const logger = require("./config/logger");
-const morgan = require('./config/morgan');
+const morgan = require("./config/morgan");
+
+require("express-async-errors");
 
 console.log(path.join(__dirname, `/.env.${process.env.NODE_ENV}`));
 dotenv.config({ path: path.join(__dirname, `/.env.${process.env.NODE_ENV}`) });

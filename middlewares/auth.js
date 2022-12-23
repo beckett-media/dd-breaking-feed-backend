@@ -8,13 +8,20 @@ const { User } = require("../mongoose-models/user.model");
 module.exports = async (req, res, next) => {
   const token = req.header(stringConstants.AUTH_TOKEN_STRING);
   if (!token) {
-    return next();
+    return res
+      .status(401)
+      .send(
+        createResObject(
+          false,
+          {},
+          stringConstants.NO_AUTH_TOKEN_FOUND,
+          errorObjects.NO_AUTH_TOKEN_FOUND
+        )
+      );
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_PRIATE_KEY, {
-      ignoreExpiration: true,
-    });
+    const decoded = jwt.verify(token, process.env.JWT_PRIATE_KEY);
     const role = decoded.role;
     // Check if user exists in the database, if not return from here itself
     const user = await User.findById(decoded._id);
