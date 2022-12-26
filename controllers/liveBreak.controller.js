@@ -64,7 +64,7 @@ const getLiveBreaks = catchAsync(async (req, res) => {
 
 const getLiveBreakById = catchAsync(async (req, res) => {
   const liveBreaksResponse = await liveBreakService.getLiveBreakById(
-    req.params.liveBreakId
+    req.params.id
   );
   res.json(liveBreaksResponse);
 });

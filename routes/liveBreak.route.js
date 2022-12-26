@@ -63,7 +63,7 @@ router.get(
 );
 
 router.get(
-  "/:liveBreakId",
+  "/:id",
   validate(liveBreakValidation.getLiveBreakById),
   auth,
   liveBreakController.getLiveBreakById
@@ -284,6 +284,30 @@ module.exports = router;
 
 /**
  * @swagger
+ * /live-break/{id}:
+ *   get:
+ *     summary: Get Live Break by Id
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        description: id will be LiveBreak Id
+ *        required: true
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *             properties:
+ *             example:
+ */
+
+/**
+ * @swagger
  * /live-break/stop/{id}:
  *   patch:
  *     summary: Stop Live Break By Id
@@ -481,8 +505,8 @@ module.exports = router;
  *           type: number
  *         description: pageNumber is for pagination, which page you want to get
  *       - in: query
- *         name: teamName
+ *         name: name
  *         schema:
  *           type: String
- *         description: filter teams by teamName or could be subString of fullTeamName
+ *         description: filter teams by name (teamName) or could be subString of fullTeamName
  */

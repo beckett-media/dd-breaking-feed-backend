@@ -118,9 +118,12 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   }
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
-  if (!liveBreak) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Live Break not found");
-  }
+
+  if (liveBreak.get("userId") !== user.id)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not allowed to Update this live break."
+    );
 
   if (
     payload.category !== liveBreak.get("category") ||
@@ -135,13 +138,6 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     }
   }
 
-  let liveBreakCreator = liveBreak.get("userId");
-  if (liveBreakCreator !== user.id)
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "You are not allowed to Update this live break."
-    );
-
   const timeDiffInMinutes = diffMinutes(
     new Date(),
     liveBreak.get("scheduledDateTime")
@@ -154,10 +150,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     );
   }
 
-  // liveBreak.set("isBuyIn", payload.isBuyIn);
-
   await liveBreak.save(payload);
-  liveBreak.set("liveBreakId", liveBreak.id);
   return getSuccessObject({ liveBreak: liveBreak.toJSON() });
 }
 
@@ -316,11 +309,11 @@ async function stopLiveStream(liveBreakId) {
 }
 
 const queryTeams = async (query) => {
-  const { pageSize, pageNumber, teamName } = query;
+  const { name, pageSize, pageNumber } = query;
   const teamsQuery = new Parse.Query("Team");
 
-  if (teamName) {
-    teamsQuery.matches("longTeamName", teamName, "i");
+  if (name) {
+    teamsQuery.matches("longTeamName", name, "i");
   }
   const queryResult = await teamsQuery
     .skip((pageNumber - 1) * Number(pageSize))

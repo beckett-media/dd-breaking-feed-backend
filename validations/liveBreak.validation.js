@@ -4,59 +4,53 @@ const {
   LiveBreakCategoriesAndSubCategories,
 } = require("../util/enums");
 
+const liveBreakScheema = {
+  scheduledDateTime: Joi.date()
+    .format("yyyy-MM-dd'T'HH:mm:ssZ")
+    .iso()
+    .greater(new Date().setMinutes(new Date().getMinutes() + 5))
+    .message("Date and time must be at least 5 minutes in the future.")
+    .less(new Date().setDate(new Date().getDate() + 2 * 7))
+    .message("Date and time must be within 5 minutes and 2 weeks from now.")
+    .required(),
+  title: Joi.string().min(7).max(50).required(),
+  category: Joi.string()
+    .required()
+    .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
+  breakType: Joi.string().valid(...BreakTypesEnums),
+  description: Joi.string().required(),
+  isBuyIn: Joi.boolean().required(),
+};
+
 const createLiveBreak = {
-  body: Joi.object().keys({
-    scheduledDateTime: Joi.date()
-      .format("yyyy-MM-dd'T'HH:mm:ssZ")
-      .iso()
-      .greater(new Date().setMinutes(new Date().getMinutes() + 5))
-      .less(new Date().setDate(new Date().getDate() + 2 * 7))
-      .message(
-        "Date should greater than 5 minutes and less than 2 weeks from now"
-      )
-      .required(),
-    title: Joi.string().required(),
-    category: Joi.string()
-      .required()
-      .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string().valid(...BreakTypesEnums),
-    description: Joi.string().required(),
-    isBuyIn: Joi.boolean().required(),
-    // slotsAvailable: Joi.number().when("isBuyIn", {
-    //   is: Joi.exist(),
-    //   then: Joi.number().required().min(1),
-    //   otherwise: Joi.forbidden(),
-    // }),
-  }),
+  body: Joi.object(liveBreakScheema).fork(
+    [
+      "scheduledDateTime",
+      "title",
+      "category",
+      "breakType",
+      "description",
+      "isBuyIn",
+    ],
+    (schema) => schema
+  ),
 };
 
 const updateLiveBreak = {
   params: Joi.object().keys({
     id: Joi.string().required(),
   }),
-  body: Joi.object().keys({
-    scheduledDateTime: Joi.date()
-      .format("yyyy-MM-dd'T'HH:mm:ssZ")
-      .iso()
-      .greater(new Date().setMinutes(new Date().getMinutes() + 5))
-      .less(new Date().setDate(new Date().getDate() + 2 * 7))
-      .message(
-        "Date should greater than 5 minutes and less than 2 weeks from now"
-      )
-      .required(),
-    title: Joi.string().required(),
-    category: Joi.string()
-      .required()
-      .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-    breakType: Joi.string().valid(...BreakTypesEnums),
-    description: Joi.string().required(),
-    isBuyIn: Joi.boolean().required(),
-    // slotsAvailable: Joi.number().when("isBuyIn", {
-    //   is: Joi.exist(),
-    //   then: Joi.number().required().min(1),
-    //   otherwise: Joi.forbidden(),
-    // }),
-  }),
+  body: Joi.object(liveBreakScheema).fork(
+    [
+      "scheduledDateTime",
+      "title",
+      "category",
+      "breakType",
+      "description",
+      "isBuyIn",
+    ],
+    (schema) => schema
+  ),
 };
 
 const deleteLiveBreak = {
@@ -73,7 +67,7 @@ const startLiveBreak = {
 
 const getLiveBreakById = {
   params: Joi.object().keys({
-    liveBreakId: Joi.string().required(),
+    id: Joi.string().required(),
   }),
 };
 
@@ -115,7 +109,7 @@ const getSubCategoriesForACategory = {
 
 const queryTeams = {
   query: Joi.object().keys({
-    teamName: Joi.string().allow(""),
+    name: Joi.string().allow(""),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),
