@@ -124,6 +124,7 @@ module.exports = router;
  *               team: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
+ *               image: url_key_goes_here.png (optional)
  */
 
 /**
@@ -201,6 +202,7 @@ module.exports = router;
  *               team: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
+ *               image: url_key_goes_here.png (optional)
  */
 
 /**
