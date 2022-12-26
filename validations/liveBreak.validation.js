@@ -115,7 +115,7 @@ const getSubCategoriesForACategory = {
 
 const queryTeams = {
   query: Joi.object().keys({
-    teamName: Joi.string(),
+    teamName: Joi.string().allow(""),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),
@@ -123,7 +123,7 @@ const queryTeams = {
 
 const getDivisionsNames = {
   query: Joi.object().keys({
-    name: Joi.string(),
+    name: Joi.string().allow(""),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
   }),

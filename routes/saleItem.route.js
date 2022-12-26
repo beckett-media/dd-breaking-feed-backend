@@ -100,11 +100,11 @@ module.exports = router;
  *               team:
  *                 type: string
  *                 required: true
- *                 description: This will be teamId.
+ *                 description: This will be teamId and for now you can send either team or divison.
  *               division:
  *                 type: string
  *                 required: true
- *                 description: this will be divisionId
+ *                 description: this will be divisionId and for now you can send either team or divison.
  *               description:
  *                 type: string
  *                 required: true
@@ -176,11 +176,11 @@ module.exports = router;
  *               team:
  *                 type: string
  *                 required: true
- *                 description: This will be teamId.
+ *                 description: This will be teamId and for now you can send either team or divison.
  *               division:
  *                 type: string
  *                 required: true
- *                 description: this will be divisionId
+ *                 description: This will be divisionId and for now you can send either team or divison.
  *               description:
  *                 type: string
  *                 required: true
