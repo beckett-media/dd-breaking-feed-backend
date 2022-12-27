@@ -194,6 +194,7 @@ async function getLiveBreaks(query) {
     scheduled,
     pageSize,
     pageNumber,
+    sortBy,
   } = query;
   let liveBreakQuery = new Parse.Query("LiveBreak");
 
@@ -212,14 +213,24 @@ async function getLiveBreaks(query) {
 
   if (isLive) {
     liveBreakQuery.equalTo("isLive", true);
-    liveBreakQuery.descending("actualDateTime");
   }
 
   if (!isLive && query.isLive) {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
-    liveBreakQuery.descending("scheduledDateTime");
+  }
+
+  if (sortBy) {
+    sortBy.split(",").forEach((sortOption) => {
+      const [key, order] = sortOption.split(":");
+      if (order.toLowerCase().trim() === "desc") {
+        liveBreakQuery.descending(key);
+      }
+      if (order.toLowerCase().trim() === "asc") {
+        liveBreakQuery.ascending(key);
+      }
+    });
   }
 
   let queryResult = await liveBreakQuery
@@ -233,7 +244,7 @@ async function getLiveBreaks(query) {
 
 async function getLiveBreakByUserId(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
-  let { isLive, breakType, category, scheduled, pageSize, pageNumber } = query;
+  let { isLive, breakType, category, scheduled, pageSize, pageNumber, sortBy } = query;
 
   liveBreakQuery.equalTo("userId", user.id);
 
@@ -245,16 +256,26 @@ async function getLiveBreakByUserId(user, query) {
   }
   if (isLive) {
     liveBreakQuery.equalTo("isLive", true);
-    liveBreakQuery.descending("actualDateTime");
   }
   if (!isLive && query.isLive) {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
-    liveBreakQuery.descending("actualDateTime");
   }
   if (scheduled) {
     liveBreakQuery.greaterThan("scheduledDateTime", new Date());
+  }
+
+  if (sortBy) {
+    sortBy.split(",").forEach((sortOption) => {
+      const [key, order] = sortOption.split(":");
+      if (order.toLowerCase().trim() === "desc") {
+        liveBreakQuery.descending(key);
+      }
+      if (order.toLowerCase().trim() === "asc") {
+        liveBreakQuery.ascending(key);
+      }
+    });
   }
 
   let queryResult = await liveBreakQuery

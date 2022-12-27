@@ -376,6 +376,12 @@ module.exports = router;
  *         schema:
  *           type: string
  *         description: username of the seller
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         example: "scheduledDateTime:asc,createdAt:desc"
+ *         description: sortBy is for sorting, which fields you want to sort by ascending or descending
  */
 
 /**
@@ -435,6 +441,12 @@ module.exports = router;
  *         schema:
  *           type: string
  *         description: username of the seller
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         example: "scheduledDateTime:asc,createdAt:desc"
+ *         description: sortBy is for sorting, which fields you want to sort by ascending or descending
  */
 
 /**

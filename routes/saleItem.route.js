@@ -72,7 +72,6 @@ module.exports = router;
  *               - itemName
  *               - price
  *               - itemCategory
- *               - itemType
  *               - team
  *               - division
  *               - breakTypeValue
@@ -89,10 +88,6 @@ module.exports = router;
  *                 type: number
  *                 required: true
  *                 description: should be greater than zero
- *               itemType:
- *                 type: string
- *                 required: true
- *                 description: No validation on item category value
  *               itemCategory:
  *                 type: string
  *                 required: true
@@ -119,7 +114,6 @@ module.exports = router;
  *               liveBreakId: cLkYnlTcZJ
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
- *               itemType: Item 1
  *               itemCategory: Hockey
  *               team: cLkYnlTcZJ
  *               description: xyz
@@ -151,7 +145,6 @@ module.exports = router;
  *               - itemName
  *               - price
  *               - itemCategory
- *               - itemType
  *               - breakTypeValue
  *               - description
  *               - quantity
@@ -162,10 +155,6 @@ module.exports = router;
  *               itemName:
  *                 type: string
  *                 required: true
- *               itemType:
- *                 type: string
- *                 required: true
- *                 description: No validation on item category type
  *               price:
  *                 type: number
  *                 required: true
@@ -197,7 +186,6 @@ module.exports = router;
  *               liveBreakId: cLkYnlTcZJ
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
- *               itemType: Item 1
  *               itemCategory: Hockey
  *               team: cLkYnlTcZJ
  *               description: xyz
@@ -279,4 +267,10 @@ module.exports = router;
  *           type: number
  *         description: pageNumber is for pagination, which page you want to get
  *         example: ?liveBreakId=cLkYnlTcZJ&pageSize=10&pageNumber=1
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         example: "createdAt:desc"
+ *         description: sortBy is for sorting, which fields you want to sort by ascending or descending
  */

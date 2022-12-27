@@ -59,13 +59,24 @@ async function createSaleItem(user, payload) {
 }
 
 async function getBreakSaleItems(payload) {
-  let { pageSize, pageNumber, liveBreakId } = payload;
+  let { pageSize, pageNumber, liveBreakId, sortBy } = payload;
   let liveBreak = new LiveBreak();
   liveBreak.id = liveBreakId;
   let query = new Parse.Query("SaleItem");
   query.equalTo("liveBreak", liveBreak);
-  query.descending("createdAt");
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
+
+  if (sortBy) {
+    sortBy.split(",").forEach((sortOption) => {
+      const [key, order] = sortOption.split(":");
+      if (order.toLowerCase().trim() === "desc") {
+        query.descending(key);
+      }
+      if (order.toLowerCase().trim() === "asc") {
+        query.ascending(key);
+      }
+    });
+  }
 
   try {
     let queryResult = await query.find({ useMasterKey: true });

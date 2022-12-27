@@ -78,10 +78,11 @@ const getLiveBreaks = {
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
     breakType: Joi.string().valid(...BreakTypesEnums),
-    sellerId: Joi.string(),
+    sellerId: Joi.string().allow(""),
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
+    sortBy: Joi.string().allow(""),
   }),
 };
 
@@ -96,6 +97,7 @@ const getLiveBreakByUserId = {
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
+    sortBy: Joi.string().allow(""),
   }),
 };
 

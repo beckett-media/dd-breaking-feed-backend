@@ -6,7 +6,6 @@ const createSaleItem = {
   body: Joi.object()
     .keys({
       liveBreakId: Joi.string().required(),
-      itemType: Joi.string().required(),
       itemCategory: Joi.string()
         .required()
         .valid(...getAllSubCategories()),
@@ -27,7 +26,6 @@ const updateSaleItem = {
     saleItemId: Joi.string().required(),
   }),
   body: Joi.object().keys({
-    itemType: Joi.string().required(),
     itemCategory: Joi.string()
       .required()
       .valid(...getAllSubCategories()),
@@ -60,6 +58,7 @@ const getSaleItems = {
     liveBreakId: Joi.string().required(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
+    sortBy: Joi.string().allow(""),
   }),
 };
 
