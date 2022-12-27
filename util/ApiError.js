@@ -1,8 +1,9 @@
 class ApiError extends Error {
-  constructor(statusCode, message, isOperational = true, stack = "") {
+  constructor(statusCode = 400, message, error = {}, stack = "") {
     super(message);
     this.statusCode = statusCode;
-    this.isOperational = isOperational;
+    this.manual = true;
+    this.error = error;
     if (stack) {
       this.stack = stack;
     } else {

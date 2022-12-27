@@ -31,7 +31,15 @@ const defaultRoutes = [
   {
     path: "/authenticate",
     route: require("./auth.route"),
-  }
+  },
+  {
+    path: "/sports",
+    route: require("./sports.route"),
+  },
+  {
+    path: "/seller",
+    route: require("./seller.route"),
+  },
 ];
 
 const devRoutes = [

@@ -75,7 +75,8 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
 
 const findPaymentMethodById = async (paymentMethodId) => {
   const paymentMethod = await BrainTreePaymentMethod.findById(paymentMethodId);
-  if (!paymentMethod) throw new ApiError("Payment method not found");
+  if (!paymentMethod)
+    throw new ApiError(httpStatus.NOT_FOUND, "Payment method not found");
   return paymentMethod;
 };
 

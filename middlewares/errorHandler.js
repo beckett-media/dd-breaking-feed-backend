@@ -17,7 +17,7 @@ function errorHandler(err, req, res, next) {
       // handle parse error
       err = handleParseServerError(err);
     }
-    let { statusCode, message } = err;
+    let { statusCode, message, error } = err;
     let subCodeMessage = httpStatus[statusCode];
 
     if (process.env.NODE_ENV === "development") {

@@ -1,11 +1,15 @@
 const ObjectId = require("mongoose").Types.ObjectId;
+const httpStatus = require("http-status");
 const { BrainTreeTransaction } = require("../mongoose-models");
 const { ApiError } = require("../util/ApiError");
 
 const createBrainTreeTransaction = async (body) => {
   const brainTreeTransaction = await BrainTreeTransaction.create(body);
   if (!brainTreeTransaction)
-    throw new ApiError("Braintree Transaction not created");
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Braintree Transaction not created"
+    );
   return brainTreeTransaction;
 };
 
