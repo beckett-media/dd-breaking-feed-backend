@@ -176,6 +176,7 @@ async function getBreakSaleItems(payload) {
   liveBreak.id = liveBreakId;
   let query = new Parse.Query("SaleItem");
   query.equalTo("liveBreak", liveBreak);
+  query.include(["team", "division"]);
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 
   if (sortBy) {
