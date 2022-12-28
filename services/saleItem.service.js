@@ -8,6 +8,7 @@ const { isSaleItemCategory } = require("./helper");
 const processPayment = require("./processPayment");
 const { getTeamById } = require("../helpers/team.helper");
 const { getDivisionById } = require("../helpers/division.helper");
+const { BreakTypesEnums } = require("../util/enums");
 
 async function createSaleItem(user, payload) {
   const liveBreakId = payload.liveBreakId;
@@ -36,10 +37,10 @@ async function createSaleItem(user, payload) {
 
   if (payload.team) {
     //you can only send team if live_break type is team
-    if (liveBreak.get("breakType") !== "Team Break") {
+    if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You can only send team if live_break type is team."
+        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
@@ -51,10 +52,10 @@ async function createSaleItem(user, payload) {
   }
   if (payload.division) {
     //you can only send division if live_break type is division
-    if (liveBreak.get("breakType") !== "Division Break") {
+    if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You can only send division if live_break type is division."
+        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
@@ -174,10 +175,10 @@ async function updateSaleItem(user, saleItemId, payload) {
 
   if (payload.team) {
     //you can only send team if live_break type is team
-    if (liveBreak.get("breakType") !== "Team Break") {
+    if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You can only send team if live_break type is team."
+        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
@@ -189,10 +190,10 @@ async function updateSaleItem(user, saleItemId, payload) {
   }
   if (payload.division) {
     //you can only send division if live_break type is division
-    if (liveBreak.get("breakType") !== "Division Break") {
+    if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You can only send division if live_break type is division."
+        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 

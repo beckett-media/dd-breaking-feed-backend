@@ -1,9 +1,10 @@
-const BreakTypesEnums = [
-  "Team Break",
-  "Division Break",
-  "Character Break",
-  "Random Break",
-];
+const BreakTypesEnums = {
+  TeamBreak: "Team Break",
+  DivisionBreak: "Division Break",
+  CharacterBreak: "Character Break",
+  RandomBreak: "Random Break",
+}
+
 const LiveBreakCategoriesAndSubCategories = {
   "Sports Cards": {
     breakTypes: ["Team Break", "Division Break", "Random Break"],

@@ -17,7 +17,7 @@ const liveBreakScheema = {
   category: Joi.string()
     .required()
     .valid(...Object.keys(LiveBreakCategoriesAndSubCategories)),
-  breakType: Joi.string().valid(...BreakTypesEnums),
+  breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
   description: Joi.string().required(),
   isBuyIn: Joi.boolean().required(),
 };
@@ -77,7 +77,7 @@ const getLiveBreaks = {
     category: Joi.string().valid(
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
-    breakType: Joi.string().valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
     sellerId: Joi.string().allow(""),
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
@@ -92,7 +92,7 @@ const getLiveBreakByUserId = {
     category: Joi.string().valid(
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
-    breakType: Joi.string().valid(...BreakTypesEnums),
+    breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
     sellerId: Joi.string(),
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
