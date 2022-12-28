@@ -27,12 +27,17 @@ async function createSaleItem(user, payload) {
   let liveBreakRef = new LiveBreak();
   liveBreakRef.id = liveBreakId;
 
-  // you must send team or division if the category is team or division
-  if (!payload.team && !payload.division) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "You must send team or division if the category is team or division"
-    );
+  if (
+    liveBreak.get("breakType") === BreakTypesEnums.TeamBreak ||
+    liveBreak.get("breakType") === BreakTypesEnums.DivisionBreak
+  ) {
+    // you must send team or division if the category is team or division
+    if (!payload.team && !payload.division) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You must send team or division if the category is team or division"
+      );
+    }
   }
 
   if (payload.team) {
@@ -80,6 +85,88 @@ async function createSaleItem(user, payload) {
       httpStatus.BAD_REQUEST,
       "Error creating sale item: " + e.message
     );
+  }
+}
+
+async function updateSaleItem(user, saleItemId, payload) {
+  const saleItem = await getSaleItem(saleItemId);
+  const pendingBuyerId = saleItem.get("pendingBuyerId");
+  const soldDate = saleItem.get("soldDate");
+  if (soldDate) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This item has already been sold!"
+    );
+  }
+  if (pendingBuyerId) {
+    //This item is already going through payment process
+    if (pendingBuyerId !== user.userName) {
+      //someone other than this user is trying to purchase first - END THIS
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "This item is pending a purchase."
+      );
+    }
+  }
+
+  let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
+  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory)) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Live Break and Sale Item Category mismatched"
+    );
+  }
+
+  if (
+    liveBreak.get("breakType") === BreakTypesEnums.TeamBreak ||
+    liveBreak.get("breakType") === BreakTypesEnums.DivisionBreak
+  ) {
+    // you must send team or division if the category is team or division
+    if (!payload.team && !payload.division) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You must send team or division if the category is team or division"
+      );
+    }
+  }
+
+  if (payload.team) {
+    //you can only send team if live_break type is team
+    if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+      );
+    }
+
+    await getTeamById(payload.team);
+    let teamRef = new Teams();
+    teamRef.id = payload.team;
+    saleItem.set("team", teamRef);
+    delete payload.team;
+  }
+  if (payload.division) {
+    //you can only send division if live_break type is division
+    if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+      );
+    }
+
+    await getDivisionById(payload.division);
+    let divisionRef = new Divisions();
+    divisionRef.id = payload.division;
+    saleItem.set("division", divisionRef);
+    delete payload.division;
+  }
+
+  try {
+    await saleItem.save(payload);
+    return getSuccessObject({ saleItem: saleItem.toJSON() });
+  } catch (e) {
+    console.log("Error creating sale item: " + e);
+    throw new Error("Error creating sale item: " + e);
   }
 }
 
@@ -141,75 +228,6 @@ async function getSaleItemApiCall(objectId) {
     return getSuccessObject({ saleItem });
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-  }
-}
-
-async function updateSaleItem(user, saleItemId, payload) {
-  const saleItem = await getSaleItem(saleItemId);
-  const pendingBuyerId = saleItem.get("pendingBuyerId");
-  const soldDate = saleItem.get("soldDate");
-  if (soldDate) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "This item has already been sold!"
-    );
-  }
-  if (pendingBuyerId) {
-    //This item is already going through payment process
-    if (pendingBuyerId !== user.userName) {
-      //someone other than this user is trying to purchase first - END THIS
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "This item is pending a purchase."
-      );
-    }
-  }
-
-  let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
-  if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory)) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Live Break and Sale Item Category mismatched"
-    );
-  }
-
-  if (payload.team) {
-    //you can only send team if live_break type is team
-    if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
-      );
-    }
-
-    await getTeamById(payload.team);
-    let teamRef = new Teams();
-    teamRef.id = payload.team;
-    saleItem.set("team", teamRef);
-    delete payload.team;
-  }
-  if (payload.division) {
-    //you can only send division if live_break type is division
-    if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
-      );
-    }
-
-    await getDivisionById(payload.division);
-    let divisionRef = new Divisions();
-    divisionRef.id = payload.division;
-    saleItem.set("division", divisionRef);
-    delete payload.division;
-  }
-
-  try {
-    await saleItem.save(payload);
-    return getSuccessObject({ saleItem: saleItem.toJSON() });
-  } catch (e) {
-    console.log("Error creating sale item: " + e);
-    throw new Error("Error creating sale item: " + e);
   }
 }
 
