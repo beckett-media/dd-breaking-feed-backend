@@ -36,7 +36,7 @@ async function createSaleItem(user, payload) {
 
   if (payload.team) {
     //you can only send team if live_break type is team
-    if (liveBreak.get("category") !== "Team Break") {
+    if (liveBreak.get("breakType") !== "Team Break") {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         "You can only send team if live_break type is team."
@@ -51,7 +51,7 @@ async function createSaleItem(user, payload) {
   }
   if (payload.division) {
     //you can only send division if live_break type is division
-    if (liveBreak.get("category") !== "Division Break") {
+    if (liveBreak.get("breakType") !== "Division Break") {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         "You can only send division if live_break type is division."
@@ -174,7 +174,7 @@ async function updateSaleItem(user, saleItemId, payload) {
 
   if (payload.team) {
     //you can only send team if live_break type is team
-    if (liveBreak.get("category") !== "Team Break") {
+    if (liveBreak.get("breakType") !== "Team Break") {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         "You can only send team if live_break type is team."
@@ -189,7 +189,7 @@ async function updateSaleItem(user, saleItemId, payload) {
   }
   if (payload.division) {
     //you can only send division if live_break type is division
-    if (liveBreak.get("category") !== "Division Break") {
+    if (liveBreak.get("breakType") !== "Division Break") {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         "You can only send division if live_break type is division."
