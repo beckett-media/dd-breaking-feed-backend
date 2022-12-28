@@ -72,8 +72,6 @@ module.exports = router;
  *               - itemName
  *               - price
  *               - itemCategory
- *               - team
- *               - division
  *               - breakTypeValue
  *               - description
  *               - quantity
@@ -94,12 +92,12 @@ module.exports = router;
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
  *               team:
  *                 type: string
- *                 required: true
- *                 description: This will be teamId and for now you can send either team or divison.
+ *                 required: false
+ *                 description: This will be teamId and you need to send either team or divison based on live break type.
  *               division:
  *                 type: string
- *                 required: true
- *                 description: this will be divisionId and for now you can send either team or divison.
+ *                 required: false
+ *                 description: This will be divisionId and you need to send either team or divison based on live break type.
  *               description:
  *                 type: string
  *                 required: true
@@ -165,12 +163,12 @@ module.exports = router;
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
  *               team:
  *                 type: string
- *                 required: true
- *                 description: This will be teamId and for now you can send either team or divison.
+ *                 required: false
+ *                 description: This will be teamId and you need to send either team or divison based on live break type.
  *               division:
  *                 type: string
- *                 required: true
- *                 description: This will be divisionId and for now you can send either team or divison.
+ *                 required: false
+ *                 description: This will be divisionId and you need to send either team or divison based on live break type.
  *               description:
  *                 type: string
  *                 required: true

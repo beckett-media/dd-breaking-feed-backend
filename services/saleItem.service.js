@@ -26,7 +26,23 @@ async function createSaleItem(user, payload) {
   let liveBreakRef = new LiveBreak();
   liveBreakRef.id = liveBreakId;
 
+  // you must send team or division if the category is team or division
+  if (!payload.team && !payload.division) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "You must send team or division if the category is team or division"
+    );
+  }
+
   if (payload.team) {
+    //you can only send team if live_break type is team
+    if (liveBreak.get("category") !== "Team Break") {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You can only send team if live_break type is team."
+      );
+    }
+
     await getTeamById(payload.team);
     let teamRef = new Teams();
     teamRef.id = payload.team;
@@ -34,6 +50,14 @@ async function createSaleItem(user, payload) {
     delete payload.team;
   }
   if (payload.division) {
+    //you can only send division if live_break type is division
+    if (liveBreak.get("category") !== "Division Break") {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You can only send division if live_break type is division."
+      );
+    }
+
     await getDivisionById(payload.division);
     let divisionRef = new Divisions();
     divisionRef.id = payload.division;
@@ -149,6 +173,14 @@ async function updateSaleItem(user, saleItemId, payload) {
   }
 
   if (payload.team) {
+    //you can only send team if live_break type is team
+    if (liveBreak.get("category") !== "Team Break") {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You can only send team if live_break type is team."
+      );
+    }
+
     await getTeamById(payload.team);
     let teamRef = new Teams();
     teamRef.id = payload.team;
@@ -156,6 +188,14 @@ async function updateSaleItem(user, saleItemId, payload) {
     delete payload.team;
   }
   if (payload.division) {
+    //you can only send division if live_break type is division
+    if (liveBreak.get("category") !== "Division Break") {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "You can only send division if live_break type is division."
+      );
+    }
+
     await getDivisionById(payload.division);
     let divisionRef = new Divisions();
     divisionRef.id = payload.division;

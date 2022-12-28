@@ -3,22 +3,19 @@ const { getAllSubCategories } = require("../util/enums");
 const Joi = require("joi").extend(require("@joi/date"));
 
 const createSaleItem = {
-  body: Joi.object()
-    .keys({
-      liveBreakId: Joi.string().required(),
-      itemCategory: Joi.string()
-        .required()
-        .valid(...getAllSubCategories()),
-      team: Joi.string(),
-      division: Joi.string(),
-      itemName: Joi.string().required(),
-      description: Joi.string().required(),
-      price: Joi.number().min(1).required(),
-      quantity: Joi.number().min(1).required(),
-      image: Joi.string(),
-    })
-    .or("team", "division")
-    .required(),
+  body: Joi.object().keys({
+    liveBreakId: Joi.string().required(),
+    itemCategory: Joi.string()
+      .required()
+      .valid(...getAllSubCategories()),
+    team: Joi.string(),
+    division: Joi.string(),
+    itemName: Joi.string().required(),
+    description: Joi.string().required(),
+    price: Joi.number().min(1).required(),
+    quantity: Joi.number().min(1).required(),
+    image: Joi.string(),
+  }),
 };
 
 const updateSaleItem = {
@@ -36,9 +33,7 @@ const updateSaleItem = {
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
     image: Joi.string(),
-  })
-  .or("team", "division")
-  .required(),
+  }),
 };
 
 const deleteSaleItem = {
