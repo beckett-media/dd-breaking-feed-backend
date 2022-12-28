@@ -8,8 +8,8 @@ const createSaleItem = {
     itemCategory: Joi.string()
       .required()
       .valid(...getAllSubCategories()),
-    team: Joi.string(),
-    division: Joi.string(),
+    teamId: Joi.string(),
+    divisionId: Joi.string(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
@@ -26,8 +26,8 @@ const updateSaleItem = {
     itemCategory: Joi.string()
       .required()
       .valid(...getAllSubCategories()),
-    team: Joi.string(),
-    division: Joi.string(),
+    teamId: Joi.string(),
+    divisionId: Joi.string(),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),

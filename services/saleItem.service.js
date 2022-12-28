@@ -31,44 +31,44 @@ async function createSaleItem(user, payload) {
     liveBreak.get("breakType") === BreakTypesEnums.TeamBreak ||
     liveBreak.get("breakType") === BreakTypesEnums.DivisionBreak
   ) {
-    // you must send team or division if the category is team or division
-    if (!payload.team && !payload.division) {
+    // you must send teamId or divisionId if the category is team or division
+    if (!payload.teamId && !payload.divisionId) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You must send team or division if the category is team or division"
+        "You must send teamId or divisionId if the category is team or division"
       );
     }
   }
 
-  if (payload.team) {
-    //you can only send team if live_break type is team
+  if (payload.teamId) {
+    //you can only send teamId if live_break type is team
     if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+        `You can only send teamId if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
-    await getTeamById(payload.team);
+    await getTeamById(payload.teamId);
     let teamRef = new Teams();
-    teamRef.id = payload.team;
+    teamRef.id = payload.teamId;
     saleItem.set("team", teamRef);
-    delete payload.team;
+    delete payload.teamId;
   }
-  if (payload.division) {
-    //you can only send division if live_break type is division
+  if (payload.divisionId) {
+    //you can only send divisionId if live_break type is division
     if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+        `You can only send divisionId if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
-    await getDivisionById(payload.division);
+    await getDivisionById(payload.divisionId);
     let divisionRef = new Divisions();
-    divisionRef.id = payload.division;
+    divisionRef.id = payload.divisionId;
     saleItem.set("division", divisionRef);
-    delete payload.division;
+    delete payload.divisionId;
   }
 
   try {
@@ -121,44 +121,44 @@ async function updateSaleItem(user, saleItemId, payload) {
     liveBreak.get("breakType") === BreakTypesEnums.TeamBreak ||
     liveBreak.get("breakType") === BreakTypesEnums.DivisionBreak
   ) {
-    // you must send team or division if the category is team or division
-    if (!payload.team && !payload.division) {
+    // you must send teamId or divisionId if the category is team or division
+    if (!payload.teamId && !payload.divisionId) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        "You must send team or division if the category is team or division"
+        "You must send teamId or divisionId if the category is team or division"
       );
     }
   }
 
-  if (payload.team) {
-    //you can only send team if live_break type is team
+  if (payload.teamId) {
+    //you can only send teamId if live_break type is team
     if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `You can only send team if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+        `You can only send teamId if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
-    await getTeamById(payload.team);
+    await getTeamById(payload.teamId);
     let teamRef = new Teams();
-    teamRef.id = payload.team;
+    teamRef.id = payload.teamId;
     saleItem.set("team", teamRef);
-    delete payload.team;
+    delete payload.teamId;
   }
-  if (payload.division) {
-    //you can only send division if live_break type is division
+  if (payload.divisionId) {
+    //you can only send divisionId if live_break type is division
     if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `You can only send division if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+        `You can only send divisionId if live_break type is ${BreakTypesEnums.DivisionBreak}.`
       );
     }
 
-    await getDivisionById(payload.division);
+    await getDivisionById(payload.divisionId);
     let divisionRef = new Divisions();
-    divisionRef.id = payload.division;
+    divisionRef.id = payload.divisionId;
     saleItem.set("division", divisionRef);
-    delete payload.division;
+    delete payload.divisionId;
   }
 
   try {

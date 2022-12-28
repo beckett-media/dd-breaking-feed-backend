@@ -62,7 +62,7 @@ module.exports = router;
  *       - bearerAuth: []
  *     requestBody:
  *       required: true
- *       description: One value from team or division is required
+ *       description: One value from team or division is required in case of team or division break type
  *       content:
  *         application/json:
  *           schema:
@@ -90,14 +90,14 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
- *               team:
+ *               teamId:
  *                 type: string
  *                 required: false
- *                 description: This will be teamId and you need to send either team or divison based on live break type.
- *               division:
+ *                 description: This will be teamId and you need to send either teamId or divison based on live break type.
+ *               divisionId:
  *                 type: string
  *                 required: false
- *                 description: This will be divisionId and you need to send either team or divison based on live break type.
+ *                 description: This will be divisionId and you need to send either teamId or divison based on live break type.
  *               description:
  *                 type: string
  *                 required: true
@@ -113,7 +113,7 @@ module.exports = router;
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
  *               itemCategory: Hockey
- *               team: cLkYnlTcZJ
+ *               teamId: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
  *               image: url_key_goes_here.png (optional)
@@ -161,14 +161,14 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 enum: ["Baseball", "Hockey", "Football", "Basketball", "Soccer", "F1", "Celebrity", "Culture", "Pokemon", "Magic The Gathering"]
- *               team:
+ *               teamId:
  *                 type: string
  *                 required: false
- *                 description: This will be teamId and you need to send either team or divison based on live break type.
- *               division:
+ *                 description: This will be teamId and you need to send either teamId or divison based on live break type.
+ *               divisionId:
  *                 type: string
  *                 required: false
- *                 description: This will be divisionId and you need to send either team or divison based on live break type.
+ *                 description: This will be divisionId and you need to send either teamId or divison based on live break type.
  *               description:
  *                 type: string
  *                 required: true
@@ -185,7 +185,7 @@ module.exports = router;
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
  *               itemCategory: Hockey
- *               team: cLkYnlTcZJ
+ *               teamId: cLkYnlTcZJ
  *               description: xyz
  *               quantity: 120
  *               image: url_key_goes_here.png (optional)
