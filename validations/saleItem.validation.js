@@ -8,13 +8,13 @@ const createSaleItem = {
     itemCategory: Joi.string()
       .required()
       .valid(...getAllSubCategories()),
-    teamId: Joi.string(),
-    divisionId: Joi.string(),
+    teamId: Joi.string().allow(""),
+    divisionId: Joi.string().allow(""),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
-    image: Joi.string(),
+    image: Joi.string().allow(""),
   }),
 };
 
@@ -26,13 +26,13 @@ const updateSaleItem = {
     itemCategory: Joi.string()
       .required()
       .valid(...getAllSubCategories()),
-    teamId: Joi.string(),
-    divisionId: Joi.string(),
+    teamId: Joi.string().allow(""),
+    divisionId: Joi.string().allow(""),
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().min(1).required(),
-    image: Joi.string(),
+    image: Joi.string().allow(""),
   }),
 };
 
