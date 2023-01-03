@@ -92,7 +92,8 @@ async function createSaleItem(user, payload) {
       available: true,
       liveBreak: liveBreakRef,
     });
-    return getSuccessObject({ saleItem: saleItem.toJSON() });
+    saleItem = await getSaleItemApiCall(saleItem.id);
+    return getSuccessObject({ saleItem });
   } catch (e) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -102,7 +103,7 @@ async function createSaleItem(user, payload) {
 }
 
 async function updateSaleItem(user, saleItemId, payload) {
-  const saleItem = await getSaleItem(saleItemId);
+  let saleItem = await getSaleItem(saleItemId);
 
   if (saleItem.get("userInfo").id !== user._id) {
     throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
@@ -180,7 +181,8 @@ async function updateSaleItem(user, saleItemId, payload) {
 
   try {
     await saleItem.save(payload);
-    return getSuccessObject({ saleItem: saleItem.toJSON() });
+    saleItem = await getSaleItemApiCall(saleItem.id);
+    return getSuccessObject({ saleItem });
   } catch (e) {
     console.log("Error creating sale item: " + e);
     throw new Error("Error creating sale item: " + e);
@@ -188,7 +190,7 @@ async function updateSaleItem(user, saleItemId, payload) {
 }
 
 async function getBreakSaleItems(payload) {
-  let { pageSize, pageNumber, liveBreakId, sortBy } = payload;
+  let { pageSize = 1, pageNumber = 1, liveBreakId, sortBy } = payload;
   let liveBreak = new LiveBreak();
   liveBreak.id = liveBreakId;
   let query = new Parse.Query("SaleItem");

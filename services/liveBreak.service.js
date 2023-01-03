@@ -66,7 +66,8 @@ async function createLiveBreak(user, payload) {
         soldItems: 0,
         addedItems: 0,
       });
-      return getSuccessObject({ liveBreak: liveBreak.toJSON() });
+      liveBreak = await getLiveBreakById(liveBreak.id);
+      return getSuccessObject({ liveBreak });
     } catch (e) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -101,14 +102,22 @@ const updateBreakInfo = async (payload, LiveBreak) => {
   }
 };
 
-async function startLiveBreak(liveBreakId) {
+async function startLiveBreak(liveBreakId, user) {
   let nowDate = new Date();
   let liveBreak = await getLiveBreak(liveBreakId, true);
+
+  if (liveBreak.get("userInfo").id !== user._id)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not allowed to Update this live break."
+    );
+
   await liveBreak.save({
     isLive: true,
     actualDateTime: nowDate,
   });
-  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
+  liveBreak = await getLiveBreakById(liveBreak.id);
+  return getSuccessObject({ liveBreak });
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
@@ -153,7 +162,8 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   }
 
   await liveBreak.save(payload);
-  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
+  liveBreak = await getLiveBreakById(liveBreak.id);
+  return getSuccessObject({ liveBreak });
 }
 
 async function deleteLiveBreak(user, liveBreakId) {
@@ -186,8 +196,8 @@ async function getLiveBreaks(query) {
     breakType,
     category,
     scheduled,
-    pageSize,
-    pageNumber,
+    pageSize = 10,
+    pageNumber = 1,
     sortBy,
   } = query;
   let liveBreakQuery = new Parse.Query("LiveBreak");
@@ -243,8 +253,15 @@ async function getLiveBreaks(query) {
 
 async function getLiveBreakCurrentUser(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
-  let { isLive, breakType, category, scheduled, pageSize, pageNumber, sortBy } =
-    query;
+  let {
+    isLive,
+    breakType,
+    category,
+    scheduled,
+    pageSize = 10,
+    pageNumber = 1,
+    sortBy,
+  } = query;
 
   let userPointer = new User();
   userPointer.id = user._id;
@@ -293,8 +310,15 @@ async function getLiveBreakCurrentUser(user, query) {
   return getSuccessObject({ liveBreaks: breaks });
 }
 
-async function stopLiveStream(liveBreakId) {
+async function stopLiveStream(liveBreakId, user) {
   let liveBreak = await getLiveBreak(liveBreakId, true);
+
+  if (liveBreak.get("userInfo").id !== user._id)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not allowed to Update this live break."
+    );
+
   let arn = liveBreak.get("arn");
   const stopTime = new Date();
   const params = {
@@ -329,14 +353,16 @@ async function stopLiveStream(liveBreakId) {
   liveBreak.set("stopTime", stopTime);
   try {
     await liveBreak.save();
-    return getSuccessObject({ liveBreak: liveBreak.toJSON() });
+    liveBreak = await getLiveBreakById(liveBreak.id);
+
+    return getSuccessObject({ liveBreak });
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }
 }
 
 const queryTeams = async (query) => {
-  const { name, pageSize, pageNumber } = query;
+  const { name, pageSize = 10, pageNumber = 1 } = query;
   const teamsQuery = new Parse.Query("Team");
 
   if (name) {
@@ -351,7 +377,7 @@ const queryTeams = async (query) => {
 };
 
 const getDivisionsNames = async (query) => {
-  const { name, pageNumber, pageSize } = query;
+  const { name, pageNumber = 1, pageSize = 10 } = query;
   const divisionQuery = new Parse.Query(Divisions);
 
   if (name) {

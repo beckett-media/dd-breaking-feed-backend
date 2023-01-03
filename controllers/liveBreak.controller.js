@@ -44,12 +44,12 @@ const getSubCategoriesForACategory = catchAsync(async (req, res) => {
 });
 
 const startLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.startLiveBreak(req.params.id);
+  const liveBreak = await liveBreakService.startLiveBreak(req.params.id, req.user);
   res.json(liveBreak);
 });
 
 const stopLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.stopLiveStream(req.params.id);
+  const liveBreak = await liveBreakService.stopLiveStream(req.params.id, req.user);
   res.json(liveBreak);
 });
 
