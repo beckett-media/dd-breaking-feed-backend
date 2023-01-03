@@ -12,6 +12,10 @@ const {
 
 const userSchema = new mongoose.Schema(
   {
+    _id: {
+      type: String,
+      auto: true,
+    },
     firstName: {
       type: String,
       required: true,
@@ -151,7 +155,7 @@ const userSchema = new mongoose.Schema(
       type: breakingSellerSchema,
     },
   },
-  { timestamps: true }
+  { timestamps: true, versionKey: false }
 );
 
 userSchema.post("save", async function (doc) {});
@@ -257,7 +261,11 @@ userSchema.methods.getUserDetails = function () {
  */
 userSchema.methods.isBasicInfoCompleted = function () {
   return (
-    !!this.firstName && !!this.lastName && !!this.email && !!this.profilePicture && !!this.username
+    !!this.firstName &&
+    !!this.lastName &&
+    !!this.email &&
+    !!this.profilePicture &&
+    !!this.username
   );
 };
 

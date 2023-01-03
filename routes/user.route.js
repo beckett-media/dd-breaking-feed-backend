@@ -21,6 +21,7 @@ const sendMail = require("../services/email.service");
 
 const { userController } = require("../controllers");
 const { createBrainTreeCustomerId } = require("../services/brainTree.service");
+const mongoose = require("mongoose");
 
 /**
  * Register user with full name, email and password
@@ -53,6 +54,8 @@ router.post(
     user = new User(
       _.pick(req.body, ["email", "password", "firstName", "lastName"])
     );
+
+    user._id = new mongoose.Types.ObjectId();
 
     user.addDeviceToken(deviceToken);
     user.metadata.osType = osType;
@@ -328,7 +331,9 @@ router.post(
  */
 router.patch(
   "/update-info",
-  [appAuth, validate(valUserInfoUpdate), auth],
+  appAuth,
+  validate(valUserInfoUpdate),
+  auth,
   userController.updateUser
 );
 

@@ -4,8 +4,9 @@ const { createResObject } = require("../util/utilFunctions");
 const { stringConstants } = require("../util/constants");
 const { errorObjects } = require("../util/errorObjects");
 const { User } = require("../mongoose-models/user.model");
+const brainTreeService = require("../services/brainTree.service");
 
-module.exports = async (req, res, next) => {
+module.exports = async (req, res, next, options = {}) => {
   const token = req.header(stringConstants.AUTH_TOKEN_STRING);
   if (!token) {
     return res
@@ -36,6 +37,37 @@ module.exports = async (req, res, next) => {
             errorObjects.USER_ID_DOEST_NOT_EXISTS
           )
         );
+    if (options.checkUserName) {
+      if (!user.username)
+        return res
+          .status(400)
+          .send(
+            createResObject(
+              false,
+              {},
+              stringConstants.USERNAME_REQUIRED,
+              errorObjects.USERNAME_REQUIRED
+            )
+          );
+
+      if (options.checkPaymentMethod) {
+        const paymentMethodExist = await brainTreeService.isPaymentMethodExist(
+          user.id
+        );
+        if (!paymentMethodExist)
+          return res
+            .status(403)
+            .send(
+              createResObject(
+                false,
+                {},
+                stringConstants.PAYMENT_METHOD_REQUIRED,
+                errorObjects.PAYMENT_METHOD_REQUIRED
+              )
+            );
+      }
+    }
+
     req.user = user;
     return next();
   } catch (ex) {

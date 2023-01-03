@@ -1,6 +1,10 @@
 module.exports.stringConstants = {
   DB_CONNECTION_STRING: "dbConnectionString",
 
+  USERNAME_REQUIRED: "Username is required to access this route",
+
+  PAYMENT_METHOD_REQUIRED: "Payment method is required to access this route",
+
   AUTH_TOKEN_STRING: "x-auth-token",
 
   REFRESH_TOKEN_STRING: "x-refresh-token",

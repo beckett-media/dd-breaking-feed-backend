@@ -1,6 +1,7 @@
 const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
+const { authPlusVerifyUserName } = require("../middlewares/helperAuth");
 const liveBreakValidation = require("../validations/liveBreak.validation");
 const { liveBreakController } = require("../controllers");
 const router = express.Router();
@@ -15,50 +16,50 @@ router.post(
 
 router.get(
   "/current-user",
-  validate(liveBreakValidation.getLiveBreakByUserId),
-  auth,
-  liveBreakController.getLiveBreakByUserId
+  validate(liveBreakValidation.getLiveBreakCurrentUser),
+  authPlusVerifyUserName,
+  liveBreakController.getLiveBreakCurrentUser
 );
 
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.createLiveBreak
 );
 
 router.delete(
   "/delete/:id",
   validate(liveBreakValidation.deleteLiveBreak),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.deleteLiveBreak
 );
 
 router.patch(
   "/update/:id",
   validate(liveBreakValidation.updateLiveBreak),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.updateLiveBreak
 );
 
 router.patch(
   "/start/:id",
   validate(liveBreakValidation.startLiveBreak),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.startLiveBreak
 );
 
 router.get(
   "/teams",
   validate(liveBreakValidation.queryTeams),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.queryTeams
 );
 
 router.get(
   "/divisions",
   validate(liveBreakValidation.getDivisionsNames),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.getDivisionsNames
 );
 
@@ -72,7 +73,7 @@ router.get(
 router.patch(
   "/stop/:id",
   validate(liveBreakValidation.startLiveBreak),
-  auth,
+  authPlusVerifyUserName,
   liveBreakController.stopLiveBreak
 );
 
@@ -372,10 +373,10 @@ module.exports = router;
  *           type: boolean
  *         description: true for upcoming break, false for past live breaks
  *       - in: query
- *         name: sellerId
+ *         name: userId
  *         schema:
  *           type: string
- *         description: username of the seller
+ *         description: userId of the seller
  *       - in: query
  *         name: sortBy
  *         schema:
@@ -436,11 +437,6 @@ module.exports = router;
  *         schema:
  *           type: boolean
  *         description: true for upcoming break, false for past live breaks
- *       - in: query
- *         name: sellerId
- *         schema:
- *           type: string
- *         description: username of the seller
  *       - in: query
  *         name: sortBy
  *         schema:

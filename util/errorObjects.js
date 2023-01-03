@@ -491,7 +491,10 @@ module.exports.errorObjects = {
   },
   TWILIO_TOO_MANY_REQUEST: {
     errorCode: 1145,
-    errorSubCode: getKey(stringConstants, stringConstants.TWILIO_TOO_MANY_REQUEST),
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.TWILIO_TOO_MANY_REQUEST
+    ),
     errorMessage: stringConstants.TWILIO_TOO_MANY_REQUEST,
   },
   WRONG_OTP_CODE: {
@@ -509,12 +512,31 @@ module.exports.errorObjects = {
   },
   TWILIO_SEND_MAX_LIMIT: {
     errorCode: 1148,
-    errorSubCode: getKey(stringConstants, stringConstants.TWILIO_SEND_MAX_LIMIT),
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.TWILIO_SEND_MAX_LIMIT
+    ),
     errorMessage: stringConstants.TWILIO_SEND_MAX_LIMIT,
   },
   MISSING_FIELDS_FOR_SELLER_VERIFICATION: {
     errorCode: 1149,
-    errorSubCode: getKey(stringConstants, stringConstants.MISSING_FIELDS_FOR_SELLER_VERIFICATION),
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.MISSING_FIELDS_FOR_SELLER_VERIFICATION
+    ),
     errorMessage: stringConstants.MISSING_FIELDS_FOR_SELLER_VERIFICATION,
+  },
+  USERNAME_REQUIRED: {
+    errorCode: 1150,
+    errorSubCode: getKey(stringConstants, stringConstants.USERNAME_REQUIRED),
+    errorMessage: stringConstants.USERNAME_REQUIRED,
+  },
+  PAYMENT_METHOD_REQUIRED: {
+    errorCode: 1151,
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.PAYMENT_METHOD_REQUIRED
+    ),
+    errorMessage: stringConstants.PAYMENT_METHOD_REQUIRED,
   },
 };

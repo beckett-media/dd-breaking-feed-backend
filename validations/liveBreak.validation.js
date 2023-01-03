@@ -78,7 +78,7 @@ const getLiveBreaks = {
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
     breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
-    sellerId: Joi.string().allow(""),
+    userId: Joi.string().allow(""),
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
@@ -86,14 +86,13 @@ const getLiveBreaks = {
   }),
 };
 
-const getLiveBreakByUserId = {
+const getLiveBreakCurrentUser = {
   query: Joi.object().keys({
     scheduled: Joi.boolean(),
     category: Joi.string().valid(
       ...Object.keys(LiveBreakCategoriesAndSubCategories)
     ),
     breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
-    sellerId: Joi.string(),
     isLive: Joi.boolean(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
@@ -131,7 +130,7 @@ module.exports = {
   deleteLiveBreak,
   startLiveBreak,
   getLiveBreaks,
-  getLiveBreakByUserId,
+  getLiveBreakCurrentUser,
   getLiveBreakById,
   getSubCategoriesForACategory,
   queryTeams,

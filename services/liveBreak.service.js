@@ -10,10 +10,13 @@ const {
   verifyCategoryWithBreakType,
   getBreakSaleItems,
 } = require("./helper");
-const { LiveBreak, Divisions } = require("../classes");
+const { LiveBreak, Divisions, User } = require("../classes");
+const { liveBreakPublicFields, userPublicFields } = require("../util/enums");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
+  query.include("user_m");
+  query.select(`${liveBreakPublicFields},${userPublicFields}`);
   const liveBreak = await query.get(objectId);
   return getSuccessObject({ liveBreak: liveBreak.toJSON() });
 }
@@ -46,15 +49,15 @@ async function createLiveBreak(user, payload) {
         "Please Select Break Type respective to Category"
       );
     }
-    let profilePic = user.profilePicture;
     let channel = await createChannel(user.username);
     let liveBreak = new LiveBreak();
+    let userPointer = new User();
+    userPointer.id = user._id;
     try {
       await liveBreak.save({
         ...payload,
+        user_m: userPointer,
         scheduledDateTime: new Date(payload.scheduledDateTime),
-        userId: user.id,
-        sellerId: user.username,
         playbackUrl: channel.playbackUrl,
         streamKey: channel.streamKey,
         ingestServer: channel.ingestServer,
@@ -62,7 +65,6 @@ async function createLiveBreak(user, payload) {
         isLive: false,
         soldItems: 0,
         addedItems: 0,
-        sellerImageUrl: profilePic,
       });
       return getSuccessObject({ liveBreak: liveBreak.toJSON() });
     } catch (e) {
@@ -119,7 +121,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
 
-  if (liveBreak.get("userId") !== user.id)
+  if (liveBreak.get("user_m").id !== user._id)
     throw new ApiError(
       httpStatus.UNAUTHORIZED,
       "You are not allowed to Update this live break."
@@ -160,35 +162,27 @@ async function deleteLiveBreak(user, liveBreakId) {
   if (!liveBreak)
     throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
 
-  let liveBreakCreator = liveBreak.get("userId");
-  if (liveBreakCreator !== user.id)
+  if (liveBreak.get("user_m").id !== user._id)
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "You are not allowed to delete this live break."
     );
 
   if (isLiveBreakDeletable(liveBreak)) {
-    try {
-      await liveBreak.destroy();
-      return getSuccessObject({});
-    } catch (e) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "Error deleting sale item: " + e
-      );
-    }
+    await liveBreak.destroy();
+    return getSuccessObject({});
   }
 
   throw new ApiError(
     httpStatus.BAD_REQUEST,
-    "Cannot delete as break is either live or with sold slots or has sold items"
+    "Cannot delete the break, as it has sold items."
   );
 }
 
 async function getLiveBreaks(query) {
   let {
     isLive,
-    sellerId,
+    userId,
     breakType,
     category,
     scheduled,
@@ -198,8 +192,10 @@ async function getLiveBreaks(query) {
   } = query;
   let liveBreakQuery = new Parse.Query("LiveBreak");
 
-  if (sellerId) {
-    liveBreakQuery.equalTo("sellerId", sellerId);
+  if (userId) {
+    let userPointer = new User();
+    userPointer.id = userId;
+    liveBreakQuery.equalTo("user_m", userPointer);
   }
   if (breakType) {
     liveBreakQuery.equalTo("breakType", breakType);
@@ -232,6 +228,9 @@ async function getLiveBreaks(query) {
       }
     });
   }
+
+  liveBreakQuery.include("user_m");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   let queryResult = await liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -242,11 +241,15 @@ async function getLiveBreaks(query) {
   return getSuccessObject({ liveBreaks: breaks });
 }
 
-async function getLiveBreakByUserId(user, query) {
+async function getLiveBreakCurrentUser(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
-  let { isLive, breakType, category, scheduled, pageSize, pageNumber, sortBy } = query;
+  let { isLive, breakType, category, scheduled, pageSize, pageNumber, sortBy } =
+    query;
 
-  liveBreakQuery.equalTo("userId", user.id);
+  let userPointer = new User();
+  userPointer.id = user._id;
+
+  liveBreakQuery.equalTo("user_m", userPointer);
 
   if (breakType) {
     liveBreakQuery.equalTo("breakType", breakType);
@@ -277,6 +280,9 @@ async function getLiveBreakByUserId(user, query) {
       }
     });
   }
+
+  liveBreakQuery.include("user_m");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   let queryResult = await liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -368,7 +374,7 @@ module.exports = {
   deleteLiveBreak,
   getLiveBreaks,
   getLiveBreakById,
-  getLiveBreakByUserId,
+  getLiveBreakCurrentUser,
   stopLiveStream,
   getLiveBreak,
   queryTeams,

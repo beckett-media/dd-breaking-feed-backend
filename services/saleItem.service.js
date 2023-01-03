@@ -1,22 +1,36 @@
 const httpStatus = require("http-status");
 const Parse = require("parse/node").Parse;
-const { LiveBreak, SaleItem, Teams, Divisions } = require("../classes");
+const { LiveBreak, SaleItem, Teams, Divisions, User } = require("../classes");
 const ApiError = require("../util/ApiError");
-const { getSuccessObject } = require("../util/utils");
+const { getSuccessObject, getErrorObject } = require("../util/utils");
 const { getLiveBreak } = require("./liveBreak.service");
 const { isSaleItemCategory } = require("./helper");
 const processPayment = require("./processPayment");
 const { getTeamById } = require("../helpers/team.helper");
 const { getDivisionById } = require("../helpers/division.helper");
-const { BreakTypesEnums } = require("../util/enums");
+const {
+  BreakTypesEnums,
+  saleItemPublicFields,
+  saleItemLiveBreakPublicFields,
+  userPublicFields,
+  saleItemTeamPublicFields,
+} = require("../util/enums");
 
 async function createSaleItem(user, payload) {
   const liveBreakId = payload.liveBreakId;
   delete payload.liveBreakId;
-  const sellerId = user.username;
-  const userId = user.id;
+  const userRef = new User();
+  userRef.id = user._id;
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
+
+  if (liveBreak.get("user_m").id !== user._id) {
+    throw new ApiError(
+      httpStatus.FORBIDDEN,
+      "This live break doesn't belongs to you."
+    );
+  }
+
   if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory))
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -74,8 +88,7 @@ async function createSaleItem(user, payload) {
   try {
     await saleItem.save({
       ...payload,
-      userId,
-      sellerId,
+      user_m: userRef,
       available: true,
       liveBreak: liveBreakRef,
     });
@@ -90,7 +103,11 @@ async function createSaleItem(user, payload) {
 
 async function updateSaleItem(user, saleItemId, payload) {
   const saleItem = await getSaleItem(saleItemId);
-  const pendingBuyerId = saleItem.get("pendingBuyerId");
+
+  if (saleItem.get("user_m").id !== user._id) {
+    throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
+  }
+
   const soldDate = saleItem.get("soldDate");
   if (soldDate) {
     throw new ApiError(
@@ -98,15 +115,15 @@ async function updateSaleItem(user, saleItemId, payload) {
       "This item has already been sold!"
     );
   }
-  if (pendingBuyerId) {
+  if (saleItem.get("pendingBuyer_m")) {
     //This item is already going through payment process
-    if (pendingBuyerId !== user.userName) {
-      //someone other than this user is trying to purchase first - END THIS
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        "This item is pending a purchase."
-      );
-    }
+    // if (pendingBuyer_m !== saleItem.get("user_m").id) {
+    //someone other than this user is trying to purchase first - END THIS
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This item is pending a purchase."
+    );
+    // }
   }
 
   let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
@@ -224,6 +241,12 @@ async function getSaleItem(objectId) {
 async function getSaleItemApiCall(objectId) {
   let query = new Parse.Query("SaleItem");
   query.include("liveBreak");
+  query.include("user_m");
+  query.include("team");
+  query.include("division");
+  query.select(
+    `${saleItemPublicFields},${saleItemLiveBreakPublicFields},${userPublicFields}, ${saleItemTeamPublicFields}, `
+  );
   try {
     const saleItem = await query.get(objectId);
     return getSuccessObject({ saleItem });
@@ -234,14 +257,11 @@ async function getSaleItemApiCall(objectId) {
 
 async function deleteSaleItem(user, saleItemId) {
   const saleItem = await getSaleItem(saleItemId);
-  if (user.id !== saleItem.get("userId")) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "You're not authorised for this."
-    );
+  if (saleItem.get("user_m").id !== user._id) {
+    throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
   }
 
-  const pendingBuyerId = saleItem.get("pendingBuyerId");
+  const pendingBuyer_m = saleItem.get("pendingBuyer_m");
   const soldDate = saleItem.get("soldDate");
   if (soldDate) {
     throw new ApiError(
@@ -249,7 +269,7 @@ async function deleteSaleItem(user, saleItemId) {
       "This item has already been sold!"
     );
   }
-  if (pendingBuyerId) {
+  if (pendingBuyer_m) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "This item is pending a purchase."
@@ -267,44 +287,33 @@ async function deleteSaleItem(user, saleItemId) {
 }
 
 async function purchaseSaleItem(user, payload) {
-  const userName = user.username;
   const objectId = payload.objectId;
   const saleItem = await getSaleItem(objectId);
-  const pendingBuyerId = saleItem.get("pendingBuyerId");
+  const pendingBuyer_m = saleItem.get("pendingBuyer_m");
   const soldDate = saleItem.get("soldDate");
   const liveBreak = saleItem.get("liveBreak");
   if (soldDate !== undefined) {
     throw new Error("This item has already been sold!");
   }
-  if (pendingBuyerId !== undefined) {
+  if (pendingBuyer_m !== undefined) {
     //This item is already going through payment process
-    if (pendingBuyerId !== userName) {
+    if (pendingBuyer_m !== user._id) {
       //someone other than this user is trying to purchase first - END THIS
       throw new Error("Failed. Someone else has beat you to this item!");
     }
   }
-  //This user is now the pending buyer
-  saleItem.set("pendingBuyerId", userName);
+  const userRef = new User();
+  userRef.id = user._id;
+  saleItem.set("pendingBuyer_m", userRef);
   await saleItem.save();
-  if (liveBreak !== undefined) {
-    const hasSoldItems = liveBreak.get("soldItems");
-    if (!hasSoldItems) {
-      liveBreak.set("soldItems", hasSoldItems + 1);
-      await liveBreak.save();
-    }
-  }
-  //Now we can charge the user with stripe
   try {
     const paymentResponse = await processPayment(user, saleItem);
     return getSuccessObject(paymentResponse);
   } catch (e) {
-    saleItem.unset("pendingBuyerId");
+    saleItem.unset("pendingBuyer_m");
     await liveBreak.save();
-    return getSuccessObject(paymentResponse);
+    return getErrorObject("Payment not processed: " + httpStatus.BAD_REQUEST);
   }
-  //Send receipt to buyer
-
-  //Send notice to seller
 }
 
 module.exports = {

@@ -3,7 +3,7 @@ const BreakTypesEnums = {
   DivisionBreak: "Division Break",
   CharacterBreak: "Character Break",
   RandomBreak: "Random Break",
-}
+};
 
 const LiveBreakCategoriesAndSubCategories = {
   "Sports Cards": {
@@ -61,10 +61,29 @@ const brainTreeErrorMessages = {
   93117: "This payment method is not longer supported anymore.",
 };
 
+const liveBreakPublicFields =
+  "scheduledDateTime,title,category,breakType,description,isBuyIn,playbackUrl,streamKey,ingestServer,arn,isLive,soldItems,addedItems,createdAt,updatedAt";
+const saleItemLiveBreakPublicFields =
+  "liveBreak.scheduledDateTime,liveBreak.title,liveBreak.category,liveBreak.breakType,liveBreak.description,liveBreak.isBuyIn,liveBreak.playbackUrl,liveBreak.streamKey,liveBreak.ingestServer,liveBreak.arn,liveBreak.isLive,liveBreak.soldItems,liveBreak.addedItems,liveBreak.createdAt,liveBreak.updatedAt";
+const userPublicFields =
+  "user_m.firstName,user_m.lastName,user_m.email,user_m.profilePicture,user_m.username";
+const saleItemPublicFields =
+  "team,itemName,price,itemCategory,description,quantity,available,createdAt,updatedAt";
+const teamPublicFields =
+  "longTeamName,teamName,fullTeamName,logoImage,category,division,updatedAt,createdAt";
+const saleItemTeamPublicFields =
+  "team.longTeamName,team.teamName,team.fullTeamName,team.logoImage,team.category,team.division,team.updatedAt,team.createdAt";
+
 module.exports = {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
   getAllSubCategories,
   LiveBreakCategoriesWithBreakTypesMobileFormat,
   brainTreeErrorMessages,
+  liveBreakPublicFields,
+  userPublicFields,
+  saleItemPublicFields,
+  saleItemLiveBreakPublicFields,
+  teamPublicFields,
+  saleItemTeamPublicFields,
 };

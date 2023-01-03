@@ -5,7 +5,7 @@ const SimpleLogger = require("../config/logger");
 const {
   createBrainTreeTransaction,
 } = require("./brainTreeTransaction.service");
-const { getLiveBreakById } = require("./liveBreak.service");
+const { getLiveBreak } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
 const ApiError = require("../util/ApiError");
 const httpStatus = require("http-status");
@@ -50,10 +50,7 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
     },
   } = res;
 
-  const existingPaymentMethods = await queryPaymentMethods(
-    { user: user.id },
-    { limit: 1 }
-  );
+  const havePaymentMethod = await isPaymentMethodExist(user.id);
 
   await BrainTreePaymentMethod.create({
     user: user.id,
@@ -64,7 +61,7 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
     last4,
     uniqueNumberIdentifier,
     token,
-    default: existingPaymentMethods.totalResults > 0 ? false : true,
+    default: !havePaymentMethod,
   });
   return {
     last4,
@@ -73,8 +70,11 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
   };
 };
 
-const findPaymentMethodById = async (paymentMethodId) => {
-  const paymentMethod = await BrainTreePaymentMethod.findById(paymentMethodId);
+const findPaymentMethodByIdAndUserId = async (paymentMethodId, userId) => {
+  const paymentMethod = await BrainTreePaymentMethod.findOne({
+    _id: paymentMethodId,
+    user: userId,
+  });
   if (!paymentMethod)
     throw new ApiError(httpStatus.NOT_FOUND, "Payment method not found");
   return paymentMethod;
@@ -94,6 +94,15 @@ const queryPaymentMethods = async (filter, options) => {
   return results;
 };
 
+const isPaymentMethodExist = async (userId) => {
+  const result = await BrainTreePaymentMethod.findOne({
+    user: userId,
+  })
+    .select("_id")
+    .lean();
+  return result ? true : false;
+};
+
 const createBrainTreeCustomerId = async (user) => {
   if (user.brainTreeId) return user.brainTreeId;
 
@@ -102,6 +111,7 @@ const createBrainTreeCustomerId = async (user) => {
   });
 
   if (!response.success) {
+    //throw error from here
     const deepErrors = response.errors.deepErrors();
     SimpleLogger.error(deepErrors);
     return user;
@@ -113,11 +123,14 @@ const createBrainTreeCustomerId = async (user) => {
 const chargeSaleItem = async (user, payload) => {
   const { liveBreakItemId, liveBreakId, paymentMethodId } = payload;
 
-  const liveBreak = await getLiveBreakById(liveBreakId);
-  let liveBreakSaleItem = await getSaleItem(liveBreakItemId);
+  const [liveBreak, liveBreakSaleItem] = await Promise.all([
+    getLiveBreak(liveBreakId, true),
+    getSaleItem(liveBreakItemId),
+  ]);
+
   let liveBreakItemSalePrice = liveBreakSaleItem.get("price");
 
-  // race condition to be dealed for multiple users request...
+  // race condition to be dealed for multiple  users request...
   // to purchase same item with quantity 1
 
   if (!isSaleItemSaleable(liveBreak, liveBreakSaleItem)) {
@@ -127,12 +140,13 @@ const chargeSaleItem = async (user, payload) => {
     );
   }
 
-  let paymentMethod;
-  if (paymentMethodId) {
-    paymentMethod = await findPaymentMethodById(paymentMethodId);
-  } else {
-    paymentMethod = await findDefaultPaymentMethod(user);
+  if (liveBreakSaleItem.get("user_m").id === user._id) {
+    throw new ApiError(httpStatus.FORBIDDEN, "You can't buy your own item");
   }
+
+  let paymentMethod = paymentMethodId
+    ? await findPaymentMethodByIdAndUserId(paymentMethodId, user._id)
+    : await findDefaultPaymentMethod(user);
 
   const response = await gateway.transaction.sale({
     paymentMethodToken: paymentMethod.token,
@@ -164,4 +178,6 @@ module.exports = {
   chargeSaleItem,
   findDefaultPaymentMethod,
   createBrainTreeCustomerId,
+  isPaymentMethodExist,
+  findPaymentMethodByIdAndUserId,
 };

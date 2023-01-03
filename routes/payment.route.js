@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { brainTreeController } = require("../controllers");
 const auth = require("../middlewares/auth");
+const { authPlusVerifyPaymentMethod } = require("../middlewares/helperAuth");
 const validate = require("../middlewares/validate");
 const brainTreeValidation = require("../validations/brainTree.validation");
 
@@ -20,7 +21,7 @@ router
 
 router.post(
   "/charge-sale-item",
-  [auth, validate(brainTreeValidation.chargeSaleItem)],
+  [authPlusVerifyPaymentMethod, validate(brainTreeValidation.chargeSaleItem)],
   brainTreeController.chargeSaleItem
 );
 
@@ -167,7 +168,6 @@ module.exports = router;
  *     requestBody:
  *       required: false
  */
-
 
 /**
  * @swagger

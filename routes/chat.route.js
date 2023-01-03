@@ -1,6 +1,7 @@
 const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
+const { authPlusVerifyUserName } = require("../middlewares/helperAuth");
 const chatValidation = require("../validations/chat.validation");
 const { chatController } = require("../controllers");
 const router = express.Router();
@@ -8,7 +9,7 @@ const router = express.Router();
 router.post(
   "/message",
   validate(chatValidation.sendChatMessage),
-  auth,
+  authPlusVerifyUserName,
   chatController.sendChatMessage
 );
 

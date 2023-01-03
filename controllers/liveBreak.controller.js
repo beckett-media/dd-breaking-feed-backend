@@ -1,6 +1,5 @@
 const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
-const Parse = require("parse/node").Parse;
 const {
   LiveBreakCategoriesWithBreakTypesMobileFormat,
   LiveBreakCategoriesAndSubCategories,
@@ -8,10 +7,7 @@ const {
 const { getSuccessObject } = require("../util/utils");
 
 const createLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.createLiveBreak(
-    req.user,
-    req.body,
-  );
+  const liveBreak = await liveBreakService.createLiveBreak(req.user, req.body);
   res.json(liveBreak);
 });
 
@@ -69,8 +65,8 @@ const getLiveBreakById = catchAsync(async (req, res) => {
   res.json(liveBreaksResponse);
 });
 
-const getLiveBreakByUserId = catchAsync(async (req, res) => {
-  const liveBreaksResponse = await liveBreakService.getLiveBreakByUserId(
+const getLiveBreakCurrentUser = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getLiveBreakCurrentUser(
     req.user,
     req.query
   );
@@ -87,7 +83,6 @@ const getDivisionsNames = catchAsync(async (req, res) => {
   res.json(getSuccessObject({ divisions }));
 });
 
-
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -96,7 +91,7 @@ module.exports = {
   startLiveBreak,
   stopLiveBreak,
   getLiveBreaks,
-  getLiveBreakByUserId,
+  getLiveBreakCurrentUser,
   getLiveBreakById,
   getSubCategoriesForACategory,
   queryTeams,

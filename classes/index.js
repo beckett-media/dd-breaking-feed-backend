@@ -5,6 +5,7 @@ const SaleItem = Parse.Object.extend("SaleItem");
 const ChatMessage = Parse.Object.extend("ChatMessage");
 const Teams = Parse.Object.extend("Team");
 const Divisions = Parse.Object.extend("Division");
+const User = Parse.Object.extend("users");
 
 module.exports = {
   LiveBreak,
@@ -12,4 +13,5 @@ module.exports = {
   ChatMessage,
   Teams,
   Divisions,
+  User,
 };
