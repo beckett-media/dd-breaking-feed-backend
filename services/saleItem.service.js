@@ -24,7 +24,7 @@ async function createSaleItem(user, payload) {
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
 
-  if (liveBreak.get("user_m").id !== user._id) {
+  if (liveBreak.get("userInfo").id !== user._id) {
     throw new ApiError(
       httpStatus.FORBIDDEN,
       "This live break doesn't belongs to you."
@@ -88,7 +88,7 @@ async function createSaleItem(user, payload) {
   try {
     await saleItem.save({
       ...payload,
-      user_m: userRef,
+      userInfo: userRef,
       available: true,
       liveBreak: liveBreakRef,
     });
@@ -104,7 +104,7 @@ async function createSaleItem(user, payload) {
 async function updateSaleItem(user, saleItemId, payload) {
   const saleItem = await getSaleItem(saleItemId);
 
-  if (saleItem.get("user_m").id !== user._id) {
+  if (saleItem.get("userInfo").id !== user._id) {
     throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
   }
 
@@ -117,7 +117,7 @@ async function updateSaleItem(user, saleItemId, payload) {
   }
   if (saleItem.get("pendingBuyer_m")) {
     //This item is already going through payment process
-    // if (pendingBuyer_m !== saleItem.get("user_m").id) {
+    // if (pendingBuyer_m !== saleItem.get("userInfo").id) {
     //someone other than this user is trying to purchase first - END THIS
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -241,7 +241,7 @@ async function getSaleItem(objectId) {
 async function getSaleItemApiCall(objectId) {
   let query = new Parse.Query("SaleItem");
   query.include("liveBreak");
-  query.include("user_m");
+  query.include("userInfo");
   query.include("team");
   query.include("division");
   query.select(
@@ -257,7 +257,7 @@ async function getSaleItemApiCall(objectId) {
 
 async function deleteSaleItem(user, saleItemId) {
   const saleItem = await getSaleItem(saleItemId);
-  if (saleItem.get("user_m").id !== user._id) {
+  if (saleItem.get("userInfo").id !== user._id) {
     throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
   }
 

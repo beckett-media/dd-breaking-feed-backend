@@ -140,7 +140,7 @@ const chargeSaleItem = async (user, payload) => {
     );
   }
 
-  if (liveBreakSaleItem.get("user_m").id === user._id) {
+  if (liveBreakSaleItem.get("userInfo").id === user._id) {
     throw new ApiError(httpStatus.FORBIDDEN, "You can't buy your own item");
   }
 

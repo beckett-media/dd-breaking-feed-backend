@@ -15,7 +15,7 @@ const { liveBreakPublicFields, userPublicFields } = require("../util/enums");
 
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
-  query.include("user_m");
+  query.include("userInfo");
   query.select(`${liveBreakPublicFields},${userPublicFields}`);
   const liveBreak = await query.get(objectId);
   return getSuccessObject({ liveBreak: liveBreak.toJSON() });
@@ -56,7 +56,7 @@ async function createLiveBreak(user, payload) {
     try {
       await liveBreak.save({
         ...payload,
-        user_m: userPointer,
+        userInfo: userPointer,
         scheduledDateTime: new Date(payload.scheduledDateTime),
         playbackUrl: channel.playbackUrl,
         streamKey: channel.streamKey,
@@ -121,7 +121,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
 
   let liveBreak = await getLiveBreak(liveBreakId, true);
 
-  if (liveBreak.get("user_m").id !== user._id)
+  if (liveBreak.get("userInfo").id !== user._id)
     throw new ApiError(
       httpStatus.UNAUTHORIZED,
       "You are not allowed to Update this live break."
@@ -162,7 +162,7 @@ async function deleteLiveBreak(user, liveBreakId) {
   if (!liveBreak)
     throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
 
-  if (liveBreak.get("user_m").id !== user._id)
+  if (liveBreak.get("userInfo").id !== user._id)
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "You are not allowed to delete this live break."
@@ -195,7 +195,7 @@ async function getLiveBreaks(query) {
   if (userId) {
     let userPointer = new User();
     userPointer.id = userId;
-    liveBreakQuery.equalTo("user_m", userPointer);
+    liveBreakQuery.equalTo("userInfo", userPointer);
   }
   if (breakType) {
     liveBreakQuery.equalTo("breakType", breakType);
@@ -229,7 +229,7 @@ async function getLiveBreaks(query) {
     });
   }
 
-  liveBreakQuery.include("user_m");
+  liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   let queryResult = await liveBreakQuery
@@ -249,7 +249,7 @@ async function getLiveBreakCurrentUser(user, query) {
   let userPointer = new User();
   userPointer.id = user._id;
 
-  liveBreakQuery.equalTo("user_m", userPointer);
+  liveBreakQuery.equalTo("userInfo", userPointer);
 
   if (breakType) {
     liveBreakQuery.equalTo("breakType", breakType);
@@ -281,7 +281,7 @@ async function getLiveBreakCurrentUser(user, query) {
     });
   }
 
-  liveBreakQuery.include("user_m");
+  liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   let queryResult = await liveBreakQuery
