@@ -92,8 +92,7 @@ async function createSaleItem(user, payload) {
       available: true,
       liveBreak: liveBreakRef,
     });
-    saleItem = await getSaleItemApiCall(saleItem.id);
-    return getSuccessObject({ saleItem });
+    return await getSaleItemApiCall(saleItem.id);
   } catch (e) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -181,8 +180,7 @@ async function updateSaleItem(user, saleItemId, payload) {
 
   try {
     await saleItem.save(payload);
-    saleItem = await getSaleItemApiCall(saleItem.id);
-    return getSuccessObject({ saleItem });
+    return await getSaleItemApiCall(saleItem.id);
   } catch (e) {
     console.log("Error creating sale item: " + e);
     throw new Error("Error creating sale item: " + e);

@@ -66,8 +66,7 @@ async function createLiveBreak(user, payload) {
         soldItems: 0,
         addedItems: 0,
       });
-      liveBreak = await getLiveBreakById(liveBreak.id);
-      return getSuccessObject({ liveBreak });
+      return await getLiveBreakById(liveBreak.id);
     } catch (e) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -116,8 +115,7 @@ async function startLiveBreak(liveBreakId, user) {
     isLive: true,
     actualDateTime: nowDate,
   });
-  liveBreak = await getLiveBreakById(liveBreak.id);
-  return getSuccessObject({ liveBreak });
+  return await getLiveBreakById(liveBreak.id);
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
@@ -162,8 +160,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   }
 
   await liveBreak.save(payload);
-  liveBreak = await getLiveBreakById(liveBreak.id);
-  return getSuccessObject({ liveBreak });
+  return await getLiveBreakById(liveBreak.id);
 }
 
 async function deleteLiveBreak(user, liveBreakId) {
@@ -353,9 +350,7 @@ async function stopLiveStream(liveBreakId, user) {
   liveBreak.set("stopTime", stopTime);
   try {
     await liveBreak.save();
-    liveBreak = await getLiveBreakById(liveBreak.id);
-
-    return getSuccessObject({ liveBreak });
+    return await getLiveBreakById(liveBreak.id);
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }
