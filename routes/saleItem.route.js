@@ -143,7 +143,6 @@ module.exports = router;
  *           schema:
  *             type: object
  *             required:
- *               - liveBreakId
  *               - itemName
  *               - price
  *               - itemCategory
@@ -151,9 +150,6 @@ module.exports = router;
  *               - description
  *               - quantity
  *             properties:
- *               liveBreakId:
- *                 type: string
- *                 required: true
  *               itemName:
  *                 type: string
  *                 required: true
@@ -185,7 +181,6 @@ module.exports = router;
  *                 required: true
  *                 description: must be url of image
  *             example:
- *               liveBreakId: cLkYnlTcZJ
  *               itemName: Test Item cLkYnlTcZJ
  *               price: 1000
  *               itemCategory: Hockey
