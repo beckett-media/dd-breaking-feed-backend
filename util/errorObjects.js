@@ -539,4 +539,12 @@ module.exports.errorObjects = {
     ),
     errorMessage: stringConstants.PAYMENT_METHOD_REQUIRED,
   },
+  SELLER_VERIFICATION_REQUIRED: {
+    errorCode: 1152,
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.SELLER_VERIFICATION_REQUIRED
+    ),
+    errorMessage: stringConstants.SELLER_VERIFICATION_REQUIRED,
+  },
 };

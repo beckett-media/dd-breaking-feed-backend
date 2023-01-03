@@ -50,6 +50,23 @@ module.exports = async (req, res, next, options = {}) => {
             )
           );
 
+      if (options.checkSellerVerification) {
+        if (
+          !user.breakingSeller ||
+          user.breakingSeller.verificationStatus.status !==
+            stringConstants.sellerVerificationProcess.VERIFIED
+        )
+          return res
+            .status(403)
+            .send(
+              createResObject(
+                false,
+                {},
+                stringConstants.SELLER_VERIFICATION_REQUIRED,
+                errorObjects.SELLER_VERIFICATION_REQUIRED
+              )
+            );
+      }
       if (options.checkPaymentMethod) {
         const paymentMethodExist = await brainTreeService.isPaymentMethodExist(
           user.id

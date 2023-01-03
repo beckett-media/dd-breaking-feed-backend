@@ -3,7 +3,7 @@ const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
 const {
   authPlusVerifyUserName,
-  authPlusVerifyPaymentMethod,
+  authPlusVerifySellerVerification,
 } = require("../middlewares/helperAuth");
 const saleItemValidation = require("../validations/saleItem.validation");
 const { saleItemController } = require("../controllers");
@@ -13,7 +13,7 @@ router
   .route("/")
   .post(
     validate(saleItemValidation.createSaleItem),
-    authPlusVerifyUserName,
+    authPlusVerifySellerVerification,
     saleItemController.createSaleItem
   )
   .get(
@@ -31,12 +31,12 @@ router
   )
   .patch(
     validate(saleItemValidation.updateSaleItem),
-    authPlusVerifyUserName,
+    authPlusVerifySellerVerification,
     saleItemController.updateSaleItem
   )
   .delete(
     validate(saleItemValidation.deleteSaleItem),
-    authPlusVerifyUserName,
+    authPlusVerifySellerVerification,
     saleItemController.deleteSaleItem
   );
 

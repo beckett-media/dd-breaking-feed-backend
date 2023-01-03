@@ -5,6 +5,8 @@ module.exports.stringConstants = {
 
   PAYMENT_METHOD_REQUIRED: "Payment method is required to access this route",
 
+  SELLER_VERIFICATION_REQUIRED: "Verified seller is required to access this route",
+
   AUTH_TOKEN_STRING: "x-auth-token",
 
   REFRESH_TOKEN_STRING: "x-refresh-token",

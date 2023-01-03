@@ -1,7 +1,7 @@
 const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
-const { authPlusVerifyUserName } = require("../middlewares/helperAuth");
+const { authPlusVerifyUserName, authPlusVerifySellerVerification } = require("../middlewares/helperAuth");
 const liveBreakValidation = require("../validations/liveBreak.validation");
 const { liveBreakController } = require("../controllers");
 const router = express.Router();
@@ -24,28 +24,28 @@ router.get(
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
-  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
   liveBreakController.createLiveBreak
 );
 
 router.delete(
   "/delete/:id",
   validate(liveBreakValidation.deleteLiveBreak),
-  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
   liveBreakController.deleteLiveBreak
 );
 
 router.patch(
   "/update/:id",
   validate(liveBreakValidation.updateLiveBreak),
-  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
   liveBreakController.updateLiveBreak
 );
 
 router.patch(
   "/start/:id",
   validate(liveBreakValidation.startLiveBreak),
-  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
   liveBreakController.startLiveBreak
 );
 
@@ -73,7 +73,7 @@ router.get(
 router.patch(
   "/stop/:id",
   validate(liveBreakValidation.startLiveBreak),
-  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
   liveBreakController.stopLiveBreak
 );
 
