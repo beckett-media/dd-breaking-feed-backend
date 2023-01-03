@@ -9,7 +9,7 @@ const getSellerSignupRules = async (_req, res) => {
     .send(
       createResObject(
         true,
-        { sellerRules, updatedAt: "2022-10-29T13:43:09.978+00:00" },
+        { sellerRules, updatedAt: "2022-12-17T04:23:17.452Z" },
         stringConstants.FETCH_SUCESSFUL
       )
     );
