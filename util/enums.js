@@ -73,6 +73,8 @@ const teamPublicFields =
   "longTeamName,teamName,fullTeamName,logoImage,category,division,updatedAt,createdAt";
 const saleItemTeamPublicFields =
   "team.longTeamName,team.teamName,team.fullTeamName,team.logoImage,team.category,team.division,team.updatedAt,team.createdAt";
+const chatPublicFields =
+  "message,userInfo.firstName,userInfo.lastName,userInfo.email,userInfo.profilePicture,userInfo.username,createdAt,updatedAt";
 
 module.exports = {
   BreakTypesEnums,
@@ -86,4 +88,5 @@ module.exports = {
   saleItemLiveBreakPublicFields,
   teamPublicFields,
   saleItemTeamPublicFields,
+  chatPublicFields,
 };

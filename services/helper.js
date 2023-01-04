@@ -74,10 +74,22 @@ async function getBreakSaleItems(payload) {
   }
 }
 
+const parseUserInfoObject = (user) => ({
+  objectId: user._id,
+  email: user.email,
+  username: user.username,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  profilePicture: user.profilePicture || null,
+  __type: "Object",
+  className: "users",
+});
+
 module.exports = {
   isLiveBreakDeletable,
   isSaleItemCategory,
   verifyCategoryWithBreakType,
   isSaleItemSaleable,
   getBreakSaleItems,
+  parseUserInfoObject,
 };
