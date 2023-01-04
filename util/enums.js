@@ -68,7 +68,7 @@ const saleItemLiveBreakPublicFields =
 const userPublicFields =
   "userInfo.firstName,userInfo.lastName,userInfo.email,userInfo.profilePicture,userInfo.username";
 const saleItemPublicFields =
-  "team,itemName,price,itemCategory,description,quantity,available,createdAt,updatedAt";
+  "team,itemName,price,itemCategory,description,quantity,available,createdAt,updatedAt,image";
 const teamPublicFields =
   "longTeamName,teamName,fullTeamName,logoImage,category,division,updatedAt,createdAt";
 const saleItemTeamPublicFields =
