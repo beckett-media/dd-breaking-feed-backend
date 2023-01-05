@@ -27,15 +27,27 @@ async function sendChatMessage(user, payload) {
 
 async function getChatMessages(payload) {
   let liveBreak = new LiveBreak();
-  let { pageSize, pageNumber } = payload;
+  let { pageSize = 10, pageNumber = 1, sortBy } = payload;
   liveBreak.id = payload.liveBreakId;
 
   let query = new Parse.Query("ChatMessage");
   query.equalTo("liveBreak", liveBreak);
-  query.descending("createdAt");
+  // query.ascending("createdAt");
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
   query.include("userInfo");
   query.select(`${chatPublicFields}`);
+
+  if (sortBy) {
+    sortBy.split(",").forEach((sortOption) => {
+      const [key, order] = sortOption.split(":");
+      if (order.toLowerCase().trim() === "desc") {
+        query.descending(key);
+      }
+      if (order.toLowerCase().trim() === "asc") {
+        query.ascending(key);
+      }
+    });
+  }
 
   try {
     let queryResult = await query.find({ useMasterKey: true });

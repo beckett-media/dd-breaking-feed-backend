@@ -12,6 +12,7 @@ const getChatMessages = {
     liveBreakId: Joi.string().required(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
+    sortBy: Joi.string().allow(""),
   }),
 };
 
