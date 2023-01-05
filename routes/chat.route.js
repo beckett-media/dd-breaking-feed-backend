@@ -84,4 +84,10 @@ module.exports = router;
  *         schema:
  *           type: number
  *         description: pageNumber is for pagination, which page you want to get
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         example: "createdAt:desc"
+ *         description: sortBy is for sorting, which fields you want to sort by ascending or descending
  */
