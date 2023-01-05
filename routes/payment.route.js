@@ -40,7 +40,7 @@ router.get(
 router.get(
   "/seller-transactions",
   [auth, validate(brainTreeValidation.getBuyerOrders)],
-  brainTreeController.getBuyerOrders
+  brainTreeController.getSellerTransactions
 );
 
 module.exports = router;
