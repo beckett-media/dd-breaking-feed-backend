@@ -8,7 +8,7 @@ const { getSuccessObject } = require("../util/utils");
 
 const createLiveBreak = catchAsync(async (req, res) => {
   const liveBreak = await liveBreakService.createLiveBreak(req.user, req.body);
-  res.json(liveBreak);
+  res.json(getSuccessObject({ liveBreak }));
 });
 
 const updateLiveBreak = catchAsync(async (req, res) => {
@@ -17,15 +17,12 @@ const updateLiveBreak = catchAsync(async (req, res) => {
     req.params.id,
     req.body
   );
-  res.json(liveBreak);
+  res.json(getSuccessObject({ liveBreak }));
 });
 
 const deleteLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.deleteLiveBreak(
-    req.user,
-    req.params.id
-  );
-  res.json(liveBreak);
+  await liveBreakService.deleteLiveBreak(req.user, req.params.id);
+  res.json(getSuccessObject());
 });
 
 const getLiveBreakInfo = catchAsync(async (_req, res) => {
@@ -36,33 +33,38 @@ const getLiveBreakInfo = catchAsync(async (_req, res) => {
 });
 
 const getSubCategoriesForACategory = catchAsync(async (req, res) => {
-  const successObject = getSuccessObject({
-    subCategories:
-      LiveBreakCategoriesAndSubCategories[req.body.category].subCategory,
-  });
-  res.json(successObject);
+  res.json(
+    getSuccessObject({
+      subCategories:
+        LiveBreakCategoriesAndSubCategories[req.body.category].subCategory,
+    })
+  );
 });
 
 const startLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.startLiveBreak(req.params.id, req.user);
-  res.json(liveBreak);
+  const liveBreak = await liveBreakService.startLiveBreak(
+    req.params.id,
+    req.user
+  );
+  res.json(getSuccessObject({ liveBreak }));
 });
 
 const stopLiveBreak = catchAsync(async (req, res) => {
-  const liveBreak = await liveBreakService.stopLiveStream(req.params.id, req.user);
-  res.json(liveBreak);
+  const liveBreak = await liveBreakService.stopLiveStream(
+    req.params.id,
+    req.user
+  );
+  res.json(getSuccessObject({ liveBreak }));
 });
 
 const getLiveBreaks = catchAsync(async (req, res) => {
   const liveBreaksResponse = await liveBreakService.getLiveBreaks(req.query);
-  res.json(liveBreaksResponse);
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
 });
 
 const getLiveBreakById = catchAsync(async (req, res) => {
-  const liveBreaksResponse = await liveBreakService.getLiveBreakById(
-    req.params.id
-  );
-  res.json(liveBreaksResponse);
+  const liveBreak = await liveBreakService.getLiveBreakById(req.params.id);
+  res.json(getSuccessObject({ liveBreak }));
 });
 
 const getLiveBreakCurrentUser = catchAsync(async (req, res) => {
@@ -70,7 +72,7 @@ const getLiveBreakCurrentUser = catchAsync(async (req, res) => {
     req.user,
     req.query
   );
-  res.json(liveBreaksResponse);
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
 });
 
 const queryTeams = catchAsync(async (req, res) => {

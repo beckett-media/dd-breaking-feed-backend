@@ -2,7 +2,7 @@ const Parse = require("parse/node").Parse;
 const httpStatus = require("http-status");
 const { IvsClient, StopStreamCommand } = require("@aws-sdk/client-ivs");
 const createChannel = require("./createChannel");
-const { getSuccessObject, getErrorObject } = require("../util/utils");
+const { getErrorObject } = require("../util/utils");
 const ApiError = require("../util/ApiError");
 const { diffMinutes } = require("../util/time");
 const {
@@ -17,27 +17,7 @@ async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
   query.include("userInfo");
   query.select(`${liveBreakPublicFields},${userPublicFields}`);
-  const liveBreak = await query.get(objectId);
-  return getSuccessObject({ liveBreak: liveBreak.toJSON() });
-}
-
-async function getLiveBreak(liveBreakId, internalUsage) {
-  let query = new Parse.Query("LiveBreak");
-  query.equalTo("objectId", liveBreakId);
-  let queryResult = await query.find({ useMasterKey: true });
-  //If internalUsage is true, return the full fat object. If for the client return JSON.
-  if (internalUsage === true) {
-    let liveBreak = queryResult[0];
-    if (liveBreak !== undefined) {
-      return liveBreak;
-    }
-    throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
-  } else {
-    let breaks = queryResult.map(function (liveBreak) {
-      return liveBreak.toJSON();
-    });
-    return breaks;
-  }
+  return query.get(objectId);
 }
 
 async function createLiveBreak(user, payload) {
@@ -66,7 +46,7 @@ async function createLiveBreak(user, payload) {
         soldItems: 0,
         addedItems: 0,
       });
-      return await getLiveBreakById(liveBreak.id);
+      return getLiveBreakById(liveBreak.id);
     } catch (e) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -78,7 +58,7 @@ async function createLiveBreak(user, payload) {
   }
 }
 
-const updateBreakInfo = async (payload, LiveBreak) => {
+async function updateBreakInfo(payload, LiveBreak) {
   const { type = "", arn = "" } = payload;
   if (type === "start" || type === "end") {
     const query = new Parse.Query("LiveBreak");
@@ -99,23 +79,6 @@ const updateBreakInfo = async (payload, LiveBreak) => {
   } else {
     return getErrorObject("Invalid Type");
   }
-};
-
-async function startLiveBreak(liveBreakId, user) {
-  let nowDate = new Date();
-  let liveBreak = await getLiveBreak(liveBreakId, true);
-
-  if (liveBreak.get("userInfo").id !== user._id)
-    throw new ApiError(
-      httpStatus.UNAUTHORIZED,
-      "You are not allowed to Update this live break."
-    );
-
-  await liveBreak.save({
-    isLive: true,
-    actualDateTime: nowDate,
-  });
-  return await getLiveBreakById(liveBreak.id);
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
@@ -126,7 +89,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     );
   }
 
-  let liveBreak = await getLiveBreak(liveBreakId, true);
+  let liveBreak = await getLiveBreakById(liveBreakId);
 
   if (liveBreak.get("userInfo").id !== user._id)
     throw new ApiError(
@@ -138,6 +101,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     payload.category !== liveBreak.get("category") ||
     payload.breakType !== liveBreak.get("breakType")
   ) {
+    // update this to fetch only the count of items
     let existingSaleItems = await getBreakSaleItems({ liveBreakId });
     if (existingSaleItems.length > 0) {
       throw new ApiError(
@@ -160,12 +124,12 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   }
 
   await liveBreak.save(payload);
-  return await getLiveBreakById(liveBreak.id);
+  return getLiveBreakById(liveBreak.id);
 }
 
 async function deleteLiveBreak(user, liveBreakId) {
   // A live break can only be deleted if items have not been purchased associated with the live break, and if the seller has not already started the live break.
-  let liveBreak = await getLiveBreak(liveBreakId, true);
+  let liveBreak = await getLiveBreakById(liveBreakId);
   if (!liveBreak)
     throw new ApiError(httpStatus.NOT_FOUND, "Live Break not found");
 
@@ -177,7 +141,7 @@ async function deleteLiveBreak(user, liveBreakId) {
 
   if (isLiveBreakDeletable(liveBreak)) {
     await liveBreak.destroy();
-    return getSuccessObject({});
+    return;
   }
 
   throw new ApiError(
@@ -239,13 +203,10 @@ async function getLiveBreaks(query) {
   liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
-  let queryResult = await liveBreakQuery
+  return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
     .find();
-
-  let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
-  return getSuccessObject({ liveBreaks: breaks });
 }
 
 async function getLiveBreakCurrentUser(user, query) {
@@ -298,17 +259,14 @@ async function getLiveBreakCurrentUser(user, query) {
   liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
-  let queryResult = await liveBreakQuery
+  return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
     .find();
-
-  let breaks = queryResult.map((liveBreak) => liveBreak.toJSON());
-  return getSuccessObject({ liveBreaks: breaks });
 }
 
 async function stopLiveStream(liveBreakId, user) {
-  let liveBreak = await getLiveBreak(liveBreakId, true);
+  let liveBreak = await getLiveBreakById(liveBreakId);
 
   if (liveBreak.get("userInfo").id !== user._id)
     throw new ApiError(
@@ -350,10 +308,27 @@ async function stopLiveStream(liveBreakId, user) {
   liveBreak.set("stopTime", stopTime);
   try {
     await liveBreak.save();
-    return await getLiveBreakById(liveBreak.id);
+    return getLiveBreakById(liveBreak.id);
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }
+}
+
+async function startLiveBreak(liveBreakId, user) {
+  let nowDate = new Date();
+  let liveBreak = await getLiveBreakById(liveBreakId);
+
+  if (liveBreak.get("userInfo").id !== user._id)
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not allowed to Update this live break."
+    );
+
+  await liveBreak.save({
+    isLive: true,
+    actualDateTime: nowDate,
+  });
+  return getLiveBreakById(liveBreak.id);
 }
 
 const queryTeams = async (query) => {
@@ -363,12 +338,10 @@ const queryTeams = async (query) => {
   if (name) {
     teamsQuery.matches("longTeamName", name, "i");
   }
-  const queryResult = await teamsQuery
+  return teamsQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
     .find();
-  const teams = queryResult.map((team) => team.toJSON());
-  return teams;
 };
 
 const getDivisionsNames = async (query) => {
@@ -379,12 +352,10 @@ const getDivisionsNames = async (query) => {
     divisionQuery.matches("lowerCasedName", name, "i");
   }
 
-  const queryResult = await divisionQuery
+  return divisionQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
     .find();
-  const divisions = queryResult.map((team) => team.toJSON());
-  return divisions;
 };
 
 module.exports = {
@@ -397,7 +368,6 @@ module.exports = {
   getLiveBreakById,
   getLiveBreakCurrentUser,
   stopLiveStream,
-  getLiveBreak,
   queryTeams,
   getDivisionsNames,
 };

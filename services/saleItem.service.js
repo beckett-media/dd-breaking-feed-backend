@@ -3,7 +3,7 @@ const Parse = require("parse/node").Parse;
 const { LiveBreak, SaleItem, Teams, Divisions, User } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { getSuccessObject, getErrorObject } = require("../util/utils");
-const { getLiveBreak } = require("./liveBreak.service");
+const { getLiveBreakById } = require("./liveBreak.service");
 const { isSaleItemCategory } = require("./helper");
 const processPayment = require("./processPayment");
 const { getTeamById } = require("../helpers/team.helper");
@@ -22,7 +22,7 @@ async function createSaleItem(user, payload) {
   const userRef = new User();
   userRef.id = user._id;
 
-  let liveBreak = await getLiveBreak(liveBreakId, true);
+  let liveBreak = await getLiveBreakById(liveBreakId);
 
   if (liveBreak.get("userInfo").id !== user._id) {
     throw new ApiError(
@@ -126,7 +126,7 @@ async function updateSaleItem(user, saleItemId, payload) {
     // }
   }
 
-  let liveBreak = await getLiveBreak(saleItem.get("liveBreak").id, true);
+  let liveBreak = await getLiveBreakById(saleItem.get("liveBreak").id);
   if (!isSaleItemCategory(liveBreak.get("category"), payload.itemCategory)) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -231,8 +231,7 @@ async function getBreakSaleItems(payload) {
 async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
   try {
-    const saleItem = await query.get(objectId);
-    return saleItem;
+    return query.get(objectId);
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }
@@ -277,7 +276,7 @@ async function deleteSaleItem(user, saleItemId) {
   }
   try {
     await saleItem.destroy();
-    return getSuccessObject({});
+    return getSuccessObject();
   } catch (error) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,

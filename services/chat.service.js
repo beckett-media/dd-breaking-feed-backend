@@ -19,7 +19,6 @@ async function sendChatMessage(user, payload) {
       liveBreak,
       userInfo: userRef,
     });
-    return getSuccessObject({});
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
   }
@@ -50,11 +49,7 @@ async function getChatMessages(payload) {
   }
 
   try {
-    let queryResult = await query.find({ useMasterKey: true });
-    let messages = queryResult.map(function (chatMessage) {
-      return chatMessage.toJSON();
-    });
-    return getSuccessObject({ chatMessages: messages });
+    return query.find({ useMasterKey: true });
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
   }

@@ -5,7 +5,7 @@ const SimpleLogger = require("../config/logger");
 const {
   createBrainTreeTransaction,
 } = require("./brainTreeTransaction.service");
-const { getLiveBreak } = require("./liveBreak.service");
+const { getLiveBreakById } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
 const ApiError = require("../util/ApiError");
 const httpStatus = require("http-status");
@@ -124,7 +124,7 @@ const chargeSaleItem = async (user, payload) => {
   const { liveBreakItemId, liveBreakId, paymentMethodId } = payload;
 
   const [liveBreak, liveBreakSaleItem] = await Promise.all([
-    getLiveBreak(liveBreakId, true),
+    getLiveBreakById(liveBreakId),
     getSaleItem(liveBreakItemId),
   ]);
 

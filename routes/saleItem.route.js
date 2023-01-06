@@ -2,7 +2,6 @@ const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
 const {
-  authPlusVerifyUserName,
   authPlusVerifySellerVerification,
 } = require("../middlewares/helperAuth");
 const saleItemValidation = require("../validations/saleItem.validation");

@@ -39,7 +39,7 @@ const getErrorObject = (
  * @param {string} msg
  * @returns {object} success object
  */
-const getSuccessObject = (data, msg = "Success") => {
+const getSuccessObject = (data = {}, msg = "Success") => {
   return {
     success: true,
     data,

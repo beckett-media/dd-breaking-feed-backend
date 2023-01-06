@@ -1,19 +1,15 @@
 const catchAsync = require("../util/CatchAsync");
 const chatService = require("../services/chat.service.js");
+const { getSuccessObject } = require("../util/utils");
 
 const sendChatMessage = catchAsync(async (req, res) => {
-  const liveBreak = await chatService.sendChatMessage(
-    req.user,
-    req.body,
-  );
-  res.json(liveBreak);
+  await chatService.sendChatMessage(req.user, req.body);
+  res.json(getSuccessObject());
 });
 
 const getChatMessages = catchAsync(async (req, res) => {
-  const liveBreak = await chatService.getChatMessages(
-    req.query
-  );
-  res.json(liveBreak);
+  const chatMessages = await chatService.getChatMessages(req.query);
+  res.json(getSuccessObject({ chatMessages }));
 });
 
 module.exports = {
