@@ -8,7 +8,7 @@ const sendChatMessage = catchAsync(async (req, res) => {
 });
 
 const getChatMessages = catchAsync(async (req, res) => {
-  const chatMessages = await chatService.getChatMessages(req.query);
+  const chatMessages = (await chatService.getChatMessages(req.query)).reverse();
   res.json(getSuccessObject({ chatMessages }));
 });
 

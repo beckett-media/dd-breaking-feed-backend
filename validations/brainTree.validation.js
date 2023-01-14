@@ -16,15 +16,15 @@ const chargeSaleItem = {
 
 const getPaymentMethods = {
   query: Joi.object({
-    limit: Joi.number(),
-    page: Joi.number(),
+    limit: Joi.number().min(1),
+    page: Joi.number().min(1),
   }),
 };
 
 const getTransactions = {
   query: Joi.object({
-    limit: Joi.number(),
-    page: Joi.number(),
+    limit: Joi.number().min(1),
+    page: Joi.number().min(1),
   }),
 };
 

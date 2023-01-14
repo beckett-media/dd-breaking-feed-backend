@@ -31,37 +31,6 @@ module.exports = router;
 
 /**
  * @swagger
- * /chat/message:
- *   post:
- *     summary: Send Chat Message
- *     tags: [Chat Api]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - liveBreakId
- *               - chatMessage
- *             properties:
- *               liveBreakId:
- *                 type: string
- *                 required: true
- *                 description: this should be id of existing live break
- *               chatMessage:
- *                 type: string
- *                 required: true
- *                 description: message to be sent
- *             example:
- *               liveBreakId : 9n7BPEBRWt
- *               chatMessage: I'm going to unbox the most rare Topp's card. hold with me
- */
-
-/**
- * @swagger
  * /chat:
  *   get:
  *     summary: Get all chat messages

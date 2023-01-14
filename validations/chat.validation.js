@@ -10,8 +10,8 @@ const sendChatMessage = {
 const getChatMessages = {
   query: Joi.object().keys({
     liveBreakId: Joi.string().required(),
-    pageSize: Joi.number(),
-    pageNumber: Joi.number(),
+    pageSize: Joi.number().min(1).max(25),
+    pageNumber: Joi.number().min(1),
     sortBy: Joi.string().allow(""),
   }),
 };
