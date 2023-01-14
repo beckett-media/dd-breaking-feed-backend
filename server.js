@@ -4,10 +4,10 @@ const logger = require("./config/logger");
 const mongooseOptions = {
   useNewUrlParser: true,
   useUnifiedTopology: true,
-  useCreateIndex: true,
 };
 
 module.exports = (server) => {
+  mongoose.set("strictQuery", true);
   mongoose.connect(process.env.MONGODB_URL, mongooseOptions).then(() => {
     logger.info("Connected to MongoDB");
   });
