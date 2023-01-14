@@ -127,7 +127,6 @@ const valUserInfoUpdate = {
         "profilePicture",
         "gender",
         "sportsInterest",
-        "brainTreeId",
       ],
       (schema) => schema
     )

@@ -547,4 +547,12 @@ module.exports.errorObjects = {
     ),
     errorMessage: stringConstants.SELLER_VERIFICATION_REQUIRED,
   },
+  USERNAME_NOT_CHANGEABLE: {
+    errorCode: 1153,
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.USERNAME_NOT_CHANGEABLE
+    ),
+    errorMessage: stringConstants.USERNAME_NOT_CHANGEABLE,
+  },
 };

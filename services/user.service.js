@@ -31,13 +31,28 @@ const findUserById = async (id) => {
  */
 const updateUser = async (user, updateBody) => {
   if (updateBody.username) {
-    if (await isUserNameExist(updateBody.username))
+    if (user.username) {
+      return {
+        isSuccess: false,
+        status: 400,
+        message: stringConstants.USERNAME_NOT_CHANGEABLE,
+        error: errorObjects.USERNAME_ALREADY_TAKEN,
+      };
+    }
+
+    if (await isUserNameExist(updateBody.username)) {
       return {
         isSuccess: false,
         status: 400,
         message: stringConstants.USERNAME_ALREADY_TAKEN,
         error: errorObjects.USERNAME_ALREADY_TAKEN,
       };
+    }
+  }
+
+  //profile pic url is not changeable once set
+  if (user.profilePicture) {
+    delete updateBody.profilePicture;
   }
 
   Object.assign(user, updateBody);

@@ -106,6 +106,8 @@ module.exports.stringConstants = {
 
   USERNAME_ALREADY_TAKEN: "Username already taken",
 
+  USERNAME_NOT_CHANGEABLE: "Username can not be changed once set",
+
   INCORRECT_PASSWORD: "Incorrect password, please try again",
 
   SIGN_IN_SUCCESSFUL: "Sign in successful",
