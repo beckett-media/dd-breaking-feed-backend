@@ -3,7 +3,6 @@ const Parse = require("parse/node").Parse;
 const { LiveBreak, ChatMessage, User } = require("../classes");
 const ApiError = require("../util/ApiError");
 const { chatPublicFields } = require("../util/enums");
-const { getSuccessObject } = require("../util/utils");
 
 async function sendChatMessage(user, payload) {
   let liveBreak = new LiveBreak();
@@ -33,7 +32,6 @@ async function getChatMessages(payload) {
   query.equalTo("liveBreak", liveBreak);
   // query.ascending("createdAt");
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
-  query.include("userInfo");
   query.select(`${chatPublicFields}`);
 
   if (sortBy) {
