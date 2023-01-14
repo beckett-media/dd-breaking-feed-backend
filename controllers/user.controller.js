@@ -1,5 +1,6 @@
-const userService= require("../services/user.service");
+const userService = require("../services/user.service");
 const { createResObject } = require("../util/utilFunctions");
+const { stringConstants } = require("../util/constants");
 // const breakingLiveWebhook = require("../services/breakingLiveWebhook");
 
 const updateUser = async (req, res) => {
@@ -33,6 +34,16 @@ const updateUser = async (req, res) => {
   }
 };
 
+const getUserBasicPublicInfoByUsername = async (req, res) => {
+  const user = await userService.getUserBasicPublicInfoByUsername(
+    req.params.username
+  );
+  res
+    .status(200)
+    .send(createResObject(true, { user }, stringConstants.SUCCESS));
+};
+
 module.exports = {
   updateUser,
+  getUserBasicPublicInfoByUsername,
 };

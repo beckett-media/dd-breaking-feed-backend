@@ -337,4 +337,14 @@ router.patch(
   userController.updateUser
 );
 
+/**
+ * Get basic user info by username
+ */
+router.get(
+  "/get-basic-info-by-username/:username",
+  appAuth,
+  auth,
+  userController.getUserBasicPublicInfoByUsername
+);
+
 module.exports = router;

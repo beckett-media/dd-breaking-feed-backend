@@ -53,7 +53,20 @@ const updateUser = async (user, updateBody) => {
   };
 };
 
+const getUserBasicPublicInfoByUsername = async (username) => {
+  const user = await User.findOne({ username });
+  if (user) {
+    return user.getUserBasicPublicInfo();
+  }
+  throw new ApiError(
+    404,
+    stringConstants.USER_ID_DOEST_NOT_EXISTS,
+    errorObjects.USER_ID_DOEST_NOT_EXISTS
+  );
+};
+
 module.exports = {
   updateUser,
   findUserById,
+  getUserBasicPublicInfoByUsername,
 };

@@ -219,6 +219,17 @@ userSchema.methods.getUserBasicInfo = function () {
   };
 };
 
+userSchema.methods.getUserBasicPublicInfo = function () {
+  return {
+    id: this._id,
+    firstName: this.firstName,
+    lastName: this.lastName,
+    email: this.email,
+    profilePicture: this.profilePicture,
+    username: this.username,
+  };
+};
+
 /**
  * Schema method to get user details
  */
