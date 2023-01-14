@@ -230,10 +230,13 @@ async function getBreakSaleItems(payload) {
 
 async function getSaleItem(objectId) {
   let query = new Parse.Query("SaleItem");
+
   try {
-    return query.get(objectId);
+    const result = await query.get(objectId);
+    return result;
   } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+    if (error.code === 101) throw new ApiError(404, "Sale item not found");
+    throw error;
   }
 }
 
@@ -250,7 +253,8 @@ async function getSaleItemApiCall(objectId) {
     const saleItem = await query.get(objectId);
     return getSuccessObject({ saleItem });
   } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+    if (error.code === 101) throw new ApiError(404, "Live break not found");
+    throw error;
   }
 }
 

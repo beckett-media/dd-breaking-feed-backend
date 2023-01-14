@@ -17,7 +17,14 @@ async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
   query.include("userInfo");
   query.select(`${liveBreakPublicFields},${userPublicFields}`);
-  return query.get(objectId);
+
+  try {
+    const liveBreak = await query.get(objectId);
+    return liveBreak;
+  } catch (error) {
+    if (error.code === 101) throw new ApiError(404, "Live break not found");
+    throw error;
+  }
 }
 
 async function createLiveBreak(user, payload) {
