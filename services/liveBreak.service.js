@@ -13,13 +13,15 @@ const {
 const { LiveBreak, Divisions, User } = require("../classes");
 const { liveBreakPublicFields, userPublicFields } = require("../util/enums");
 
+Parse.useMasterKey = true;
+
 async function getLiveBreakById(objectId) {
   let query = new Parse.Query("LiveBreak");
   query.include("userInfo");
   query.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   try {
-    const liveBreak = await query.get(objectId);
+    const liveBreak = await query.get(objectId, { useMasterKey: true });
     return liveBreak;
   } catch (error) {
     if (error.code === 101) throw new ApiError(404, "Live break not found");
@@ -41,18 +43,21 @@ async function createLiveBreak(user, payload) {
     let userPointer = new User();
     userPointer.id = user._id;
     try {
-      await liveBreak.save({
-        ...payload,
-        userInfo: userPointer,
-        scheduledDateTime: new Date(payload.scheduledDateTime),
-        playbackUrl: channel.playbackUrl,
-        streamKey: channel.streamKey,
-        ingestServer: channel.ingestServer,
-        arn: channel.arn,
-        isLive: false,
-        soldItems: 0,
-        addedItems: 0,
-      });
+      await liveBreak.save(
+        {
+          ...payload,
+          userInfo: userPointer,
+          scheduledDateTime: new Date(payload.scheduledDateTime),
+          playbackUrl: channel.playbackUrl,
+          streamKey: channel.streamKey,
+          ingestServer: channel.ingestServer,
+          arn: channel.arn,
+          isLive: false,
+          soldItems: 0,
+          addedItems: 0,
+        },
+        { useMasterKey: true }
+      );
       return getLiveBreakById(liveBreak.id);
     } catch (e) {
       throw new ApiError(
@@ -130,7 +135,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     );
   }
 
-  await liveBreak.save(payload);
+  await liveBreak.save(payload, { useMasterKey: true });
   return getLiveBreakById(liveBreak.id);
 }
 
@@ -147,7 +152,7 @@ async function deleteLiveBreak(user, liveBreakId) {
     );
 
   if (isLiveBreakDeletable(liveBreak)) {
-    await liveBreak.destroy();
+    await liveBreak.destroy({ useMasterKey: true });
     return;
   }
 
@@ -213,7 +218,7 @@ async function getLiveBreaks(query) {
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
-    .find();
+    .find({ useMasterKey: true });
 }
 
 async function getLiveBreakCurrentUser(user, query) {
@@ -269,7 +274,7 @@ async function getLiveBreakCurrentUser(user, query) {
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
-    .find();
+    .find({ useMasterKey: true });
 }
 
 async function stopLiveStream(liveBreakId, user) {
@@ -314,7 +319,7 @@ async function stopLiveStream(liveBreakId, user) {
   liveBreak.set("isLive", false);
   liveBreak.set("stopTime", stopTime);
   try {
-    await liveBreak.save();
+    await liveBreak.save({}, { useMasterKey: true });
     return getLiveBreakById(liveBreak.id);
   } catch (e) {
     throw new ApiError(httpStatus.BAD_REQUEST, e.message);
@@ -331,10 +336,13 @@ async function startLiveBreak(liveBreakId, user) {
       "You are not allowed to Update this live break."
     );
 
-  await liveBreak.save({
-    isLive: true,
-    actualDateTime: nowDate,
-  });
+  await liveBreak.save(
+    {
+      isLive: true,
+      actualDateTime: nowDate,
+    },
+    { useMasterKey: true }
+  );
   return getLiveBreakById(liveBreak.id);
 }
 

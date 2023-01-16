@@ -86,12 +86,15 @@ async function createSaleItem(user, payload) {
   }
 
   try {
-    await saleItem.save({
-      ...payload,
-      userInfo: userRef,
-      available: true,
-      liveBreak: liveBreakRef,
-    });
+    await saleItem.save(
+      {
+        ...payload,
+        userInfo: userRef,
+        available: true,
+        liveBreak: liveBreakRef,
+      },
+      { useMasterKey: true }
+    );
     return await getSaleItemApiCall(saleItem.id);
   } catch (e) {
     throw new ApiError(
@@ -179,7 +182,7 @@ async function updateSaleItem(user, saleItemId, payload) {
   }
 
   try {
-    await saleItem.save(payload);
+    await saleItem.save(payload, { useMasterKey: true });
     return await getSaleItemApiCall(saleItem.id);
   } catch (e) {
     console.log("Error creating sale item: " + e);
@@ -250,10 +253,10 @@ async function getSaleItemApiCall(objectId) {
     `${saleItemPublicFields},${saleItemLiveBreakPublicFields},${userPublicFields}, ${saleItemTeamPublicFields}, `
   );
   try {
-    const saleItem = await query.get(objectId);
+    const saleItem = await query.get(objectId, { useMasterKey: true });
     return getSuccessObject({ saleItem });
   } catch (error) {
-    if (error.code === 101) throw new ApiError(404, "Live break not found");
+    if (error.code === 101) throw new ApiError(404, "Sale item not found");
     throw error;
   }
 }
@@ -279,7 +282,7 @@ async function deleteSaleItem(user, saleItemId) {
     );
   }
   try {
-    await saleItem.destroy();
+    await saleItem.destroy({ useMasterKey: true });
     return getSuccessObject();
   } catch (error) {
     throw new ApiError(

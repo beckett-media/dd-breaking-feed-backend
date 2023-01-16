@@ -30,7 +30,6 @@ async function getChatMessages(payload) {
 
   let query = new Parse.Query("ChatMessage");
   query.equalTo("liveBreak", liveBreak);
-  // query.ascending("createdAt");
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
   query.select(`${chatPublicFields}`);
 
