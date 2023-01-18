@@ -1,26 +1,21 @@
-const httpStatus = require("http-status");
 const Parse = require("parse/node").Parse;
-const { LiveBreak, ChatMessage, User } = require("../classes");
-const ApiError = require("../util/ApiError");
+const { LiveBreak, ChatMessage } = require("../classes");
 const { chatPublicFields } = require("../util/enums");
 
 async function sendChatMessage(user, payload) {
   let liveBreak = new LiveBreak();
-  liveBreak.id = payload.liveBreakId;
-  const userRef = new User();
-  userRef.id = user._id;
-
   let chatMessage = new ChatMessage();
-
-  try {
-    await chatMessage.save({
-      message: payload.chatMessage,
+  await chatMessage.save(
+    {
+      message: payload.message,
+      messageType: payload.messageType,
+      username: user.username,
+      profilePicture: user.profilePicture,
       liveBreak,
-      userInfo: userRef,
-    });
-  } catch (e) {
-    throw new ApiError(httpStatus.BAD_REQUEST, e.message);
-  }
+      userId: user.id,
+    },
+    { useMasterKey: true }
+  );
 }
 
 async function getChatMessages(payload) {
@@ -45,11 +40,7 @@ async function getChatMessages(payload) {
     });
   }
 
-  try {
-    return query.find({ useMasterKey: true });
-  } catch (error) {
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-  }
+  return query.find({ useMasterKey: true });
 }
 
 module.exports = {

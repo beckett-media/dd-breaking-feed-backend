@@ -6,12 +6,12 @@ const chatValidation = require("../validations/chat.validation");
 const { chatController } = require("../controllers");
 const router = express.Router();
 
-// router.post(
-//   "/message",
-//   validate(chatValidation.sendChatMessage),
-//   authPlusVerifyUserName,
-//   chatController.sendChatMessage
-// );
+router.post(
+  "/message",
+  validate(chatValidation.sendChatMessage),
+  authPlusVerifyUserName,
+  chatController.sendChatMessage
+);
 
 router.get(
   "/",
