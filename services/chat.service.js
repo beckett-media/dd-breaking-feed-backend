@@ -4,6 +4,7 @@ const { chatPublicFields } = require("../util/enums");
 
 async function sendChatMessage(user, payload) {
   let liveBreak = new LiveBreak();
+  liveBreak.id = payload.liveBreakId;
   let chatMessage = new ChatMessage();
   await chatMessage.save(
     {

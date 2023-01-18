@@ -2,7 +2,7 @@ const Joi = require("joi").extend(require("@joi/date"));
 
 const sendChatMessage = {
   body: Joi.object().keys({
-    liveBreak: Joi.string().required(),
+    liveBreakId: Joi.string().required(),
     messageType: Joi.string()
       .valid("join", "left", "simple-message")
       .required(),
