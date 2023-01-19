@@ -74,7 +74,7 @@ const teamPublicFields =
 const saleItemTeamPublicFields =
   "team.longTeamName,team.teamName,team.fullTeamName,team.logoImage,team.category,team.division,team.updatedAt,team.createdAt";
 const chatPublicFields =
-  "message,messageType,profilePicture,username,createdAt";
+  "message,messageType,profilePicture,username,createdAt,userId";
 
 module.exports = {
   BreakTypesEnums,
