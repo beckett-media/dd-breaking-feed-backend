@@ -194,7 +194,7 @@ async function getLiveBreaks(query) {
     liveBreakQuery.equalTo("isLive", true);
   }
 
-  if (!isLive && query.isLive) {
+  if (isLive?.toString() === "false") {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
@@ -247,7 +247,7 @@ async function getLiveBreakCurrentUser(user, query) {
   if (isLive) {
     liveBreakQuery.equalTo("isLive", true);
   }
-  if (!isLive && query.isLive) {
+  if (isLive?.toString() === "false") {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
     liveBreakQuery.doesNotExist("actualDateTime");
