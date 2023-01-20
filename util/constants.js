@@ -231,6 +231,7 @@ module.exports.stringConstants = {
   ORDER_STATUS_CHANGE: "Order status change successfully",
   INVALID_ORDER_STATUS: "Invlaid order status",
   ADDRESS_ID_NOT_FOUND: "Address with the given ID not found",
+  ADRESS_NOT_FOUND_OR_DEFAULT: "Address not found or it is a default address",
   ADDRESS_REMOVE_SUCCESSFULLY: "Address has been remove",
   ADDRESS_ADD_SUCCESSFULLY: "Address add successfully",
   ADDRESS_EDIT_SUCCESSFULLY: "Address edit successfully",

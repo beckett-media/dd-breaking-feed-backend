@@ -40,6 +40,10 @@ const defaultRoutes = [
     path: "/seller",
     route: require("./seller.route"),
   },
+  {
+    path: "/address",
+    route: require("./address.route"),
+  },
 ];
 
 const devRoutes = [

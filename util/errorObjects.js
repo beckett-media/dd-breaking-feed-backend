@@ -555,4 +555,17 @@ module.exports.errorObjects = {
     ),
     errorMessage: stringConstants.USERNAME_NOT_CHANGEABLE,
   },
+  ADDRESS_ID_NOT_FOUND: {
+    errorCode: 1154,
+    errorSubCode: getKey(stringConstants, stringConstants.ADDRESS_ID_NOT_FOUND),
+    errorMessage: stringConstants.ADDRESS_ID_NOT_FOUND,
+  },
+  ADRESS_NOT_FOUND_OR_DEFAULT: {
+    errorCode: 1155,
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.ADRESS_NOT_FOUND_OR_DEFAULT
+    ),
+    errorMessage: stringConstants.ADRESS_NOT_FOUND_OR_DEFAULT,
+  },
 };
