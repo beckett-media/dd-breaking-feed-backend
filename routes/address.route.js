@@ -94,7 +94,7 @@ router.post(
 );
 
 /**
- * POST route to edit a address type
+ * POST route to make a address default
  */
 
 router.patch("/make-default/:addressId", [appAuth, auth], async (req, res) => {
@@ -168,3 +168,251 @@ router.delete("/remove/:addressId", [appAuth, auth], async (req, res) => {
 });
 
 module.exports = router;
+
+/**
+ * @swagger
+ * tags:
+ *   name: Address
+ *   description: Api to create, update, delete, get address and make default address
+ */
+
+/**
+ * @swagger
+ * /address:
+ *   get:
+ *     summary: Get all addresses of current user
+ *     tags: [Address]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successful operation
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         format: ObjectId
+ *                       firstName:
+ *                         type: string
+ *                       lastName:
+ *                         type: string
+ *                       countryCode:
+ *                         type: string
+ *                       mobile:
+ *                         type: string
+ *                       streetAddress:
+ *                         type: string
+ *                       streetAddress2:
+ *                         type: string
+ *                       city:
+ *                         type: string
+ *                       state:
+ *                         type: string
+ *                       zipcode:
+ *                         type: string
+ *                       isDefaultAddress:
+ *                         type: boolean
+ *                       country:
+ *                         type: string
+ *                 message:
+ *                   type: string
+ */
+
+/**
+ * @swagger
+ * /address/add:
+ *   post:
+ *     summary: Add a new address
+ *     tags: [Address]
+ *     security:
+ *       - AuthToken: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - firstName
+ *               - lastName
+ *               - countryCode
+ *               - mobile
+ *               - streetAddress
+ *               - city
+ *               - state
+ *               - zipcode
+ *               - country
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 255
+ *               lastName:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 255
+ *               countryCode:
+ *                 type: string
+ *                 pattern: '^(\+?\d{1,3}|\d{1,4})$'
+ *               mobile:
+ *                 type: string
+ *                 minLength: 4
+ *                 maxLength: 15
+ *                 pattern: '^[0-9]*$'
+ *               streetAddress:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               streetAddress2:
+ *                 type: string
+ *                 maxLength: 250
+ *               city:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               state:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               zipcode:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               country:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 70
+ *               isDefaultAddress:
+ *                 type: boolean
+ */
+
+/**
+ * @swagger
+ * /address/edit/{addressId}:
+ *   post:
+ *     summary: Edit a address
+ *     tags: [Address]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: addressId
+ *         in: path
+ *         required: true
+ *         description: ID of the address to edit
+ *         type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - firstName
+ *               - lastName
+ *               - countryCode
+ *               - mobile
+ *               - streetAddress
+ *               - city
+ *               - state
+ *               - zipcode
+ *               - country
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 255
+ *               lastName:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 255
+ *               countryCode:
+ *                 type: string
+ *                 pattern: ^(\+?\d{1,3}|\d{1,4})$
+ *               mobile:
+ *                 type: string
+ *                 minLength: 4
+ *                 maxLength: 15
+ *                 pattern: ^[0-9]*$
+ *               streetAddress:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               streetAddress2:
+ *                 type: string
+ *                 maxLength: 250
+ *               city:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               state:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               zipcode:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 250
+ *               country:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 70
+ *             example:
+ *               firstName: John
+ *               lastName: Doe
+ *               countryCode: +1
+ *               mobile: 5555550000
+ *               streetAddress: 123 Main St
+ *               streetAddress2: Apt 4B
+ *               city: Anytown
+ *               state: Anystate
+ *               zipcode: 12345
+ *               country: United States
+ */
+
+/**
+ * @swagger
+ * /address/make-default/{addressId}:
+ *   patch:
+ *     summary: Make a address default
+ *     tags: [Address]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: addressId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: 5f5e5d5c5b5a5958
+ */
+
+/**
+ * @swagger
+ * /address/remove/{addressId}:
+ *   delete:
+ *     summary: Remove Address
+ *     tags: [Address]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: addressId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Address removed successfully
+ *       400:
+ *         description: Address not found or default address
+ */
