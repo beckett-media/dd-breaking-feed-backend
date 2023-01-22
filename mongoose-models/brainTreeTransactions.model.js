@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { paginate, toJSON } = require("./plugins");
+const { paginate, toJSON, customFindOne } = require("./plugins");
 
 const BrainTreeTransactionSchema = new mongoose.Schema(
   {
@@ -13,16 +13,18 @@ const BrainTreeTransactionSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    brainTreeTransactionId: {
+    transactionId: {
       type: String,
       required: true,
     },
     saleItem: {
       type: String,
+      ref: "SaleItem",
       required: true,
     },
     liveBreak: {
       type: String,
+      ref: "LiveBreak",
       required: true,
     },
     paymentMethod: {
@@ -30,12 +32,17 @@ const BrainTreeTransactionSchema = new mongoose.Schema(
       ref: "BrainTreePaymentMethod",
       required: true,
     },
-    brainTreeTransactionStatus: {
+    transactionStatus: {
       type: String,
       required: true,
     },
     amount: {
       type: String,
+      required: true,
+    },
+    address: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Address",
       required: true,
     },
   },
@@ -44,6 +51,7 @@ const BrainTreeTransactionSchema = new mongoose.Schema(
 
 BrainTreeTransactionSchema.plugin(paginate);
 BrainTreeTransactionSchema.plugin(toJSON);
+BrainTreeTransactionSchema.plugin(customFindOne);
 
 const BrainTreeTransaction = mongoose.model(
   "BrainTreeTransaction",

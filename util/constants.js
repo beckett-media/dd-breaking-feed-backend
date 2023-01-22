@@ -5,7 +5,8 @@ module.exports.stringConstants = {
 
   PAYMENT_METHOD_REQUIRED: "Payment method is required to access this route",
 
-  SELLER_VERIFICATION_REQUIRED: "Verified seller is required to access this route",
+  SELLER_VERIFICATION_REQUIRED:
+    "Verified seller is required to access this route",
 
   AUTH_TOKEN_STRING: "x-auth-token",
 
@@ -562,4 +563,5 @@ module.exports.stringConstants = {
   },
   MISSING_FIELDS_FOR_SELLER_VERIFICATION:
     "Reqired Fields are missing for seller verification application",
+  DEFAULT_ADDRESS_NOT_FOUND: "Default address not found",
 };

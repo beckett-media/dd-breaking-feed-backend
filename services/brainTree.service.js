@@ -1,15 +1,17 @@
 const braintree = require("braintree");
-const { throwBrainTreeError } = require("../helpers/brainTree.helper");
-const { BrainTreePaymentMethod } = require("../mongoose-models");
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
 const SimpleLogger = require("../config/logger");
+
+const { BrainTreePaymentMethod } = require("../mongoose-models");
 const {
   createBrainTreeTransaction,
 } = require("./brainTreeTransaction.service");
 const { getLiveBreakById } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
-const ApiError = require("../util/ApiError");
-const httpStatus = require("http-status");
+const addressService = require("./address.service");
 const { isSaleItemSaleable } = require("./helper");
+const { throwBrainTreeError } = require("../helpers/brainTree.helper");
 
 const gateway = new braintree.BraintreeGateway({
   environment: braintree.Environment.Sandbox,
@@ -80,12 +82,12 @@ const findPaymentMethodByIdAndUserId = async (paymentMethodId, userId) => {
   return paymentMethod;
 };
 
-const findDefaultPaymentMethod = async (user) => {
+const findDefaultPaymentMethod = async (userId) => {
   const method = await BrainTreePaymentMethod.findOne({
-    user: user.id,
+    user: userId,
     default: true,
   });
-  if (!method) throw new Error("Payment Method Not found");
+  if (!method) throw new Error("No default payment method found");
   return method;
 };
 
@@ -120,62 +122,58 @@ const createBrainTreeCustomerId = async (user) => {
   return response.customer.id;
 };
 
-const chargeSaleItem = async (user, payload) => {
-  const { liveBreakItemId, liveBreakId, paymentMethodId } = payload;
+const purchaseSaleItem = async (user, payload) => {
+  const { saleItemId, paymentMethodId, addressId } = payload;
 
-  const [liveBreak, liveBreakSaleItem] = await Promise.all([
-    getLiveBreakById(liveBreakId),
-    getSaleItem(liveBreakItemId),
+  const [saleItem, address, paymentMethod] = await Promise.all([
+    getSaleItem(saleItemId, { useMasterKey: true }),
+    addressId
+      ? addressService.getAddressByIdAndUserId(addressId, user._id)
+      : addressService.getDefaultAddress(user._id),
+    paymentMethodId
+      ? findPaymentMethodByIdAndUserId(paymentMethodId, user._id)
+      : findDefaultPaymentMethod(user._id),
   ]);
 
-  let liveBreakItemSalePrice = liveBreakSaleItem.get("price");
-
-  // race condition to be dealed for multiple  users request...
-  // to purchase same item with quantity 1
-
-  if (!isSaleItemSaleable(liveBreak, liveBreakSaleItem)) {
+  if (!isSaleItemSaleable(saleItem)) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "SaleItem is not available to sale yet"
     );
   }
-
-  if (liveBreakSaleItem.get("userInfo").id === user._id) {
+  if (saleItem.get("userInfo").id === user._id) {
     throw new ApiError(httpStatus.FORBIDDEN, "You can't buy your own item");
   }
 
-  let paymentMethod = paymentMethodId
-    ? await findPaymentMethodByIdAndUserId(paymentMethodId, user._id)
-    : await findDefaultPaymentMethod(user);
-
+  const amount = saleItem.get("price");
   const response = await gateway.transaction.sale({
     paymentMethodToken: paymentMethod.token,
-    amount: liveBreakItemSalePrice,
+    amount,
   });
 
   if (!response.success) throwBrainTreeError(response);
 
-  let transactionPayload = {
+  await createBrainTreeTransaction({
     buyer: `${user.id}`,
-    seller: liveBreak.get("userId"),
+    seller: saleItem.get("userInfo").id,
     paymentMethod: `${paymentMethod.id}`,
-    brainTreeTransactionId: response.transaction.id,
-    brainTreeTransactionStatus: response.transaction.status,
-    saleItem: liveBreakItemId,
-    liveBreak: liveBreakId,
-    amount: liveBreakItemSalePrice,
-  };
-  await createBrainTreeTransaction(transactionPayload);
+    transactionId: response.transaction.id,
+    transactionStatus: response.transaction.status,
+    saleItem: saleItemId,
+    liveBreak: saleItem.get("liveBreak").id,
+    amount,
+    address: address._id,
+  });
 
-  liveBreakSaleItem.set("quantity", liveBreakSaleItem.get("quantity") - 1);
-  await liveBreakSaleItem.save();
+  saleItem.decrement("quantity");
+  await saleItem.save({}, { useMasterKey: true });
 };
 
 module.exports = {
   getClientToken,
   addPaymentMethod,
   queryPaymentMethods,
-  chargeSaleItem,
+  purchaseSaleItem,
   findDefaultPaymentMethod,
   createBrainTreeCustomerId,
   isPaymentMethodExist,

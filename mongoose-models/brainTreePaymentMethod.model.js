@@ -41,7 +41,7 @@ const PaymentMethodSchema = new mongoose.Schema(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { getters: true } }
 );
 
 PaymentMethodSchema.plugin(paginate);

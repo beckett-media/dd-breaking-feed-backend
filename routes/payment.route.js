@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const { brainTreeController } = require("../controllers");
 const auth = require("../middlewares/auth");
-const { authPlusVerifyPaymentMethod } = require("../middlewares/helperAuth");
 const validate = require("../middlewares/validate");
 const brainTreeValidation = require("../validations/brainTree.validation");
 
@@ -20,27 +19,33 @@ router
   );
 
 router.post(
-  "/charge-sale-item",
-  [authPlusVerifyPaymentMethod, validate(brainTreeValidation.chargeSaleItem)],
-  brainTreeController.chargeSaleItem
+  "/purchase-sale-item",
+  [validate(brainTreeValidation.purchaseSaleItem), auth],
+  brainTreeController.purchaseSaleItem
 );
 
 router.get(
-  "/transaction",
-  [auth, validate(brainTreeValidation.getTransactions)],
-  brainTreeController.getTransactions
+  "/purchased-items",
+  [auth, validate(brainTreeValidation.buyerPurchasedOrders)],
+  brainTreeController.getPurchasedItems
 );
 
 router.get(
-  "/buyer-orders",
-  [auth, validate(brainTreeValidation.getBuyerOrders)],
-  brainTreeController.getBuyerOrders
+  "/purchased-items/:orderId",
+  [auth, validate(brainTreeValidation.getPurchaseOrderDetails)],
+  brainTreeController.getPurchaseOrderDetails
 );
 
 router.get(
-  "/seller-transactions",
-  [auth, validate(brainTreeValidation.getBuyerOrders)],
-  brainTreeController.getSellerTransactions
+  "/seller-sold-items",
+  [auth, validate(brainTreeValidation.sellerSoldItems)],
+  brainTreeController.getSellerSoldItems
+);
+
+router.get(
+  "/seller-sold-items/:orderId",
+  [auth, validate(brainTreeValidation.getSoldOrderDetails)],
+  brainTreeController.getSellerOrderDetails
 );
 
 module.exports = router;
@@ -54,9 +59,9 @@ module.exports = router;
 
 /**
  * @swagger
- * /braintree-payment/client-token:
+ * /client-token:
  *   get:
- *     summary: Get Transactions
+ *     summary: Get Braintree Client Token
  *     tags: [Brain Tree Payment Apis]
  *     security:
  *       - bearerAuth: []
@@ -108,70 +113,7 @@ module.exports = router;
 
 /**
  * @swagger
- * /braintree-payment/transaction:
- *   get:
- *     summary: Get Transactions
- *     tags: [Brain Tree Payment Apis]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: page
- *        description: Page number you want to get
- *      - in: path
- *        name: limit
- *        description: limit will be the number of transaction you want in one request
- *     requestBody:
- *       required: false
- */
-
-/**
- * @swagger
- * /braintree-payment/buyer-orders:
- *   get:
- *     summary: Get Buyer Orders (detailed transactions)
- *     tags: [Brain Tree Payment Apis]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: liveBreakId
- *        description: Incase you want to get orders of a specific live break
- *      - in: path
- *        name: saleItemId
- *        description: Incase you want to get orders of a specific sale item
- *      - in: path
- *        name: transactionId
- *        description: Incase you want to get order for a specific transaction
- *     requestBody:
- *       required: false
- */
-
-/**
- * @swagger
- * /braintree-payment/seller-transactions:
- *   get:
- *     summary: Get seller transactions (detailed transactions)
- *     tags: [Brain Tree Payment Apis]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *      - in: path
- *        name: liveBreakId
- *        description: Incase you want to get transactions of a specific live break
- *      - in: path
- *        name: saleItemId
- *        description: Incase you want to get transactions of a specific sale item
- *      - in: path
- *        name: transactionId
- *        description: Incase you want a specific transaction
- *     requestBody:
- *       required: false
- */
-
-/**
- * @swagger
- * /braintree-payment/charge-sale-item:
+ * /braintree-payment/purchase-sale-item:
  *   post:
  *     summary: Charge for Sale Item purchase
  *     tags: [Brain Tree Payment Apis]
@@ -184,14 +126,12 @@ module.exports = router;
  *           schema:
  *             type: object
  *             required:
- *               - liveBreakId
- *               - liveBreakItemId
+ *               - saleItemId
  *             properties:
- *               liveBreakId:
+ *               addressId:
  *                 type: string
- *                 required: true
- *                 description: this will be liveBreak Id
- *               liveBreakItemId:
+ *                 description: this will be registered address Id
+ *               saleItemId:
  *                 type: string
  *                 required: true
  *                 description: this will be live Break Sale Item Id
@@ -199,7 +139,113 @@ module.exports = router;
  *                 type: string
  *                 description: this will be registered payment method Id
  *             example:
- *               liveBreakId: HqI8qGqXBR
- *               liveBreakItemId: DdD3JtjsTU
+ *               addressId: HqI8qGqXBR
+ *               saleItemId: DdD3JtjsTU
  *               paymentMethodId: 63999fc6c2e1fa325ace5491
+ */
+
+/**
+ * @swagger
+ * /purchased-items:
+ *   get:
+ *     summary: Get Purchased Items
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: liveBreak
+ *         schema:
+ *           type: string
+ *         description: ID of the liveBreak
+ *       - in: query
+ *         name: seller
+ *         schema:
+ *           type: string
+ *         description: ID of the seller
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *           maximum: 40
+ *         description: Number of items per page
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: integer
+ *         description: Current page number
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         description: Field to sort by
+ */
+
+/**
+ * @swagger
+ * /purchased-items/{orderId}:
+ *   get:
+ *     summary: Get Purchase Order Details
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: orderId
+ *         schema:
+ *           type: string
+ *         description: ID of the order
+ */
+
+/**
+ * @swagger
+ * /seller-sold-items:
+ *   get:
+ *     summary: Get Sold Items by Seller
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: liveBreak
+ *         schema:
+ *           type: string
+ *         description: ID of the liveBreak
+ *       - in: query
+ *         name: buyer
+ *         schema:
+ *           type: string
+ *         description: ID of the buyer
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *           maximum: 40
+ *         description: Number of items per page
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: integer
+ *         description: Current page number
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *         description: Field to sort by
+ */
+
+/**
+ * @swagger
+ * /seller-sold-items/{orderId}:
+ *   get:
+ *     summary: Get Sold Order Details
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: orderId
+ *         schema:
+ *           type: string
+ *         description: ID of the order
  */

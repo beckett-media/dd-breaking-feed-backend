@@ -568,4 +568,12 @@ module.exports.errorObjects = {
     ),
     errorMessage: stringConstants.ADRESS_NOT_FOUND_OR_DEFAULT,
   },
+  DEFAULT_ADDRESS_NOT_FOUND: {
+    errorCode: 1156,
+    errorSubCode: getKey(
+      stringConstants,
+      stringConstants.DEFAULT_ADDRESS_NOT_FOUND
+    ),
+    errorMessage: stringConstants.DEFAULT_ADDRESS_NOT_FOUND,
+  },
 };

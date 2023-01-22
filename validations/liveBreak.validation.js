@@ -80,8 +80,8 @@ const getLiveBreaks = {
     breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
     userId: Joi.string().allow(""),
     isLive: Joi.boolean(),
-    pageSize: Joi.number().min(1).max(25),
-    pageNumber: Joi.number().min(1),
+    pageSize: Joi.number().integer().max(25),
+    pageNumber: Joi.number().integer(),
     sortBy: Joi.string().allow(""),
   }),
 };
@@ -94,8 +94,8 @@ const getLiveBreakCurrentUser = {
     ),
     breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
     isLive: Joi.boolean(),
-    pageSize: Joi.number().min(1).max(25),
-    pageNumber: Joi.number().min(1),
+    pageSize: Joi.number().integer().max(25),
+    pageNumber: Joi.number().integer(),
     sortBy: Joi.string().allow(""),
   }),
 };
@@ -111,16 +111,16 @@ const getSubCategoriesForACategory = {
 const queryTeams = {
   query: Joi.object().keys({
     name: Joi.string().allow(""),
-    pageSize: Joi.number().min(1),
-    pageNumber: Joi.number().min(1),
+    pageSize: Joi.number().integer(),
+    pageNumber: Joi.number().integer(),
   }),
 };
 
 const getDivisionsNames = {
   query: Joi.object().keys({
     name: Joi.string().allow(""),
-    pageSize: Joi.number().min(1),
-    pageNumber: Joi.number().min(1),
+    pageSize: Joi.number().integer(),
+    pageNumber: Joi.number().integer(),
   }),
 };
 

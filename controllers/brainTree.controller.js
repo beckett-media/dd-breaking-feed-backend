@@ -18,7 +18,7 @@ const addPaymentMethod = catchAsync(async (req, res) => {
 });
 
 const getPaymentMethods = catchAsync(async (req, res) => {
-  const options = pick(req.query, ["limit", "page", "sort"]);
+  const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
   const paymentMethods = await brainTreeService.queryPaymentMethods(
     { user: req.user.id },
     {
@@ -34,56 +34,101 @@ const getPaymentMethods = catchAsync(async (req, res) => {
   res.json(getSuccessObject({ paymentMethods }));
 });
 
-const chargeSaleItem = catchAsync(async (req, res) => {
-  const paymentMethod = await brainTreeService.chargeSaleItem(
+const purchaseSaleItem = catchAsync(async (req, res) => {
+  const paymentMethod = await brainTreeService.purchaseSaleItem(
     req.user,
     req.body
   );
   res.json(getSuccessObject({ paymentMethod }));
 });
 
-const getTransactions = catchAsync(async (req, res) => {
-  const filter = pick(req.query, ["buyer", "seller", "liveBreak", "oldItemId"]);
-  const options = pick(req.query, ["limit", "page", "sort"]);
+const getPurchasedItems = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ["seller", "liveBreak"]);
+  const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
   const transactions = await brainTreeTransactionService.queryTransactions(
-    filter,
+    { ...filter, buyer: req.user.id },
     {
       ...options,
-      populate: "paymentMethod",
+      select: {
+        seller: 1,
+        transactionId: 1,
+        saleItem: 1,
+        liveBreak: 1,
+        transactionStatus: 1,
+        amount: 1,
+        address: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      populate: "saleItem",
       populateSelect: {
-        paymentMethod: {
-          cardholderName: 1,
-          cardType: 1,
-          last4: 1,
+        saleItem: {
+          itemName: 1,
+          price: 1,
+          image: 1,
         },
       },
     }
   );
-  res.json(getSuccessObject({ transactions: transactions.results }));
+  res.json(getSuccessObject(transactions));
 });
 
-const getBuyerOrders = catchAsync(async (req, res) => {
-  const orders = await brainTreeTransactionService.getBuyerOrders(
-    req.user,
-    req.query
-  );
-  res.json(getSuccessObject({ orders }));
+const getPurchaseOrderDetails = catchAsync(async (req, res) => {
+  const transaction =
+    await brainTreeTransactionService.getBuyerTransactionDetails(
+      req.params.orderId,
+      req.user.id
+    );
+  res.json(getSuccessObject(transaction));
 });
 
-const getSellerTransactions = catchAsync(async (req, res) => {
-  const transactions = await brainTreeTransactionService.getSellerTransactions(
-    req.user,
-    req.query
+const getSellerSoldItems = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ["buyer", "liveBreak"]);
+  const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
+  const transactions = await brainTreeTransactionService.queryTransactions(
+    { ...filter, seller: req.user.id },
+    {
+      ...options,
+      select: {
+        buyer: 1,
+        transactionId: 1,
+        saleItem: 1,
+        liveBreak: 1,
+        transactionStatus: 1,
+        amount: 1,
+        address: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      populate: "saleItem",
+      populateSelect: {
+        saleItem: {
+          itemName: 1,
+          price: 1,
+          image: 1,
+        },
+      },
+    }
   );
-  res.json(getSuccessObject({ transactions }));
+  res.json(getSuccessObject(transactions));
+});
+
+const getSellerOrderDetails = catchAsync(async (req, res) => {
+  const transaction =
+    await brainTreeTransactionService.getSellerTransactionDetails(
+      req.params.orderId,
+      req.user.id
+    );
+  res.json(getSuccessObject(transaction));
 });
 
 module.exports = {
   addPaymentMethod,
   getClientToken,
-  chargeSaleItem,
+  purchaseSaleItem,
   getPaymentMethods,
-  getTransactions,
-  getBuyerOrders,
-  getSellerTransactions,
+  getPurchasedItems,
+  getSellerSoldItems,
+  getPurchaseOrderDetails,
+  getSellerOrderDetails,
 };

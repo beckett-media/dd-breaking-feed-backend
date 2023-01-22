@@ -21,30 +21,17 @@ const isLiveBreakDeletable = (liveBreak) => {
   return true;
 };
 
-const isSaleItemSaleable = (liveBreak, saleItem) => {
-  if (saleItem.get("liveBreak").id !== liveBreak.id) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "This sale item doesn't belong to this live break"
-    );
-  }
+const isSaleItemSaleable = (saleItem) => {
+  const liveBreak = saleItem.get("liveBreak");
 
   if (saleItem.get("quantity") <= 0) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      `${saleItem.get("itemName")} is out of stock`
+      "Already Sold. Item is out of stock."
     );
   }
 
-  const liveBreakStartTime = liveBreak.get("actualDateTime");
-
-  if (liveBreakStartTime) {
-    return true;
-  }
-
-  const isBuyIn = liveBreak.get("isBuyIn");
-
-  if (isBuyIn) {
+  if (liveBreak.get("actualDateTime") || liveBreak.get("isBuyIn")) {
     return true;
   }
 

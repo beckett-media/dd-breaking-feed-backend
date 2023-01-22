@@ -231,11 +231,16 @@ async function getBreakSaleItems(payload) {
   }
 }
 
-async function getSaleItem(objectId) {
+async function getSaleItem(objectId, { useMasterKey = false } = {}) {
   let query = new Parse.Query("SaleItem");
 
+  if (useMasterKey) {
+    query.include("liveBreak");
+    query.include("userInfo");
+  }
+
   try {
-    const result = await query.get(objectId);
+    const result = await query.get(objectId, { useMasterKey });
     return result;
   } catch (error) {
     if (error.code === 101) throw new ApiError(404, "Sale item not found");

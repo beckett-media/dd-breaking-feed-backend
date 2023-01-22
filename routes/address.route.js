@@ -9,7 +9,7 @@ const {
   valAddressUpdate,
 } = require("../validations/address.validation");
 
-const { Address } = require("../mongoose-models/address");
+const { Address } = require("../mongoose-models/address.model");
 const { createResObject } = require("../util/utilFunctions");
 const { stringConstants } = require("../util/constants");
 const { errorObjects } = require("../util/errorObjects");
@@ -164,6 +164,30 @@ router.delete("/remove/:addressId", [appAuth, auth], async (req, res) => {
 
   return res.send(
     createResObject(true, {}, stringConstants.ADDRESS_REMOVE_SUCCESSFULLY)
+  );
+});
+
+router.get("/default", [appAuth, auth], async (req, res) => {
+  const address = await Address.findOne({
+    user: req.user._id,
+    isDefaultAddress: true,
+  });
+
+  if (!address) {
+    return res
+      .status(404)
+      .send(
+        createResObject(
+          false,
+          {},
+          stringConstants.DEFAULT_ADDRESS_NOT_FOUND,
+          errorObjects.DEFAULT_ADDRESS_NOT_FOUND
+        )
+      );
+  }
+
+  return res.send(
+    createResObject(true, address, stringConstants.FETCH_SUCESSFUL)
   );
 });
 
@@ -415,4 +439,15 @@ module.exports = router;
  *         description: Address removed successfully
  *       400:
  *         description: Address not found or default address
+ */
+
+/**
+ * @swagger
+ * /default:
+ *   get:
+ *     summary: Get Default Address
+ *     tags: [Address]
+ *     security:
+ *       - bearerAuth: []
+ *       - appAuth: []
  */

@@ -1,7 +1,6 @@
-const ObjectId = require("mongoose").Types.ObjectId;
 const httpStatus = require("http-status");
 const { BrainTreeTransaction } = require("../mongoose-models");
-const { ApiError } = require("../util/ApiError");
+const ApiError = require("../util/ApiError");
 
 const createBrainTreeTransaction = async (body) => {
   const brainTreeTransaction = await BrainTreeTransaction.create(body);
@@ -17,57 +16,98 @@ const queryTransactions = async (filter, options) => {
   return BrainTreeTransaction.paginate(filter, options);
 };
 
-const getBuyerOrders = async (user, query) => {
-  const { liveBreakId, saleItemId, transactionId } = query;
-  const matchFilter = {
-    buyer: ObjectId(user.id),
-    ...(liveBreakId && { liveBreak: liveBreakId }),
-    ...(saleItemId && { saleItem: saleItemId }),
-    ...(transactionId && { _id: ObjectId(transactionId) }),
-  };
-  const orders = await BrainTreeTransaction.aggregate([
+const getBuyerTransactionDetails = async (id, userId) => {
+  const details = await BrainTreeTransaction.customFindOne(
+    { _id: id, buyer: userId },
     {
-      $match: matchFilter,
-    },
-    {
-      $lookup: {
-        from: "SaleItem",
-        localField: "saleItem",
-        foreignField: "_id",
-        as: "Items",
+      select: {
+        seller: 1,
+        transactionId: 1,
+        saleItem: 1,
+        liveBreak: 1,
+        transactionStatus: 1,
+        amount: 1,
+        address: 1,
+        createdAt: 1,
+        updatedAt: 1,
+        paymentMethod: 1,
       },
-    },
-  ]);
-  return orders;
+      populate: "saleItem,seller,address,liveBreak,paymentMethod",
+      populateSelect: {
+        saleItem: {
+          itemName: 1,
+          price: 1,
+          image: 1,
+        },
+        seller: {
+          firstName: 1,
+          lastName: 1,
+          email: 1,
+          username: 1,
+        },
+        liveBreak: {
+          title: 1,
+          description: 1,
+          image: 1,
+        },
+        paymentMethod: {
+          cardType: 1,
+          last4: 1,
+        },
+      },
+    }
+  );
+
+  if (!details)
+    throw new ApiError(httpStatus.NOT_FOUND, "Order not found with this id");
+  return details;
 };
 
-const getSellerTransactions = async (user, query) => {
-  const { liveBreakId, saleItemId, transactionId } = query;
-  const matchFilter = {
-    seller: ObjectId(user.id),
-    ...(liveBreakId && { liveBreak: liveBreakId }),
-    ...(saleItemId && { saleItem: saleItemId }),
-    ...(transactionId && { _id: ObjectId(transactionId) }),
-  };
-  const orders = await BrainTreeTransaction.aggregate([
+const getSellerTransactionDetails = async (id, userId) => {
+  const details = await BrainTreeTransaction.customFindOne(
+    { _id: id, seller: userId },
     {
-      $match: matchFilter,
-    },
-    {
-      $lookup: {
-        from: "SaleItem",
-        localField: "saleItem",
-        foreignField: "_id",
-        as: "Items",
+      select: {
+        buyer: 1,
+        transactionId: 1,
+        saleItem: 1,
+        liveBreak: 1,
+        transactionStatus: 1,
+        amount: 1,
+        address: 1,
+        createdAt: 1,
+        updatedAt: 1,
       },
-    },
-  ]);
-  return orders;
+      populate: "saleItem,buyer,address,liveBreak",
+      populateSelect: {
+        saleItem: {
+          itemName: 1,
+          price: 1,
+          image: 1,
+        },
+        buyer: {
+          firstName: 1,
+          lastName: 1,
+          email: 1,
+          username: 1,
+        },
+        liveBreak: {
+          title: 1,
+          description: 1,
+          image: 1,
+        },
+      },
+    }
+  );
+
+  if (!details)
+    throw new ApiError(httpStatus.NOT_FOUND, "Order not found with this id");
+  return details;
 };
 
 module.exports = {
   createBrainTreeTransaction,
   queryTransactions,
-  getBuyerOrders,
-  getSellerTransactions,
+  getBuyerTransactionDetails,
+  getSellerTransactionDetails,
 };

@@ -13,7 +13,7 @@ const createSaleItem = {
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
-    quantity: Joi.number().min(1).required(),
+    quantity: Joi.number().integer().required(),
     image: Joi.string().allow(""),
   }),
 };
@@ -31,7 +31,7 @@ const updateSaleItem = {
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
-    quantity: Joi.number().min(1).required(),
+    quantity: Joi.number().integer().required(),
     image: Joi.string().allow(""),
   }),
 };

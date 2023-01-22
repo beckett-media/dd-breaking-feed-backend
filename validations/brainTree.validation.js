@@ -1,4 +1,5 @@
 const Joi = require("joi");
+const { mongoObjectId, parseObjectId } = require("./custom.validation");
 
 const addPaymentMethod = {
   body: Joi.object({
@@ -6,40 +7,60 @@ const addPaymentMethod = {
   }),
 };
 
-const chargeSaleItem = {
+const purchaseSaleItem = {
   body: Joi.object({
-    liveBreakId: Joi.string().required(),
-    liveBreakItemId: Joi.string().required(),
-    paymentMethodId: Joi.string(),
+    saleItemId: Joi.string().required(),
+    paymentMethodId: Joi.string().custom(mongoObjectId),
+    addressId: Joi.string().custom(mongoObjectId),
   }),
 };
 
 const getPaymentMethods = {
   query: Joi.object({
-    limit: Joi.number().min(1),
-    page: Joi.number().min(1),
+    pageSize: Joi.number().integer().max(40),
+    pageNumber: Joi.number().integer(),
+    sortBy: Joi.string(),
   }),
 };
 
-const getTransactions = {
+const buyerPurchasedOrders = {
   query: Joi.object({
-    limit: Joi.number().min(1),
-    page: Joi.number().min(1),
+    liveBreak: Joi.string().custom(parseObjectId),
+    seller: Joi.string().allow("").custom(mongoObjectId),
+    pageSize: Joi.number().integer().max(40),
+    pageNumber: Joi.number().integer(),
+    sortBy: Joi.string(),
   }),
 };
 
-const getBuyerOrders = {
+const sellerSoldItems = {
   query: Joi.object({
-    liveBreakId: Joi.string(),
-    saleItemId: Joi.string(),
-    transactionId: Joi.string(),
+    liveBreak: Joi.string().custom(parseObjectId),
+    buyer: Joi.string().allow("").custom(mongoObjectId),
+    pageSize: Joi.number().integer().max(40),
+    pageNumber: Joi.number().integer(),
+    sortBy: Joi.string(),
+  }),
+};
+
+const getPurchaseOrderDetails = {
+  params: Joi.object({
+    orderId: Joi.string().custom(mongoObjectId),
+  }),
+};
+
+const getSoldOrderDetails = {
+  params: Joi.object({
+    orderId: Joi.string().custom(mongoObjectId),
   }),
 };
 
 module.exports = {
   addPaymentMethod,
-  chargeSaleItem,
+  purchaseSaleItem,
   getPaymentMethods,
-  getTransactions,
-  getBuyerOrders,
+  sellerSoldItems,
+  buyerPurchasedOrders,
+  getPurchaseOrderDetails,
+  getSoldOrderDetails,
 };
