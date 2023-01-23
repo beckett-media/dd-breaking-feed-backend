@@ -44,12 +44,12 @@ router.post("/add", [appAuth, auth, validate(valAddress)], async (req, res) => {
     }
   }
 
-  await Address.create({
+  const address = await Address.create({
     ...req.body,
     user: req.user._id,
   });
   return res.send(
-    createResObject(true, {}, stringConstants.ADDRESS_ADD_SUCCESSFULLY)
+    createResObject(true, address, stringConstants.ADDRESS_ADD_SUCCESSFULLY)
   );
 });
 

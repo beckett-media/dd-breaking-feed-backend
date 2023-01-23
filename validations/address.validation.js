@@ -4,18 +4,6 @@ Joi.objectId = require("joi-objectid")(Joi);
 const baseAddress = {
   firstName: Joi.string().min(1).max(255),
   lastName: Joi.string().min(1).max(255),
-  countryCode: Joi.string().pattern(/^(\+?\d{1,3}|\d{1,4})$/),
-  mobile: Joi.string()
-    .min(4)
-    .max(15)
-    .pattern(/^[0-9]*$/)
-    .messages({
-      "string.base": `"mobile" should be a type of 'text'`,
-      "string.empty": `"mobile" cannot be an empty field`,
-      "string.min": `"mobile" should have a minimum length of {#limit}`,
-      "any.required": `"mobile" is a required field`,
-      "string.pattern.base": `"mobile" must conatin only numbers`,
-    }),
   streetAddress: Joi.string().min(1).max(250),
   streetAddress2: Joi.string().allow("").max(250),
   city: Joi.string().min(1).max(250),
@@ -32,13 +20,11 @@ const valAddress = {
       [
         "firstName",
         "lastName",
-        "countryCode",
-        "mobile",
         "streetAddress",
         "city",
         "state",
         "zipcode",
-        "country"
+        "country",
       ],
       (schema) => schema.required()
     )
@@ -52,13 +38,11 @@ const valAddressUpdate = {
       [
         "firstName",
         "lastName",
-        "countryCode",
-        "mobile",
         "streetAddress",
         "city",
         "state",
         "zipcode",
-        "country"
+        "country",
       ],
       (schema) => schema.required()
     )

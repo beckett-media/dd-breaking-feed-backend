@@ -12,14 +12,6 @@ const addressSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    countryCode: {
-      type: String,
-      required: true,
-    },
-    mobile: {
-      type: String,
-      required: true,
-    },
     streetAddress: {
       type: String,
       required: true,
