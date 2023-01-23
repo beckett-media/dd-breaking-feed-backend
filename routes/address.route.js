@@ -230,10 +230,6 @@ module.exports = router;
  *                         type: string
  *                       lastName:
  *                         type: string
- *                       countryCode:
- *                         type: string
- *                       mobile:
- *                         type: string
  *                       streetAddress:
  *                         type: string
  *                       streetAddress2:
@@ -269,8 +265,6 @@ module.exports = router;
  *             required:
  *               - firstName
  *               - lastName
- *               - countryCode
- *               - mobile
  *               - streetAddress
  *               - city
  *               - state
@@ -285,14 +279,6 @@ module.exports = router;
  *                 type: string
  *                 minLength: 1
  *                 maxLength: 255
- *               countryCode:
- *                 type: string
- *                 pattern: '^(\+?\d{1,3}|\d{1,4})$'
- *               mobile:
- *                 type: string
- *                 minLength: 4
- *                 maxLength: 15
- *                 pattern: '^[0-9]*$'
  *               streetAddress:
  *                 type: string
  *                 minLength: 1
@@ -343,8 +329,6 @@ module.exports = router;
  *             required:
  *               - firstName
  *               - lastName
- *               - countryCode
- *               - mobile
  *               - streetAddress
  *               - city
  *               - state
@@ -359,14 +343,6 @@ module.exports = router;
  *                 type: string
  *                 minLength: 1
  *                 maxLength: 255
- *               countryCode:
- *                 type: string
- *                 pattern: ^(\+?\d{1,3}|\d{1,4})$
- *               mobile:
- *                 type: string
- *                 minLength: 4
- *                 maxLength: 15
- *                 pattern: ^[0-9]*$
  *               streetAddress:
  *                 type: string
  *                 minLength: 1
@@ -393,8 +369,6 @@ module.exports = router;
  *             example:
  *               firstName: John
  *               lastName: Doe
- *               countryCode: +1
- *               mobile: 5555550000
  *               streetAddress: 123 Main St
  *               streetAddress2: Apt 4B
  *               city: Anytown
