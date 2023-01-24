@@ -62,7 +62,7 @@ const addSellerBankAccount = {
     accountNumber: Joi.string().required().min(1).max(255),
     routingNumber: Joi.string().required().min(1).max(255),
     accountType: Joi.string()
-      .allow("Checking", "Savings")
+      .valid("checking", "savings")
       .required("Account type is required"),
   }),
 };

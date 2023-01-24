@@ -39,13 +39,6 @@ router
     saleItemController.deleteSaleItem
   );
 
-// router.post(
-//   "/purchase",
-//   validate(saleItemValidation.purchaseSaleItem),
-//   authPlusVerifyPaymentMethod,
-//   saleItemController.purchaseSaleItem
-// );
-
 module.exports = router;
 
 /**
@@ -77,7 +70,6 @@ module.exports = router;
  *               - itemCategory
  *               - breakTypeValue
  *               - description
- *               - quantity
  *             properties:
  *               liveBreakId:
  *                 type: string
@@ -104,10 +96,6 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               quantity:
- *                 type: number
- *                 required: true
- *                 description: must be positive integer and minimum 0
  *               image:
  *                 type: string
  *                 description: must be url of image
@@ -147,7 +135,6 @@ module.exports = router;
  *               - itemCategory
  *               - breakTypeValue
  *               - description
- *               - quantity
  *             properties:
  *               itemName:
  *                 type: string
@@ -171,10 +158,6 @@ module.exports = router;
  *               description:
  *                 type: string
  *                 required: true
- *               quantity:
- *                 type: number
- *                 required: true
- *                 description: must be positive integer and minimum 0
  *               image:
  *                 type: string
  *                 required: true

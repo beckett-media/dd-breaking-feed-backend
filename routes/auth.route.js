@@ -19,6 +19,7 @@ const authValidation = require("../validations/auth.validation");
 const { wrongSigninLimiter } = require("../middlewares/rateLimiter");
 const { User } = require("../mongoose-models/user.model");
 const { authController } = require("../controllers");
+const passport = require("passport");
 
 router.post(
   "/sign-in-user",
@@ -1108,5 +1109,49 @@ router.patch(
 );
 
 router.get("/genders", [appAuth, auth], authController.getSupportedGenderList);
+
+// router.post(
+//   "/google/token",
+//   (req, res, next) => {
+//     passport.authenticate(
+//       "google-token",
+//       {
+//         session: false,
+//       },
+//       (e, user, info) => {
+//         if (e) {
+//           req.errorMessage = JSON.stringify(e);
+//         } else {
+//           req.errorMessage = info && info.message;
+//         }
+//         req.user = user;
+//         next();
+//       }
+//     )(req, res, next);
+//   },
+//   authController.socialGoFbTokenSignin
+// );
+
+// router.get(
+//   "/facebook/token",
+//   (req, res, next) => {
+//     passport.authenticate(
+//       "facebook-token",
+//       {
+//         session: false,
+//       },
+//       (e, user, info) => {
+//         if (e) {
+//           req.errorMessage = JSON.stringify(e);
+//         } else {
+//           req.errorMessage = info && info.message;
+//         }
+//         req.user = user;
+//         next();
+//       }
+//     )(req, res, next);
+//   },
+//   authController.socialGoFbTokenSignin
+// );
 
 module.exports = router;

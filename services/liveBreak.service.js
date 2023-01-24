@@ -152,14 +152,8 @@ async function deleteLiveBreak(user, liveBreakId) {
     );
 
   if (isLiveBreakDeletable(liveBreak)) {
-    await liveBreak.destroy({ useMasterKey: true });
-    return;
+    return liveBreak.destroy({ useMasterKey: true });
   }
-
-  throw new ApiError(
-    httpStatus.BAD_REQUEST,
-    "Cannot delete the break, as it has sold items."
-  );
 }
 
 async function getLiveBreaks(query) {

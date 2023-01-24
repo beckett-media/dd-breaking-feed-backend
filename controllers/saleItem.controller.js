@@ -1,9 +1,10 @@
 const catchAsync = require("../util/CatchAsync");
 const saleItemService = require("../services/saleItem.service");
+const { getSuccessObject } = require("../util/utils");
 
 const createSaleItem = catchAsync(async (req, res) => {
-  const saleItem = await saleItemService.createSaleItem(req.user, req.body);
-  res.json(saleItem);
+  await saleItemService.createSaleItem(req.user, req.body);
+  res.send(getSuccessObject());
 });
 
 const updateSaleItem = catchAsync(async (req, res) => {
@@ -28,14 +29,6 @@ const getSaleItems = catchAsync(async (req, res) => {
   res.json(saleItemsResponse);
 });
 
-const purchaseSaleItem = catchAsync(async (req, res) => {
-  const saleItemsResponse = await saleItemService.purchaseSaleItem(
-    req.user,
-    req.body
-  );
-  res.json(saleItemsResponse);
-});
-
 const getSaleItemById = catchAsync(async (req, res) => {
   const saleItemsResponse = await saleItemService.getSaleItemApiCall(
     req.params.saleItemId
@@ -48,6 +41,5 @@ module.exports = {
   updateSaleItem,
   deleteSaleItem,
   getSaleItems,
-  purchaseSaleItem,
   getSaleItemById,
 };

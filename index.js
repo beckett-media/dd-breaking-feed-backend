@@ -1,7 +1,8 @@
-const path = require('path');
+const path = require("path");
 const dotenv = require("dotenv");
 const logger = require("./config/logger");
 const morgan = require("./config/morgan");
+const passport = require("passport");
 
 require("express-async-errors");
 
@@ -13,34 +14,45 @@ const PARSE_APP_ID = process.env.PARSE_APP_ID;
 const PARSE_SERVER_URL = process.env.PARSE_SERVER_URL;
 const IVS_ENDPOINT = process.env.IVS_ENDPOINT;
 
-const Parse = require('parse/node').Parse;
-const app = require('express')();
-const routes = require('./routes');
+const Parse = require("parse/node").Parse;
+const app = require("express")();
+const {
+  facebookTokenStrategy,
+  googleTokenStrategy,
+  twitterTokenStrategy,
+} = require("./config/passport");
+const routes = require("./routes");
 
-const http = require('http');
-const bodyParser = require('body-parser');
-const errorHandler = require('./middlewares/errorHandler');
-const validateReq = require('./validations/validateReq');
-const { getErrorObject } = require('./util/utils');
-const updateUserWebhook = require('./services/updateUserWebhook');
-const { updateBreakInfo } = require('./services/liveBreak.service');
-const checkPayment = require('./services/checkPayment');
+const http = require("http");
+const bodyParser = require("body-parser");
+const errorHandler = require("./middlewares/errorHandler");
+const validateReq = require("./validations/validateReq");
+const { getErrorObject } = require("./util/utils");
+const updateUserWebhook = require("./services/updateUserWebhook");
+const { updateBreakInfo } = require("./services/liveBreak.service");
+const checkPayment = require("./services/checkPayment");
 
 //Classes
 const LiveBreak = Parse.Object.extend("LiveBreak");
 
-Parse.initialize(PARSE_APP_ID, '', PARSE_MASTER_KEY);
+Parse.initialize(PARSE_APP_ID, "", PARSE_MASTER_KEY);
 Parse.serverURL = PARSE_SERVER_URL;
 Parse.useMasterKey = true;
 
-app.use(bodyParser.urlencoded({extended: false}));
+app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 // app.use(makeResponse);
 app.use(morgan.successHandler);
 app.use(morgan.errorHandler);
 
-const server = http.createServer(app).listen(process.env.PORT || 1201, ()=>{
-  console.log("Server is live on port: "+ process.env.PORT)
+// jwt authentication
+app.use(passport.initialize());
+passport.use("google-token", googleTokenStrategy);
+passport.use("facebook-token", facebookTokenStrategy);
+passport.use("twitter-token", twitterTokenStrategy);
+
+const server = http.createServer(app).listen(process.env.PORT || 1201, () => {
+  console.log("Server is live on port: " + process.env.PORT);
 });
 
 const unexpectedErrorHandler = (error) => {
@@ -92,7 +104,7 @@ app.post("/api", async function (req, res, next) {
 
 app.use(errorHandler);
 
-app.get('/', async function (req, res) {
+app.get("/", async function (req, res) {
   const headers = req.headers;
 });
 

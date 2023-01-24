@@ -5,37 +5,53 @@ const ApiError = require("../util/ApiError");
 const { LiveBreakCategoriesAndSubCategories } = require("../util/enums");
 
 const isLiveBreakDeletable = (liveBreak) => {
-  const soldItems = liveBreak.get("soldItems");
   const isLive = liveBreak.get("isLive");
 
   if (isLive) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "This live break is live");
-  }
-
-  if (soldItems) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "This live break has sold items"
+      "This live break is live. You can not remove a live break."
     );
   }
+
+  if (liveBreak.get("soldItems") > 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This live break has sold items. You can not delete this live break."
+    );
+  }
+  if (liveBreak.get("addedItems") > 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This live break has items. You can not delete this live break."
+    );
+  }
+
   return true;
 };
 
 const isSaleItemSaleable = (saleItem) => {
   const liveBreak = saleItem.get("liveBreak");
 
-  if (saleItem.get("quantity") <= 0) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Already Sold. Item is out of stock."
-    );
+  if (saleItem.get("sold")) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Item is already sold.");
   }
 
   if (liveBreak.get("actualDateTime") || liveBreak.get("isBuyIn")) {
     return true;
   }
 
-  return false;
+  if (
+    liveBreak.get("scheduledDateTime") > new Date() &&
+    !liveBreak.get("actualDateTime")
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Buy In is not enabled for this live break and also it is not started yet."
+    );
+  }
+
+  return true;
 };
 
 const isSaleItemCategory = (liveBreakCategory, saleItemCategory) =>

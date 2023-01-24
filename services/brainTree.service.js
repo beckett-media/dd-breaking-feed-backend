@@ -165,7 +165,15 @@ const purchaseSaleItem = async (user, payload) => {
     address: address._id,
   });
 
-  saleItem.decrement("quantity");
+  saleItem.set("sold", true);
+
+  if (
+    saleItem.get("liveBreak").get("isBuyIn") &&
+    !saleItem.get("liveBreak").get("actualDateTime")
+  ) {
+    saleItem.set("soldInBuyIn", true);
+  }
+
   await saleItem.save({}, { useMasterKey: true });
 };
 

@@ -20,6 +20,9 @@ async function createSaleItem(user, payload) {
   const liveBreakId = payload.liveBreakId;
   delete payload.liveBreakId;
   const userRef = new User();
+  const teamRef = new Teams();
+  const divisionRef = new Divisions();
+
   userRef.id = user._id;
 
   let liveBreak = await getLiveBreakById(liveBreakId);
@@ -36,8 +39,6 @@ async function createSaleItem(user, payload) {
       httpStatus.BAD_REQUEST,
       "Live Break and Sale Item Category mismatched"
     );
-  let saleItem = new SaleItem();
-
   let liveBreakRef = new LiveBreak();
   liveBreakRef.id = liveBreakId;
 
@@ -64,9 +65,7 @@ async function createSaleItem(user, payload) {
     }
 
     await getTeamById(payload.teamId);
-    let teamRef = new Teams();
     teamRef.id = payload.teamId;
-    saleItem.set("team", teamRef);
     delete payload.teamId;
   }
   if (payload.divisionId) {
@@ -79,23 +78,35 @@ async function createSaleItem(user, payload) {
     }
 
     await getDivisionById(payload.divisionId);
-    let divisionRef = new Divisions();
     divisionRef.id = payload.divisionId;
-    saleItem.set("division", divisionRef);
     delete payload.divisionId;
   }
 
   try {
-    await saleItem.save(
-      {
-        ...payload,
-        userInfo: userRef,
-        available: true,
-        liveBreak: liveBreakRef,
-      },
-      { useMasterKey: true }
-    );
-    return await getSaleItemApiCall(saleItem.id);
+    //based on quantity, create multiple sale items, use promise.all
+    let quantity = payload.quantity;
+    delete payload.quantity;
+    const saleItemsPromises = [];
+    for (let i = 0; i < quantity; i++) {
+      let saleItem = new SaleItem();
+      if (payload.teamId) saleItem.set("team", teamRef);
+      if (payload.divisionId) saleItem.set("division", divisionRef);
+
+      saleItemsPromises.push(
+        saleItem.save(
+          {
+            ...payload,
+            itemName: payload.itemName + " #" + (i + 1),
+            userInfo: userRef,
+            sold: false,
+            soldInBuyIn: false,
+            liveBreak: liveBreakRef,
+          },
+          { useMasterKey: true }
+        )
+      );
+    }
+    await Promise.all(saleItemsPromises);
   } catch (e) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -115,7 +126,7 @@ async function updateSaleItem(user, saleItemId, payload) {
   if (soldDate) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "This item has already been sold!"
+      "Item is sold. You can not update this."
     );
   }
   if (saleItem.get("pendingBuyer_m")) {
@@ -213,15 +224,6 @@ async function getBreakSaleItems(payload) {
 
   try {
     let queryResult = await query.find({ useMasterKey: true });
-
-    // const listedDateObject = saleItem.get("createdAt");
-    // const soldDateObject = saleItem.get("soldDate");
-    // const listedDate = parseInt(listedDateObject.getTime() / 1000, 10);
-    // if (soldDateObject !== undefined) {
-    //   const soldDate = parseInt(soldDateObject.getTime() / 1000, 10);
-    //   saleItem.set("soldDate", soldDate);
-    // }
-    // saleItem.set("listedDate", listedDate);
     let saleItems = queryResult.map(function (saleItem) {
       return saleItem.toJSON();
     });
@@ -273,11 +275,10 @@ async function deleteSaleItem(user, saleItemId) {
   }
 
   const pendingBuyer_m = saleItem.get("pendingBuyer_m");
-  const soldDate = saleItem.get("soldDate");
-  if (soldDate) {
+  if (saleItem.get("sold")) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "This item has already been sold!"
+      "This item has already been sold. You can not delete this sale item."
     );
   }
   if (pendingBuyer_m) {
@@ -297,40 +298,9 @@ async function deleteSaleItem(user, saleItemId) {
   }
 }
 
-async function purchaseSaleItem(user, payload) {
-  const objectId = payload.objectId;
-  const saleItem = await getSaleItem(objectId);
-  const pendingBuyer_m = saleItem.get("pendingBuyer_m");
-  const soldDate = saleItem.get("soldDate");
-  const liveBreak = saleItem.get("liveBreak");
-  if (soldDate !== undefined) {
-    throw new Error("This item has already been sold!");
-  }
-  if (pendingBuyer_m !== undefined) {
-    //This item is already going through payment process
-    if (pendingBuyer_m !== user._id) {
-      //someone other than this user is trying to purchase first - END THIS
-      throw new Error("Failed. Someone else has beat you to this item!");
-    }
-  }
-  const userRef = new User();
-  userRef.id = user._id;
-  saleItem.set("pendingBuyer_m", userRef);
-  await saleItem.save();
-  try {
-    const paymentResponse = await processPayment(user, saleItem);
-    return getSuccessObject(paymentResponse);
-  } catch (e) {
-    saleItem.unset("pendingBuyer_m");
-    await liveBreak.save();
-    return getErrorObject("Payment not processed: " + httpStatus.BAD_REQUEST);
-  }
-}
-
 module.exports = {
   deleteSaleItem,
   updateSaleItem,
-  purchaseSaleItem,
   createSaleItem,
   getBreakSaleItems,
   getSaleItem,
