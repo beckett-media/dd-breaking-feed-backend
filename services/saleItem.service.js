@@ -96,7 +96,7 @@ async function createSaleItem(user, payload) {
         saleItem.save(
           {
             ...payload,
-            itemName: payload.itemName + " #" + (i + 1),
+            itemName: payload.itemName + " #" + (i + 1) + " of " + quantity,
             userInfo: userRef,
             sold: false,
             soldInBuyIn: false,
@@ -106,7 +106,8 @@ async function createSaleItem(user, payload) {
         )
       );
     }
-    await Promise.all(saleItemsPromises);
+    const items = await Promise.all(saleItemsPromises);
+    return items;
   } catch (e) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,

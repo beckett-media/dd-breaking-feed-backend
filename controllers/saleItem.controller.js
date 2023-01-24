@@ -3,8 +3,8 @@ const saleItemService = require("../services/saleItem.service");
 const { getSuccessObject } = require("../util/utils");
 
 const createSaleItem = catchAsync(async (req, res) => {
-  await saleItemService.createSaleItem(req.user, req.body);
-  res.send(getSuccessObject());
+  const items = await saleItemService.createSaleItem(req.user, req.body);
+  res.send(getSuccessObject(items));
 });
 
 const updateSaleItem = catchAsync(async (req, res) => {
