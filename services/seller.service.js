@@ -71,6 +71,17 @@ const applyForVerification = async (user) => {
   await user.save();
 };
 
+const addSellerBankAccount = async (user, requestBody) => {
+  if (user.breakingSeller) {
+    user.breakingSeller.bankAccount = requestBody;
+  } else {
+    user.breakingSeller = {
+      bankAccount: requestBody,
+    };
+  }
+  await user.save();
+};
+
 const checkSellerRequirments = (breakingSeller) => {
   if (breakingSeller.idVerifications.length === 0) {
     throw new ApiError(
@@ -93,6 +104,13 @@ const checkSellerRequirments = (breakingSeller) => {
       errorObjects.MISSING_FIELDS_FOR_SELLER_VERIFICATION
     );
   }
+  if (!breakingSeller.bankAccount) {
+    throw new ApiError(
+      400,
+      "Please submit bank account step",
+      errorObjects.MISSING_FIELDS_FOR_SELLER_VERIFICATION
+    );
+  }
 };
 
 module.exports = {
@@ -101,4 +119,5 @@ module.exports = {
   updateStatus,
   addSellerReturnAddress,
   addAdditionalInfo,
+  addSellerBankAccount,
 };

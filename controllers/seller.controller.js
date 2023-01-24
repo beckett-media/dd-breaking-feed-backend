@@ -50,6 +50,13 @@ const addSellerReturnAddress = async (req, res) => {
     .send(createResObject(true, {}, stringConstants.UPDATE_SUCCESSFUL));
 };
 
+const addSellerBankAccount = async (req, res) => {
+  await sellerService.addSellerBankAccount(req.user, req.body);
+  res
+    .status(200)
+    .send(createResObject(true, {}, stringConstants.UPDATE_SUCCESSFUL));
+};
+
 const addAdditionalInfo = async (req, res) => {
   await sellerService.addAdditionalInfo(req.user, req.body);
   res
@@ -63,4 +70,5 @@ module.exports = {
   updateStatus,
   addSellerReturnAddress,
   addAdditionalInfo,
+  addSellerBankAccount,
 };

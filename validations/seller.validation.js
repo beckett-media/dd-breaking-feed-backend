@@ -56,9 +56,21 @@ const sellerVerificationStatusChange = {
   }),
 };
 
+const addSellerBankAccount = {
+  body: Joi.object({
+    accountHolderName: Joi.string().required().min(1).max(255),
+    accountNumber: Joi.string().required().min(1).max(255),
+    routingNumber: Joi.string().required().min(1).max(255),
+    accountType: Joi.string()
+      .allow("Checking", "Savings")
+      .required("Account type is required"),
+  }),
+};
+
 module.exports = {
   sellerVerification,
   addSellerReturnAddress,
   addAdditionalInfo,
   sellerVerificationStatusChange,
+  addSellerBankAccount,
 };
