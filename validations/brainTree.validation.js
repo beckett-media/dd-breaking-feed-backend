@@ -4,6 +4,16 @@ const { mongoObjectId, parseObjectId } = require("./custom.validation");
 const addPaymentMethod = {
   body: Joi.object({
     nonce: Joi.string().required(),
+    billingAddress: Joi.object({
+      firstName: Joi.string().min(1).max(255),
+      lastName: Joi.string().min(1).max(255),
+      streetAddress: Joi.string().min(1).max(250),
+      extendedAddress: Joi.string().min(1).max(250),
+      locality: Joi.string().min(1).max(250),
+      region: Joi.string().min(1).max(250),
+      postalCode: Joi.string().min(1).max(250),
+      countryName: Joi.string().min(1).max(70),
+    }),
   }),
 };
 

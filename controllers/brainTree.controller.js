@@ -12,7 +12,8 @@ const getClientToken = catchAsync(async (req, res) => {
 const addPaymentMethod = catchAsync(async (req, res) => {
   const paymentMethod = await brainTreeService.addPaymentMethod(
     req.user,
-    req.body.nonce
+    req.body.nonce,
+    req.body.billingAddress
   );
   res.json(getSuccessObject(paymentMethod));
 });

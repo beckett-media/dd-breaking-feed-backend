@@ -36,6 +36,9 @@ const PaymentMethodSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    imageUrl: {
+      type: String,
+    },
     default: {
       type: Boolean,
       default: true,

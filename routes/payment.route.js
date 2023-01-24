@@ -71,7 +71,7 @@ module.exports = router;
  * @swagger
  * /braintree-payment/payment-method:
  *   post:
- *     summary: Add Payment Method
+ *     summary: Add Payment Method (Maximum 10 payment methods can be added)
  *     tags: [Brain Tree Payment Apis]
  *     security:
  *       - bearerAuth: []
@@ -88,8 +88,42 @@ module.exports = router;
  *                 type: string
  *                 required: true
  *                 description: nonce will be the payment method nonce you get from braintree client side
- *             example:
- *               nonce: fake-invalid-visa-nonce
+ *               billingAddress:
+ *                 type: object
+ *                 properties:
+ *                   firstName:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 255
+ *                   lastName:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 255
+ *                   streetAddress:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 250
+ *                   extendedAddress:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 250
+ *                   locality:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 250
+ *                   region:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 250
+ *                   postalCode:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 250
+ *                   countryName:
+ *                     type: string
+ *                     minLength: 1
+ *                     maxLength: 70
+ *                     description: Country name accepted by Braintree
  */
 
 /**

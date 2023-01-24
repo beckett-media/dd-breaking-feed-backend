@@ -7,7 +7,6 @@ const { BrainTreePaymentMethod } = require("../mongoose-models");
 const {
   createBrainTreeTransaction,
 } = require("./brainTreeTransaction.service");
-const { getLiveBreakById } = require("./liveBreak.service");
 const { getSaleItem } = require("./saleItem.service");
 const addressService = require("./address.service");
 const { isSaleItemSaleable } = require("./helper");
@@ -25,17 +24,35 @@ const getClientToken = async () => {
   return response.clientToken;
 };
 
-const addPaymentMethod = async (user, paymentMethodNonce) => {
+const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
   if (!user.brainTreeId) {
     const brainTreeId = await createBrainTreeCustomerId(user);
     user.brainTreeId = brainTreeId;
     await user.save();
   }
 
-  const res = await gateway.paymentMethod.create({
-    customerId: user.brainTreeId,
-    paymentMethodNonce,
-  });
+  const totalPaymentMethod = await countNumberOfPaymentMethods(user.id);
+
+  if (totalPaymentMethod >= 10) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "You can not add more than 10 payment methods"
+    );
+  }
+
+  let res;
+  try {
+    res = await gateway.paymentMethod.create({
+      customerId: user.brainTreeId,
+      paymentMethodNonce,
+      billingAddress,
+    });
+  } catch (error) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Invalid payment method. Please double check your card and billing address info"
+    );
+  }
 
   if (!res.success) {
     throwBrainTreeError(res);
@@ -49,10 +66,9 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
       last4,
       uniqueNumberIdentifier,
       token,
+      imageUrl,
     },
   } = res;
-
-  const havePaymentMethod = await isPaymentMethodExist(user.id);
 
   await BrainTreePaymentMethod.create({
     user: user.id,
@@ -63,11 +79,13 @@ const addPaymentMethod = async (user, paymentMethodNonce) => {
     last4,
     uniqueNumberIdentifier,
     token,
-    default: !havePaymentMethod,
+    imageUrl,
+    default: totalPaymentMethod === 0,
   });
   return {
     last4,
     cardType,
+    imageUrl,
     message: "Payment method added successfully",
   };
 };
@@ -103,6 +121,13 @@ const isPaymentMethodExist = async (userId) => {
     .select("_id")
     .lean();
   return result ? true : false;
+};
+
+const countNumberOfPaymentMethods = async (userId) => {
+  const result = await BrainTreePaymentMethod.countDocuments({
+    user: userId,
+  });
+  return result;
 };
 
 const createBrainTreeCustomerId = async (user) => {
@@ -186,4 +211,5 @@ module.exports = {
   createBrainTreeCustomerId,
   isPaymentMethodExist,
   findPaymentMethodByIdAndUserId,
+  countNumberOfPaymentMethods,
 };
