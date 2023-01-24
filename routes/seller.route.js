@@ -173,7 +173,7 @@ module.exports = router;
  *                 maxLength: 255
  *               accountType:
  *                 type: string
- *                 enum: ["Checking", "Savings"]
+ *                 enum: ["checking", "savings"]
  */
 
 /**
