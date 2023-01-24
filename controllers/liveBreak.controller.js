@@ -1,10 +1,14 @@
 const catchAsync = require("../util/CatchAsync");
 const liveBreakService = require("../services/liveBreak.service");
+const brainTreeTransactionService = require("../services/brainTreeTransaction.service");
 const {
   LiveBreakCategoriesWithBreakTypesMobileFormat,
   LiveBreakCategoriesAndSubCategories,
 } = require("../util/enums");
 const { getSuccessObject } = require("../util/utils");
+const pick = require("../util/pick");
+const { LiveBreak } = require("../mongoose-models");
+const ApiError = require("../util/ApiError");
 
 const createLiveBreak = catchAsync(async (req, res) => {
   const liveBreak = await liveBreakService.createLiveBreak(req.user, req.body);
@@ -85,6 +89,52 @@ const getDivisionsNames = catchAsync(async (req, res) => {
   res.json(getSuccessObject({ divisions }));
 });
 
+const getPurchasedSlotsForLiveBreakPublic = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ["liveBreak", "seller"]);
+  const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
+
+  // fetch live break also
+  const liveBreakPromise = LiveBreak.findById(filter.liveBreak).lean();
+
+  const transactionPromise = brainTreeTransactionService.queryTransactions(
+    filter,
+    {
+      ...options,
+      select: {
+        _id: 1,
+      },
+      populate: "buyer",
+      populateSelect: {
+        buyer: {
+          username: 1,
+          profilePicture: 1,
+        },
+      },
+      paginationNotNeeded: true,
+    }
+  );
+
+  const [liveBreak, transactions] = await Promise.all([
+    liveBreakPromise,
+    transactionPromise,
+  ]);
+
+  if (!liveBreak || filter.seller !== liveBreak._p_userInfo.split("$")[1]) {
+    throw new ApiError(404, "Live break not found");
+  }
+
+  res.json(
+    getSuccessObject({
+      slotsInfo: {
+        totalSlots: liveBreak.addedItems,
+        soldSlots: liveBreak.soldItems,
+        availableSlots: liveBreak.addedItems - liveBreak.soldItems,
+      },
+      soldSlots: transactions.results,
+    })
+  );
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -98,4 +148,5 @@ module.exports = {
   getSubCategoriesForACategory,
   queryTeams,
   getDivisionsNames,
+  getPurchasedSlotsForLiveBreakPublic,
 };

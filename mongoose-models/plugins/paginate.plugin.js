@@ -63,18 +63,28 @@ const paginate = (schema) => {
 
     docsPromise = docsPromise.exec();
 
-    return Promise.all([countPromise, docsPromise]).then((values) => {
-      const [totalResults, results] = values;
-      const totalPages = Math.ceil(totalResults / limit);
-      const result = {
-        results,
-        page,
-        limit,
-        totalPages,
-        totalResults,
-      };
-      return Promise.resolve(result);
-    });
+    if (!options.paginationNotNeeded) {
+      return Promise.all([countPromise, docsPromise]).then((values) => {
+        const [totalResults, results] = values;
+        const totalPages = Math.ceil(totalResults / limit);
+        const result = {
+          results,
+          page,
+          limit,
+          totalPages,
+          totalResults,
+        };
+        return Promise.resolve(result);
+      });
+    } else {
+      return Promise.all([docsPromise]).then((values) => {
+        const [results] = values;
+        const result = {
+          results,
+        };
+        return Promise.resolve(result);
+      });
+    }
   };
 };
 

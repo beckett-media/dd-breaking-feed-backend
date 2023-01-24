@@ -1,7 +1,10 @@
 const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
-const { authPlusVerifyUserName, authPlusVerifySellerVerification } = require("../middlewares/helperAuth");
+const {
+  authPlusVerifyUserName,
+  authPlusVerifySellerVerification,
+} = require("../middlewares/helperAuth");
 const liveBreakValidation = require("../validations/liveBreak.validation");
 const { liveBreakController } = require("../controllers");
 const router = express.Router();
@@ -64,10 +67,10 @@ router.get(
 );
 
 router.get(
-  "/:id",
-  validate(liveBreakValidation.getLiveBreakById),
+  "/purchased-slots",
+  validate(liveBreakValidation.getPurchasedSlotsForLiveBreakPublic),
   auth,
-  liveBreakController.getLiveBreakById
+  liveBreakController.getPurchasedSlotsForLiveBreakPublic
 );
 
 router.patch(
@@ -75,6 +78,13 @@ router.patch(
   validate(liveBreakValidation.startLiveBreak),
   authPlusVerifySellerVerification,
   liveBreakController.stopLiveBreak
+);
+
+router.get(
+  "/:id",
+  validate(liveBreakValidation.getLiveBreakById),
+  auth,
+  liveBreakController.getLiveBreakById
 );
 
 router.get(
@@ -517,4 +527,34 @@ module.exports = router;
  *         schema:
  *           type: String
  *         description: filter teams by name (teamName) or could be subString of fullTeamName
+ */
+
+/**
+ * @swagger
+ * /purchased-slots:
+ *   get:
+ *     summary: Get Purchased Slots for Live Break for public, it will just return username and user profile pic and slots info
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: liveBreak
+ *         schema:
+ *           type: string
+ *         required: true
+ *       - in: query
+ *         name: seller
+ *         schema:
+ *           type: string
+ *         required: true
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: number
+ *           maximum: 25
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: number
  */

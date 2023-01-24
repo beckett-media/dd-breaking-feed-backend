@@ -3,6 +3,7 @@ const {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
 } = require("../util/enums");
+const { parseObjectId, mongoObjectId } = require("./custom.validation");
 
 const liveBreakScheema = {
   scheduledDateTime: Joi.date()
@@ -124,6 +125,15 @@ const getDivisionsNames = {
   }),
 };
 
+const getPurchasedSlotsForLiveBreakPublic = {
+  query: Joi.object().keys({
+    liveBreak: Joi.string().custom(parseObjectId).required(),
+    seller: Joi.string().custom(mongoObjectId).required(),
+    pageSize: Joi.number().integer().max(25),
+    pageNumber: Joi.number().integer(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -135,4 +145,5 @@ module.exports = {
   getSubCategoriesForACategory,
   queryTeams,
   getDivisionsNames,
+  getPurchasedSlotsForLiveBreakPublic,
 };
