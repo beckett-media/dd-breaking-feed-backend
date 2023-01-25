@@ -172,7 +172,10 @@ async function updateLiveBreak(user, liveBreakId, payload) {
     );
   }
 
-  await liveBreak.save(payload, { useMasterKey: true });
+  await liveBreak.save(
+    { ...payload, scheduledDateTime },
+    { useMasterKey: true }
+  );
   return getLiveBreakById(liveBreak.id);
 }
 
