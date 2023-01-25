@@ -22,6 +22,7 @@ async function createSaleItem(user, payload) {
   const userRef = new User();
   const teamRef = new Teams();
   const divisionRef = new Divisions();
+  let teamOrDivision;
 
   userRef.id = user._id;
 
@@ -64,7 +65,7 @@ async function createSaleItem(user, payload) {
       );
     }
 
-    await getTeamById(payload.teamId);
+    teamOrDivision = await getTeamById(payload.teamId);
     teamRef.id = payload.teamId;
     delete payload.teamId;
   }
@@ -77,7 +78,7 @@ async function createSaleItem(user, payload) {
       );
     }
 
-    await getDivisionById(payload.divisionId);
+    teamOrDivision = await getDivisionById(payload.divisionId);
     divisionRef.id = payload.divisionId;
     delete payload.divisionId;
   }
@@ -106,7 +107,18 @@ async function createSaleItem(user, payload) {
         )
       );
     }
-    const items = await Promise.all(saleItemsPromises);
+    let items = await Promise.all(saleItemsPromises);
+
+    items = items.map((item) => {
+      let itemObj = item.toJSON();
+      if (teamOrDivision.className === "Team") {
+        itemObj.team = teamOrDivision.toJSON();
+      } else if (teamOrDivision.className === "Division") {
+        itemObj.division = teamOrDivision.toJSON();
+      }
+      return itemObj;
+    });
+
     return items;
   } catch (e) {
     throw new ApiError(
