@@ -134,6 +134,13 @@ const getPurchasedSlotsForLiveBreakPublic = {
   }),
 };
 
+const genericPagination = {
+  query: Joi.object().keys({
+    pageSize: Joi.number().integer().max(25),
+    pageNumber: Joi.number().integer(),
+  }),
+};
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -146,4 +153,5 @@ module.exports = {
   queryTeams,
   getDivisionsNames,
   getPurchasedSlotsForLiveBreakPublic,
+  genericPagination,
 };

@@ -194,7 +194,7 @@ const purchaseSaleItem = async (user, payload) => {
 
   if (
     saleItem.get("liveBreak").get("isBuyIn") &&
-    !saleItem.get("liveBreak").get("actualDateTime")
+    !saleItem.get("liveBreak").get("startTime")
   ) {
     saleItem.set("soldInBuyIn", true);
   }

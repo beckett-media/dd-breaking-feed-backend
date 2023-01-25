@@ -37,13 +37,13 @@ const isSaleItemSaleable = (saleItem) => {
     throw new ApiError(httpStatus.BAD_REQUEST, "Item is already sold.");
   }
 
-  if (liveBreak.get("actualDateTime") || liveBreak.get("isBuyIn")) {
+  if (liveBreak.get("startTime") || liveBreak.get("isBuyIn")) {
     return true;
   }
 
   if (
     liveBreak.get("scheduledDateTime") > new Date() &&
-    !liveBreak.get("actualDateTime")
+    !liveBreak.get("startTime")
   ) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,

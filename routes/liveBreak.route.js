@@ -18,13 +18,6 @@ router.post(
   liveBreakController.getSubCategoriesForACategory
 );
 
-router.get(
-  "/current-user",
-  validate(liveBreakValidation.getLiveBreakCurrentUser),
-  authPlusVerifyUserName,
-  liveBreakController.getLiveBreakCurrentUser
-);
-
 router.post(
   "/create",
   validate(liveBreakValidation.createLiveBreak),
@@ -35,7 +28,7 @@ router.post(
 router.delete(
   "/delete/:id",
   validate(liveBreakValidation.deleteLiveBreak),
-  authPlusVerifySellerVerification,
+  auth,
   liveBreakController.deleteLiveBreak
 );
 
@@ -51,6 +44,13 @@ router.patch(
   validate(liveBreakValidation.startLiveBreak),
   authPlusVerifySellerVerification,
   liveBreakController.startLiveBreak
+);
+
+router.patch(
+  "/stop/:id",
+  validate(liveBreakValidation.startLiveBreak),
+  authPlusVerifySellerVerification,
+  liveBreakController.stopLiveBreak
 );
 
 router.get(
@@ -74,11 +74,41 @@ router.get(
   liveBreakController.getPurchasedSlotsForLiveBreakPublic
 );
 
-router.patch(
-  "/stop/:id",
-  validate(liveBreakValidation.startLiveBreak),
-  authPlusVerifySellerVerification,
-  liveBreakController.stopLiveBreak
+// routes for general public to get breaks list
+router.get(
+  "/general-live-breaks",
+  validate(liveBreakValidation.genericPagination),
+  auth,
+  liveBreakController.getGeneralLiveBreaks
+);
+router.get(
+  "/general-upcoming-breaks",
+  validate(liveBreakValidation.genericPagination),
+  auth,
+  liveBreakController.getGeneralUpcomingBreaks
+);
+
+// routes for user to get his breaks list
+router.get(
+  "/current-user-past-breaks",
+  validate(liveBreakValidation.genericPagination),
+  auth,
+  liveBreakController.getCurrentUserPastBreaks
+);
+router.get(
+  "/current-user-upcoming-breaks",
+  validate(liveBreakValidation.genericPagination),
+  auth,
+  liveBreakController.getCurrentUserUpcomingBreaks
+);
+
+//// end of routes for user to get his breaks list
+
+router.get(
+  "/current-user",
+  validate(liveBreakValidation.getLiveBreakCurrentUser),
+  authPlusVerifyUserName,
+  liveBreakController.getLiveBreakCurrentUser
 );
 
 router.get(
@@ -558,4 +588,99 @@ module.exports = router;
  *         name: pageNumber
  *         schema:
  *           type: number
+ */
+
+/**
+ * @swagger
+ * /live-breaks/general-live-breaks:
+ *   get:
+ *     summary: Get general live breaks
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *           maximum: 25
+ *         description: Maximum number of live breaks to be returned
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: integer
+ *         description: Page number of live breaks to be returned
+ *     responses:
+ *       200:
+ *         description: General live breaks returned successfully
+ */
+
+/**
+ * @swagger
+ * /live-breaks/general-upcoming-breaks:
+ *   get:
+ *     summary: Get general upcoming breaks
+ *     tags: [Live Break Api]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: pageSize
+ *         schema:
+ *           type: integer
+ *           maximum: 25
+ *         description: Maximum number of upcoming breaks to be returned
+ *       - in: query
+ *         name: pageNumber
+ *         schema:
+ *           type: integer
+ *         description: Page number of upcoming breaks to be returned
+ *     responses:
+ *       200:
+ *         description: General upcoming breaks returned successfully
+ */
+
+/**
+ * @swagger
+ * /current-user-past-breaks:
+ *   get:
+ *     summary: Get current user's past breaks
+ *     tags: [Live Break Api]
+ *     parameters:
+ *       - name: pageSize
+ *         in: query
+ *         description: Number of results per page
+ *         required: false
+ *         type: number
+ *       - name: pageNumber
+ *         in: query
+ *         description: Page number
+ *         required: false
+ *         type: number
+ *     responses:
+ *       200:
+ *         description: General upcoming breaks returned successfully
+ */
+
+/**
+ * @swagger
+ * /current-user-upcoming-breaks:
+ *   get:
+ *     summary: Get current user's upcoming breaks
+ *     tags: [Live Break Api]
+ *     parameters:
+ *       - name: pageSize
+ *         description: Number of results per page
+ *         in: query
+ *         type: integer
+ *         maximum: 25
+ *       - name: pageNumber
+ *         description: Page number
+ *         in: query
+ *         type: integer
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved current user upcoming breaks
  */

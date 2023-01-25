@@ -1,9 +1,6 @@
 const express = require("express");
 const validate = require("../middlewares/validate");
 const auth = require("../middlewares/auth");
-const {
-  authPlusVerifySellerVerification,
-} = require("../middlewares/helperAuth");
 const saleItemValidation = require("../validations/saleItem.validation");
 const { saleItemController } = require("../controllers");
 const router = express.Router();
@@ -12,7 +9,7 @@ router
   .route("/")
   .post(
     validate(saleItemValidation.createSaleItem),
-    authPlusVerifySellerVerification,
+    auth,
     saleItemController.createSaleItem
   )
   .get(
@@ -30,12 +27,12 @@ router
   )
   .patch(
     validate(saleItemValidation.updateSaleItem),
-    authPlusVerifySellerVerification,
+    auth,
     saleItemController.updateSaleItem
   )
   .delete(
     validate(saleItemValidation.deleteSaleItem),
-    authPlusVerifySellerVerification,
+    auth,
     saleItemController.deleteSaleItem
   );
 

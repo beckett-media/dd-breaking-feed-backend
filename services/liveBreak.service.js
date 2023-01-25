@@ -55,6 +55,8 @@ async function createLiveBreak(user, payload) {
           isLive: false,
           soldItems: 0,
           addedItems: 0,
+          startTime: null,
+          endTime: null,
         },
         { useMasterKey: true }
       );
@@ -191,70 +193,8 @@ async function getLiveBreaks(query) {
   if (isLive?.toString() === "false") {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
-    liveBreakQuery.doesNotExist("actualDateTime");
+    liveBreakQuery.doesNotExist("startTime");
   }
-
-  if (sortBy) {
-    sortBy.split(",").forEach((sortOption) => {
-      const [key, order] = sortOption.split(":");
-      if (order.toLowerCase().trim() === "desc") {
-        liveBreakQuery.descending(key);
-      }
-      if (order.toLowerCase().trim() === "asc") {
-        liveBreakQuery.ascending(key);
-      }
-    });
-  }
-
-  liveBreakQuery.include("userInfo");
-  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
-
-  return liveBreakQuery
-    .skip((pageNumber - 1) * Number(pageSize))
-    .limit(Number(pageSize))
-    .find({ useMasterKey: true });
-}
-
-async function getUpcomingBreaks(user, query) {
-  let {
-    userId,
-    breakType,
-    category,
-    pageSize = 10,
-    pageNumber = 1,
-    sortBy,
-  } = query;
-  let liveBreakQuery = new Parse.Query("LiveBreak");
-
-  // filter out the current user's live breaks
-  let currentUser = new User();
-  currentUser.id = user.id;
-  liveBreakQuery.notEqualTo("userInfo", currentUser);
-
-  // you can not get your own breaks using this endpoint
-  if (userId === user.id) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "You can not get your own breaks using this endpoint"
-    );
-  }
-
-  if (userId) {
-    let userPointer = new User();
-    userPointer.id = userId;
-    liveBreakQuery.equalTo("userInfo", userPointer);
-  }
-  if (breakType) {
-    liveBreakQuery.equalTo("breakType", breakType);
-  }
-  if (category) {
-    liveBreakQuery.equalTo("category", category);
-  }
-
-  liveBreakQuery.greaterThan("scheduledDateTime", new Date());
-  liveBreakQuery.equalTo("isLive", false);
-  liveBreakQuery.exists("scheduledDateTime");
-  liveBreakQuery.doesNotExist("actualDateTime");
 
   if (sortBy) {
     sortBy.split(",").forEach((sortOption) => {
@@ -306,7 +246,7 @@ async function getLiveBreakCurrentUser(user, query) {
   if (isLive?.toString() === "false") {
     liveBreakQuery.equalTo("isLive", false);
     liveBreakQuery.exists("scheduledDateTime");
-    liveBreakQuery.doesNotExist("actualDateTime");
+    liveBreakQuery.doesNotExist("startTime");
   }
   if (scheduled) {
     liveBreakQuery.greaterThan("scheduledDateTime", new Date());
@@ -395,7 +335,7 @@ async function startLiveBreak(liveBreakId, user) {
   await liveBreak.save(
     {
       isLive: true,
-      actualDateTime: nowDate,
+      startTime: nowDate,
     },
     { useMasterKey: true }
   );
@@ -429,6 +369,93 @@ const getDivisionsNames = async (query) => {
     .find();
 };
 
+const getGeneralLiveBreaks = async (user, query) => {
+  let { pageSize = 10, pageNumber = 1 } = query;
+
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+
+  liveBreakQuery.equalTo("isLive", true);
+  liveBreakQuery.exists("startTime");
+
+  // filter out the current user's live breaks
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.notEqualTo("userInfo", currentUser);
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.ascending("scheduledDateTime");
+
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+};
+
+const getGeneralUpcomingBreaks = async (user, query) => {
+  let { pageSize = 10, pageNumber = 1 } = query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+
+  // filter out the current user's live breaks
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.equalTo("isLive", false);
+  liveBreakQuery.doesNotExist("startTime");
+  liveBreakQuery.notEqualTo("userInfo", currentUser);
+  // scheduled time can be 10 minutes in the past to account for time difference
+  liveBreakQuery.greaterThan(
+    "scheduledDateTime",
+    new Date(Date.now() - 600000)
+  );
+  liveBreakQuery.ascending("scheduledDateTime");
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+};
+
+const getCurrentUserUpcomingBreaks = async (user, query) => {
+  let { pageSize = 10, pageNumber = 1 } = query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.equalTo("userInfo", currentUser);
+  liveBreakQuery.equalTo("isLive", false);
+  liveBreakQuery.doesNotExist("startTime");
+  liveBreakQuery.greaterThan(
+    "scheduledDateTime",
+    new Date(Date.now() - 600000)
+  );
+  liveBreakQuery.ascending("scheduledDateTime");
+  liveBreakQuery.select(`${liveBreakPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+};
+
+const getCurrentUserPastBreaks = async (user, query) => {
+  let { pageSize = 10, pageNumber = 1 } = query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.equalTo("userInfo", currentUser);
+  liveBreakQuery.equalTo("isLive", false);
+  liveBreakQuery.exist("startTime");
+  liveBreakQuery.descending("scheduledDateTime");
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+};
+
 module.exports = {
   createLiveBreak,
   updateBreakInfo,
@@ -441,4 +468,8 @@ module.exports = {
   stopLiveStream,
   queryTeams,
   getDivisionsNames,
+  getGeneralLiveBreaks,
+  getGeneralUpcomingBreaks,
+  getCurrentUserUpcomingBreaks,
+  getCurrentUserPastBreaks,
 };

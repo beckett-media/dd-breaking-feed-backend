@@ -135,6 +135,36 @@ const getPurchasedSlotsForLiveBreakPublic = catchAsync(async (req, res) => {
   );
 });
 
+const getGeneralLiveBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getGeneralLiveBreaks(
+    req.user,
+    req.query
+  );
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+});
+
+const getGeneralUpcomingBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getGeneralUpcomingBreaks(
+    req.user,
+    req.query
+  );
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+});
+
+const getCurrentUserUpcomingBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse =
+    await liveBreakService.getCurrentUserUpcomingBreaks(req.user, req.query);
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+});
+
+const getCurrentUserPastBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getCurrentUserPastBreaks(
+    req.user,
+    req.query
+  );
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -149,4 +179,8 @@ module.exports = {
   queryTeams,
   getDivisionsNames,
   getPurchasedSlotsForLiveBreakPublic,
+  getGeneralLiveBreaks,
+  getGeneralUpcomingBreaks,
+  getCurrentUserUpcomingBreaks,
+  getCurrentUserPastBreaks,
 };
