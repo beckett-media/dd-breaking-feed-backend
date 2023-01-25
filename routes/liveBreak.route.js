@@ -130,7 +130,7 @@ module.exports = router;
 /**
  * @swagger
  * tags:
- *   name: Live Break Api
+ *   name: Breaks APIs
  *   description: Api to create, update, delete, get break info (categories, sub-categories, breakType)
  */
 
@@ -138,8 +138,8 @@ module.exports = router;
  * @swagger
  * /live-break/create:
  *   post:
- *     summary: Create Live Break
- *     tags: [Live Break Api]
+ *     summary: Create Break
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -190,8 +190,8 @@ module.exports = router;
  * @swagger
  * /live-break/update/{id}:
  *   patch:
- *     summary: Update Live Break
- *     tags: [Live Break Api]
+ *     summary: Update Break
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -247,8 +247,8 @@ module.exports = router;
  * @swagger
  * /live-break/delete/{id}:
  *   delete:
- *     summary: Delete Live Break
- *     tags: [Live Break Api]
+ *     summary: Delete Break
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -272,7 +272,7 @@ module.exports = router;
  * /live-break/info/:
  *   get:
  *     summary: Get all categories with breakType
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  */
@@ -282,7 +282,7 @@ module.exports = router;
  * /live-break/info-sub-cat/:
  *   post:
  *     summary: Get Break Sub Categories by Category
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -305,7 +305,7 @@ module.exports = router;
  * /live-break/start/{id}:
  *   get:
  *     summary: Start Break by Id
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -329,7 +329,7 @@ module.exports = router;
  * /live-break/{id}:
  *   get:
  *     summary: Get Break by Id
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -353,7 +353,7 @@ module.exports = router;
  * /live-break/stop/{id}:
  *   patch:
  *     summary: Stop Live Break By Id
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -377,7 +377,7 @@ module.exports = router;
  * /live-break:
  *   get:
  *     summary: Get all Breaks with filters
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -385,7 +385,7 @@ module.exports = router;
  *         name: pageSize
  *         schema:
  *           type: number
- *         description: page size will be the number of live breaks you want in one request
+ *         description: page size will be the number of breaks you want in one request
  *       - in: query
  *         name: pageNumber
  *         schema:
@@ -433,7 +433,7 @@ module.exports = router;
  * /live-break/current-user:
  *   get:
  *     summary: Get Current User Breaks
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -493,7 +493,7 @@ module.exports = router;
  * /divisions:
  *   get:
  *     summary: Get the names of divisions and can filter using name string
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -530,7 +530,7 @@ module.exports = router;
  * /teams:
  *   get:
  *     summary: Get the teams and filter them teamName
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -564,8 +564,8 @@ module.exports = router;
  * @swagger
  * /purchased-slots:
  *   get:
- *     summary: Get Purchased Slots for Live Break for public, it will just return username and user profile pic and slots info
- *     tags: [Live Break Api]
+ *     summary: Get Purchased Slots for a Break, for public use, it will just return username and user profile pic and slots info
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -595,7 +595,7 @@ module.exports = router;
  * /live-breaks/general-live-breaks:
  *   get:
  *     summary: Get general live breaks
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -620,7 +620,7 @@ module.exports = router;
  * /live-breaks/general-upcoming-breaks:
  *   get:
  *     summary: Get general upcoming breaks
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -645,7 +645,7 @@ module.exports = router;
  * /current-user-past-breaks:
  *   get:
  *     summary: Get current user's past breaks
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     parameters:
  *       - name: pageSize
  *         in: query
@@ -667,7 +667,7 @@ module.exports = router;
  * /current-user-upcoming-breaks:
  *   get:
  *     summary: Get current user's upcoming breaks
- *     tags: [Live Break Api]
+ *     tags: [Breaks APIs]
  *     parameters:
  *       - name: pageSize
  *         description: Number of results per page
