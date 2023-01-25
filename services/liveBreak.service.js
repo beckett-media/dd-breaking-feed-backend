@@ -445,7 +445,7 @@ const getCurrentUserPastBreaks = async (user, query) => {
   currentUser.id = user.id;
   liveBreakQuery.equalTo("userInfo", currentUser);
   liveBreakQuery.equalTo("isLive", false);
-  liveBreakQuery.exist("startTime");
+  liveBreakQuery.exists("startTime");
   liveBreakQuery.descending("scheduledDateTime");
   liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
