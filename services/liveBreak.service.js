@@ -30,7 +30,25 @@ async function getLiveBreakById(objectId) {
 }
 
 async function createLiveBreak(user, payload) {
-  //Creating a live break also creates a channel
+  // verfiy that scheduledDateTime should be 5 minutes greater than current time and consider time zone
+  const scheduledDateTime = new Date(payload.scheduledDateTime);
+  const currentTime = new Date();
+  const diff = diffMinutes(currentTime, scheduledDateTime);
+  if (diff < 5) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Scheduled date time should be 5 minutes greater than current time"
+    );
+  }
+
+  // not greater than 2 weeks
+  if (diff > 20160) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Scheduled date time should be less than 2 weeks"
+    );
+  }
+
   try {
     if (!verifyCategoryWithBreakType(payload.category, payload.breakType)) {
       throw new ApiError(
@@ -55,8 +73,6 @@ async function createLiveBreak(user, payload) {
           isLive: false,
           soldItems: 0,
           addedItems: 0,
-          startTime: null,
-          stopTime: null,
         },
         { useMasterKey: true }
       );
@@ -96,6 +112,25 @@ async function updateBreakInfo(payload, LiveBreak) {
 }
 
 async function updateLiveBreak(user, liveBreakId, payload) {
+  // verfiy that scheduledDateTime should be 5 minutes greater than current time and consider time zone
+  const scheduledDateTime = new Date(payload.scheduledDateTime);
+  const currentTime = new Date();
+  const diff = diffMinutes(currentTime, scheduledDateTime);
+  if (diff < 5) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Scheduled date time should be 5 minutes greater than current time"
+    );
+  }
+
+  // not greater than 2 weeks
+  if (diff > 20160) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Scheduled date time should be less than 2 weeks"
+    );
+  }
+
   if (!verifyCategoryWithBreakType(payload.category, payload.breakType)) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -447,8 +482,24 @@ const getCurrentUserPastBreaks = async (user, query) => {
   liveBreakQuery.equalTo("isLive", false);
   liveBreakQuery.exists("startTime");
   liveBreakQuery.descending("scheduledDateTime");
-  liveBreakQuery.include("userInfo");
-  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+  liveBreakQuery.select(`${liveBreakPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+};
+
+const getCurrentUserMissedBreaks = async (user, query) => {
+  let { pageSize = 10, pageNumber = 1 } = query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.equalTo("userInfo", currentUser);
+  liveBreakQuery.equalTo("isLive", false);
+  liveBreakQuery.doesNotExist("startTime");
+  liveBreakQuery.descending("scheduledDateTime");
+  liveBreakQuery.select(`${liveBreakPublicFields}`);
 
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -472,4 +523,5 @@ module.exports = {
   getGeneralUpcomingBreaks,
   getCurrentUserUpcomingBreaks,
   getCurrentUserPastBreaks,
+  getCurrentUserMissedBreaks,
 };

@@ -101,6 +101,12 @@ router.get(
   auth,
   liveBreakController.getCurrentUserUpcomingBreaks
 );
+router.get(
+  "/current-user-missed-breaks",
+  validate(liveBreakValidation.genericPagination),
+  auth,
+  liveBreakController.getCurrentUserMissedBreaks
+);
 
 //// end of routes for user to get his breaks list
 
@@ -683,4 +689,27 @@ module.exports = router;
  *     responses:
  *       200:
  *         description: Successfully retrieved current user upcoming breaks
+ */
+
+/**
+ * @swagger
+ * /current-user-missed-breaks:
+ *   get:
+ *     summary: Get current user's missed breaks
+ *     tags: [Breaks APIs]
+ *     parameters:
+ *       - name: pageSize
+ *         description: Number of results per page
+ *         in: query
+ *         type: integer
+ *         maximum: 25
+ *       - name: pageNumber
+ *         description: Page number
+ *         in: query
+ *         type: integer
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved current user missed breaks
  */

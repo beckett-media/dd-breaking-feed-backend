@@ -6,14 +6,7 @@ const {
 const { parseObjectId, mongoObjectId } = require("./custom.validation");
 
 const liveBreakScheema = {
-  scheduledDateTime: Joi.date()
-    .format("yyyy-MM-dd'T'HH:mm:ssZ")
-    .iso()
-    .greater(new Date().setMinutes(new Date().getMinutes() + 5))
-    .message("Date and time must be at least 5 minutes in the future.")
-    .less(new Date().setDate(new Date().getDate() + 2 * 7))
-    .message("Date and time must be within 5 minutes and 2 weeks from now.")
-    .required(),
+  scheduledDateTime: Joi.string().isoDate().required(),
   title: Joi.string().min(7).max(50).required(),
   category: Joi.string()
     .required()

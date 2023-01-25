@@ -165,6 +165,14 @@ const getCurrentUserPastBreaks = catchAsync(async (req, res) => {
   res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
 });
 
+const getCurrentUserMissedBreaks = catchAsync(async (req, res) => {
+  const liveBreaksResponse = await liveBreakService.getCurrentUserMissedBreaks(
+    req.user,
+    req.query
+  );
+  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+});
+
 module.exports = {
   createLiveBreak,
   updateLiveBreak,
@@ -183,4 +191,5 @@ module.exports = {
   getGeneralUpcomingBreaks,
   getCurrentUserUpcomingBreaks,
   getCurrentUserPastBreaks,
+  getCurrentUserMissedBreaks,
 };

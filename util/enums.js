@@ -62,7 +62,7 @@ const brainTreeErrorMessages = {
 };
 
 const liveBreakPublicFields =
-  "scheduledDateTime,title,category,breakType,description,isBuyIn,playbackUrl,streamKey,ingestServer,arn,isLive,soldItems,addedItems,createdAt,updatedAt";
+  "scheduledDateTime,title,category,breakType,description,isBuyIn,playbackUrl,streamKey,ingestServer,arn,isLive,soldItems,addedItems,createdAt,updatedAt,startTime,stopTime";
 const saleItemLiveBreakPublicFields =
   "liveBreak.scheduledDateTime,liveBreak.title,liveBreak.category,liveBreak.breakType,liveBreak.description,liveBreak.isBuyIn,liveBreak.playbackUrl,liveBreak.streamKey,liveBreak.ingestServer,liveBreak.arn,liveBreak.isLive,liveBreak.soldItems,liveBreak.addedItems,liveBreak.createdAt,liveBreak.updatedAt";
 const userPublicFields =
