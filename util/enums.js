@@ -73,6 +73,8 @@ const teamPublicFields =
   "longTeamName,teamName,fullTeamName,logoImage,category,division,updatedAt,createdAt";
 const saleItemTeamPublicFields =
   "team.longTeamName,team.teamName,team.fullTeamName,team.logoImage,team.category,team.division,team.updatedAt,team.createdAt";
+const saleItemDivisionPublicFields =
+  "division.name,division.lowerCasedName,division.updatedAt,division.createdAt";
 const chatPublicFields =
   "message,messageType,profilePicture,username,createdAt,userId";
 
@@ -89,4 +91,5 @@ module.exports = {
   teamPublicFields,
   saleItemTeamPublicFields,
   chatPublicFields,
+  saleItemDivisionPublicFields,
 };

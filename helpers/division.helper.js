@@ -1,4 +1,6 @@
 const Parse = require("parse/node").Parse;
+const httpStatus = require("http-status");
+const ApiError = require("../util/ApiError");
 
 const getDivisionById = async (id) => {
   try {
@@ -6,7 +8,7 @@ const getDivisionById = async (id) => {
     return division;
   } catch (error) {
     if (error.code === 101) {
-      throw new Error(httpStatus.NOT_FOUND, "Divison not found");
+      throw new ApiError(httpStatus.NOT_FOUND, "Division not found");
     }
     throw error;
   }

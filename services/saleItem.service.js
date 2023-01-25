@@ -14,6 +14,7 @@ const {
   saleItemLiveBreakPublicFields,
   userPublicFields,
   saleItemTeamPublicFields,
+  saleItemDivisionPublicFields,
 } = require("../util/enums");
 
 async function createSaleItem(user, payload) {
@@ -21,7 +22,11 @@ async function createSaleItem(user, payload) {
   delete payload.liveBreakId;
   const userRef = new User();
   const teamRef = new Teams();
+  const teamId = payload.teamId;
+  delete payload.teamId;
   const divisionRef = new Divisions();
+  const divisionId = payload.divisionId;
+  delete payload.divisionId;
   let teamOrDivision;
 
   userRef.id = user._id;
@@ -48,7 +53,7 @@ async function createSaleItem(user, payload) {
     liveBreak.get("breakType") === BreakTypesEnums.DivisionBreak
   ) {
     // you must send teamId or divisionId if the category is team or division
-    if (!payload.teamId && !payload.divisionId) {
+    if (!teamId && !divisionId) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         "You must send teamId or divisionId if the category is team or division"
@@ -56,20 +61,19 @@ async function createSaleItem(user, payload) {
     }
   }
 
-  if (payload.teamId) {
+  if (teamId) {
     //you can only send teamId if live_break type is team
     if (liveBreak.get("breakType") !== BreakTypesEnums.TeamBreak) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
-        `You can only send teamId if live_break type is ${BreakTypesEnums.DivisionBreak}.`
+        `You can only send teamId if live_break type is ${BreakTypesEnums.TeamBreak}.`
       );
     }
 
-    teamOrDivision = await getTeamById(payload.teamId);
-    teamRef.id = payload.teamId;
-    delete payload.teamId;
+    teamOrDivision = await getTeamById(teamId);
+    teamRef.id = teamId;
   }
-  if (payload.divisionId) {
+  if (divisionId) {
     //you can only send divisionId if live_break type is division
     if (liveBreak.get("breakType") !== BreakTypesEnums.DivisionBreak) {
       throw new ApiError(
@@ -78,9 +82,8 @@ async function createSaleItem(user, payload) {
       );
     }
 
-    teamOrDivision = await getDivisionById(payload.divisionId);
-    divisionRef.id = payload.divisionId;
-    delete payload.divisionId;
+    teamOrDivision = await getDivisionById(divisionId);
+    divisionRef.id = divisionId;
   }
 
   try {
@@ -90,8 +93,12 @@ async function createSaleItem(user, payload) {
     const saleItemsPromises = [];
     for (let i = 0; i < quantity; i++) {
       let saleItem = new SaleItem();
-      if (payload.teamId) saleItem.set("team", teamRef);
-      if (payload.divisionId) saleItem.set("division", divisionRef);
+      if (teamId) {
+        saleItem.set("team", teamRef);
+      }
+      if (divisionId) {
+        saleItem.set("division", divisionRef);
+      }
 
       saleItemsPromises.push(
         saleItem.save(
@@ -270,7 +277,7 @@ async function getSaleItemApiCall(objectId) {
   query.include("team");
   query.include("division");
   query.select(
-    `${saleItemPublicFields},${saleItemLiveBreakPublicFields},${userPublicFields}, ${saleItemTeamPublicFields}, `
+    `${saleItemPublicFields},${saleItemLiveBreakPublicFields},${userPublicFields}, ${saleItemTeamPublicFields}, ${saleItemDivisionPublicFields}`
   );
   try {
     const saleItem = await query.get(objectId, { useMasterKey: true });

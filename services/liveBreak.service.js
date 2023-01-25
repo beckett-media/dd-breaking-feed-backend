@@ -215,6 +215,68 @@ async function getLiveBreaks(query) {
     .find({ useMasterKey: true });
 }
 
+async function getUpcomingBreaks(user, query) {
+  let {
+    userId,
+    breakType,
+    category,
+    pageSize = 10,
+    pageNumber = 1,
+    sortBy,
+  } = query;
+  let liveBreakQuery = new Parse.Query("LiveBreak");
+
+  // filter out the current user's live breaks
+  let currentUser = new User();
+  currentUser.id = user.id;
+  liveBreakQuery.notEqualTo("userInfo", currentUser);
+
+  // you can not get your own breaks using this endpoint
+  if (userId === user.id) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "You can not get your own breaks using this endpoint"
+    );
+  }
+
+  if (userId) {
+    let userPointer = new User();
+    userPointer.id = userId;
+    liveBreakQuery.equalTo("userInfo", userPointer);
+  }
+  if (breakType) {
+    liveBreakQuery.equalTo("breakType", breakType);
+  }
+  if (category) {
+    liveBreakQuery.equalTo("category", category);
+  }
+
+  liveBreakQuery.greaterThan("scheduledDateTime", new Date());
+  liveBreakQuery.equalTo("isLive", false);
+  liveBreakQuery.exists("scheduledDateTime");
+  liveBreakQuery.doesNotExist("actualDateTime");
+
+  if (sortBy) {
+    sortBy.split(",").forEach((sortOption) => {
+      const [key, order] = sortOption.split(":");
+      if (order.toLowerCase().trim() === "desc") {
+        liveBreakQuery.descending(key);
+      }
+      if (order.toLowerCase().trim() === "asc") {
+        liveBreakQuery.ascending(key);
+      }
+    });
+  }
+
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+
+  return liveBreakQuery
+    .skip((pageNumber - 1) * Number(pageSize))
+    .limit(Number(pageSize))
+    .find({ useMasterKey: true });
+}
+
 async function getLiveBreakCurrentUser(user, query) {
   let liveBreakQuery = new Parse.Query("LiveBreak");
   let {

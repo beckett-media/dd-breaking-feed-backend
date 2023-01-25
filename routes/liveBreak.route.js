@@ -101,7 +101,7 @@ module.exports = router;
  * @swagger
  * tags:
  *   name: Live Break Api
- *   description: Api to create, update, delete, get live break info (categories, sub-categories, breakType)
+ *   description: Api to create, update, delete, get break info (categories, sub-categories, breakType)
  */
 
 /**
@@ -251,7 +251,7 @@ module.exports = router;
  * @swagger
  * /live-break/info-sub-cat/:
  *   post:
- *     summary: Get Live Break Sub Categories by Category
+ *     summary: Get Break Sub Categories by Category
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -274,7 +274,7 @@ module.exports = router;
  * @swagger
  * /live-break/start/{id}:
  *   get:
- *     summary: Start Live Break by Id
+ *     summary: Start Break by Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -298,7 +298,7 @@ module.exports = router;
  * @swagger
  * /live-break/{id}:
  *   get:
- *     summary: Get Live Break by Id
+ *     summary: Get Break by Id
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -346,7 +346,7 @@ module.exports = router;
  * @swagger
  * /live-break:
  *   get:
- *     summary: Get all Live Breaks with filters
+ *     summary: Get all Breaks with filters
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
@@ -402,7 +402,7 @@ module.exports = router;
  * @swagger
  * /live-break/current-user:
  *   get:
- *     summary: Get Current User Live Breaks
+ *     summary: Get Current User Breaks
  *     tags: [Live Break Api]
  *     security:
  *       - bearerAuth: []
