@@ -67,6 +67,7 @@ const getPurchasedItems = catchAsync(async (req, res) => {
           itemName: 1,
           price: 1,
           image: 1,
+          itemCategory: 1,
         },
       },
     }
@@ -107,6 +108,7 @@ const getSellerSoldItems = catchAsync(async (req, res) => {
           itemName: 1,
           price: 1,
           image: 1,
+          itemCategory: 1,
         },
       },
     }

@@ -54,6 +54,14 @@ const getBuyerTransactionDetails = async (id, userId) => {
           cardType: 1,
           last4: 1,
         },
+        address: {
+          streetAddress: 1,
+          streetAddress2: 1,
+          city: 1,
+          state: 1,
+          zipcode: 1,
+          country: 1,
+        },
       },
     }
   );
@@ -86,15 +94,20 @@ const getSellerTransactionDetails = async (id, userId) => {
           image: 1,
         },
         buyer: {
-          firstName: 1,
-          lastName: 1,
-          email: 1,
           username: 1,
         },
         liveBreak: {
           title: 1,
           description: 1,
           image: 1,
+        },
+        address: {
+          streetAddress: 1,
+          streetAddress2: 1,
+          city: 1,
+          state: 1,
+          zipcode: 1,
+          country: 1,
         },
       },
     }
