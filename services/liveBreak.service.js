@@ -56,7 +56,7 @@ async function createLiveBreak(user, payload) {
           soldItems: 0,
           addedItems: 0,
           startTime: null,
-          endTime: null,
+          stopTime: null,
         },
         { useMasterKey: true }
       );
