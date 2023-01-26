@@ -61,6 +61,26 @@ const biggestSellingSocialPlatformScheema = new mongoose.Schema({
   _id: false,
 });
 
+const bankAccountSeller = new mongoose.Schema({
+  _id: false,
+  accountHolderName: {
+    type: String,
+    required: true,
+  },
+  accountNumber: {
+    type: String,
+    required: true,
+  },
+  routingNumber: {
+    type: String,
+    required: true,
+  },
+  accountType: {
+    type: String,
+    required: true,
+  },
+});
+
 const breakingFeedSellerAdditionalInfo = new mongoose.Schema({
   biggestSellingSocialPlatform: biggestSellingSocialPlatformScheema,
   biggestSellingPlatform: {
@@ -116,6 +136,7 @@ const breakingSellerSchema = new mongoose.Schema({
   returnAddress: breakingFeedSellerAddressScheema,
   idVerifications: [breakingFeedVerificationScheema],
   additionalInfo: breakingFeedSellerAdditionalInfo,
+  bankAccount: bankAccountSeller,
 });
 
 const userMobileSchema = new mongoose.Schema({
