@@ -51,7 +51,7 @@ const addAdditionalInfo = {
       link: Joi.string().allow("").min(1).max(255),
     }),
     biggestSellingPlatform: Joi.string().allow("").min(1).max(50),
-    lastNintyDaysSale: Joi.string().allow(""),
+    lastNintyDaysSale: Joi.string().allow("").min(1).max(50),
     extraInfo: Joi.string().allow("").min(1).max(1000),
     howDidYouHearAboutUs: Joi.string().min(1).max(100).allow(""),
   }),
