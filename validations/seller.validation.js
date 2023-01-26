@@ -40,14 +40,18 @@ const addAdditionalInfo = {
       .required(),
     estimatedInventoryValue: Joi.string().required().max(50),
     einNumber: Joi.string().allow("").min(1).max(250),
-    inventoryPhotoVideoUrl: Joi.string().required().min(1).max(350),
+    inventoryPhotoVideoUrl: Joi.string()
+      .required()
+      .custom(s3PhotoOrVideoFileCheck)
+      .min(1)
+      .max(350),
     whenGoLive: Joi.string().required().min(1).max(100),
     biggestSellingSocialPlatform: Joi.object({
       type: Joi.string().allow("").min(1).max(50),
       link: Joi.string().allow("").min(1).max(255),
     }),
     biggestSellingPlatform: Joi.string().allow("").min(1).max(50),
-    lastNintyDaysSale: Joi.string().custom(s3PhotoOrVideoFileCheck).allow(""),
+    lastNintyDaysSale: Joi.string().allow(""),
     extraInfo: Joi.string().allow("").min(1).max(1000),
     howDidYouHearAboutUs: Joi.string().min(1).max(100).allow(""),
   }),
