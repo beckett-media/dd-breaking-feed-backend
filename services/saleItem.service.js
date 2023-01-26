@@ -118,9 +118,9 @@ async function createSaleItem(user, payload) {
 
     items = items.map((item) => {
       let itemObj = item.toJSON();
-      if (teamOrDivision.className === "Team") {
+      if (teamOrDivision?.className === "Team") {
         itemObj.team = teamOrDivision.toJSON();
-      } else if (teamOrDivision.className === "Division") {
+      } else if (teamOrDivision?.className === "Division") {
         itemObj.division = teamOrDivision.toJSON();
       }
       return itemObj;

@@ -503,7 +503,8 @@ const getCurrentUserUpcomingBreaks = async (user, query) => {
     new Date(Date.now() - 600000)
   );
   liveBreakQuery.ascending("scheduledDateTime");
-  liveBreakQuery.select(`${liveBreakPublicFields}`);
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -520,7 +521,8 @@ const getCurrentUserPastBreaks = async (user, query) => {
   liveBreakQuery.equalTo("isLive", false);
   liveBreakQuery.exists("startTime");
   liveBreakQuery.descending("scheduledDateTime");
-  liveBreakQuery.select(`${liveBreakPublicFields}`);
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
@@ -537,7 +539,8 @@ const getCurrentUserMissedBreaks = async (user, query) => {
   liveBreakQuery.equalTo("isLive", false);
   liveBreakQuery.doesNotExist("startTime");
   liveBreakQuery.descending("scheduledDateTime");
-  liveBreakQuery.select(`${liveBreakPublicFields}`);
+  liveBreakQuery.include("userInfo");
+  liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
 
   return liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
