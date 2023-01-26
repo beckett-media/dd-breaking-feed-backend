@@ -12,6 +12,8 @@ const {
 } = require("./helper");
 const { LiveBreak, Divisions, User } = require("../classes");
 const { liveBreakPublicFields, userPublicFields } = require("../util/enums");
+const deleteStreamKey = require("./deleteStreamKey");
+const deleteChannel = require("./deleteChannel");
 
 Parse.useMasterKey = true;
 
@@ -88,20 +90,18 @@ async function createLiveBreak(user, payload) {
   }
 }
 
-async function updateBreakInfo(payload, LiveBreak) {
+async function updateBreakInfo(payload) {
   const { type = "", arn = "" } = payload;
   if (type === "start" || type === "end") {
     const query = new Parse.Query("LiveBreak");
     query.equalTo("arn", arn);
     const queryResult = await query.find({ useMasterKey: true });
-    const liveBreak =
-      queryResult && queryResult[0] ? queryResult[0].toJSON() : {};
-    const { objectId = "" } = liveBreak;
-    if (objectId) {
+
+    if (queryResult[0]) {
       const result =
         type === "start"
-          ? await startLiveBreak({ liveBreakId: objectId }, LiveBreak)
-          : await stopLiveStream(objectId);
+          ? await startLiveBreakAwsWebHook(queryResult[0])
+          : await stopLiveStreamAwsWebHook(queryResult[0]);
       return result;
     } else {
       return getErrorObject("No Live Break Found");
@@ -360,6 +360,31 @@ async function stopLiveStream(liveBreakId, user) {
   }
 }
 
+async function stopLiveStreamAwsWebHook(liveBreak) {
+  let arn = liveBreak.get("arn");
+  const stopTime = new Date();
+  const params = {
+    channelArn: arn,
+  };
+  const command = new StopStreamCommand(params);
+  const client = new IvsClient({ region: "us-east-1" });
+  try {
+    const data = await client.send(command);
+  } catch (e) {
+    if (e.name !== "ChannelNotBroadcasting") {
+      throw new ApiError(httpStatus.BAD_REQUEST, e.message);
+    }
+  }
+  //delete stream key from channel
+  // await deleteStreamKey(arn);
+  // await deleteChannel(arn);
+
+  //turn off stream in database
+  liveBreak.set("isLive", false);
+  liveBreak.set("stopTime", stopTime);
+  return liveBreak.save({}, { useMasterKey: true });
+}
+
 async function startLiveBreak(liveBreakId, user) {
   let nowDate = new Date();
   let liveBreak = await getLiveBreakById(liveBreakId);
@@ -378,6 +403,16 @@ async function startLiveBreak(liveBreakId, user) {
     { useMasterKey: true }
   );
   return getLiveBreakById(liveBreak.id);
+}
+
+async function startLiveBreakAwsWebHook(liveBreak) {
+  return liveBreak.save(
+    {
+      isLive: true,
+      startTime: new Date(),
+    },
+    { useMasterKey: true }
+  );
 }
 
 const queryTeams = async (query) => {

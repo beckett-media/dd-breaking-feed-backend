@@ -82,12 +82,9 @@ app.post("/api", async function (req, res, next) {
         sendResponse(response, res);
         break;
       case "aws_webhook":
-        const updateBreak = await updateBreakInfo(
-          clientPayload,
-          Parse,
-          LiveBreak
-        );
+        const updateBreak = await updateBreakInfo(clientPayload);
         sendResponse(updateBreak, res);
+        break;
       case "payment":
         const paymentRes = await checkPayment(clientPayload, Parse);
         sendResponse(paymentRes, res);
