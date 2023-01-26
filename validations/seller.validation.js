@@ -2,14 +2,18 @@ const Joi = require("joi").extend(require("@joi/date"));
 Joi.objectId = require("joi-objectid")(Joi);
 const { stringConstants } = require("../util/constants");
 const dayjs = require("dayjs");
+const {
+  s3PhotoOrVideoFileCheck,
+  s3ImageFileCheck,
+} = require("./custom.validation");
 
 const sellerVerification = {
   body: Joi.object({
     verificationType: Joi.string()
       .valid(...Object.values(stringConstants.buyerVerificationType))
       .required(),
-    frontOfID: Joi.string().required(),
-    backOfID: Joi.string().required(),
+    frontOfID: Joi.string().custom(s3ImageFileCheck).required(),
+    backOfID: Joi.string().custom(s3ImageFileCheck).required(),
   }),
 };
 
@@ -43,7 +47,7 @@ const addAdditionalInfo = {
       link: Joi.string().allow("").min(1).max(255),
     }),
     biggestSellingPlatform: Joi.string().allow("").min(1).max(50),
-    lastNintyDaysSale: Joi.string().allow("").min(1).max(50),
+    lastNintyDaysSale: Joi.string().custom(s3PhotoOrVideoFileCheck).allow(""),
     extraInfo: Joi.string().allow("").min(1).max(1000),
     howDidYouHearAboutUs: Joi.string().min(1).max(100).allow(""),
   }),

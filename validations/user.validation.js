@@ -1,6 +1,7 @@
 const Joi = require("joi").extend(require("@joi/date"));
 Joi.objectId = require("joi-objectid")(Joi);
 const { stringConstants } = require("../util/constants");
+const { s3ImageFileCheck } = require("./custom.validation");
 
 const joiUserSchema = {
   username: Joi.string()
@@ -31,7 +32,7 @@ const joiUserSchema = {
     .pattern(/^[a-zA-Z ]*$/)
     .message("Only alphabets and spaces are allowed in first name")
     .max(255),
-  profilePicture: Joi.string().allow(null).allow(""),
+  profilePicture: Joi.string().custom(s3ImageFileCheck).required(),
   gender: Joi.string()
     .allow(null)
     .allow("")

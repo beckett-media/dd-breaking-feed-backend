@@ -50,11 +50,6 @@ const updateUser = async (user, updateBody) => {
     }
   }
 
-  //profile pic url is not changeable once set
-  if (user.profilePicture) {
-    delete updateBody.profilePicture;
-  }
-
   Object.assign(user, updateBody);
   await user.save();
 

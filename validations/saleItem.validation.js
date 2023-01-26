@@ -1,6 +1,7 @@
 const { getAllSubCategories } = require("../util/enums");
 
 const Joi = require("joi").extend(require("@joi/date"));
+const { s3ImageFileCheck } = require("./custom.validation");
 
 const createSaleItem = {
   body: Joi.object().keys({
@@ -14,7 +15,7 @@ const createSaleItem = {
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
     quantity: Joi.number().integer().required(),
-    image: Joi.string().allow(""),
+    image: Joi.string().custom(s3ImageFileCheck).allow(""),
   }),
 };
 
@@ -31,7 +32,7 @@ const updateSaleItem = {
     itemName: Joi.string().required(),
     description: Joi.string().required(),
     price: Joi.number().min(1).required(),
-    image: Joi.string().allow(""),
+    image: Joi.string().custom(s3ImageFileCheck).allow(""),
   }),
 };
 
@@ -52,6 +53,7 @@ const getSaleItems = {
     liveBreakId: Joi.string().required(),
     pageSize: Joi.number(),
     pageNumber: Joi.number(),
+    showAvailableToBuy: Joi.boolean(),
     sortBy: Joi.string().allow(""),
   }),
 };

@@ -222,11 +222,20 @@ async function updateSaleItem(user, saleItemId, payload) {
 }
 
 async function getBreakSaleItems(payload) {
-  let { pageSize = 1, pageNumber = 1, liveBreakId, sortBy } = payload;
+  let {
+    pageSize = 1,
+    pageNumber = 1,
+    liveBreakId,
+    sortBy,
+    showAvailableToBuy,
+  } = payload;
   let liveBreak = new LiveBreak();
   liveBreak.id = liveBreakId;
   let query = new Parse.Query("SaleItem");
   query.equalTo("liveBreak", liveBreak);
+  if (showAvailableToBuy) {
+    query.equalTo("sold", false);
+  }
   query.include(["team", "division"]);
   query.skip((pageNumber - 1) * Number(pageSize)).limit(Number(pageSize));
 

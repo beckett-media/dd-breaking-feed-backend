@@ -3,7 +3,11 @@ const {
   BreakTypesEnums,
   LiveBreakCategoriesAndSubCategories,
 } = require("../util/enums");
-const { parseObjectId, mongoObjectId } = require("./custom.validation");
+const {
+  parseObjectId,
+  mongoObjectId,
+  s3ImageFileCheck,
+} = require("./custom.validation");
 
 const liveBreakScheema = {
   scheduledDateTime: Joi.string().isoDate().required(),
@@ -14,6 +18,7 @@ const liveBreakScheema = {
   breakType: Joi.string().valid(...Object.values(BreakTypesEnums)),
   description: Joi.string().required(),
   isBuyIn: Joi.boolean().required(),
+  image: Joi.string().custom(s3ImageFileCheck).allow(""),
 };
 
 const createLiveBreak = {
@@ -25,6 +30,7 @@ const createLiveBreak = {
       "breakType",
       "description",
       "isBuyIn",
+      "image",
     ],
     (schema) => schema
   ),
@@ -42,6 +48,7 @@ const updateLiveBreak = {
       "breakType",
       "description",
       "isBuyIn",
+      "image",
     ],
     (schema) => schema
   ),

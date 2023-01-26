@@ -218,35 +218,36 @@ module.exports = router;
  */
 
 /**
- *
  * @swagger
- * /sale-item:
+ * /sale-item/:
  *   get:
- *     summary: Get Sale Items for a Live Break
+ *     summary: Retrieve sale items
+ *     description: Retrieve sale items
  *     tags: [Sale Item Api]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: liveBreakId
- *         schema:
- *           type: boolean
- *         description: it will be liveBreakId
+ *         description: The id of the break
+ *         type: string
+ *         required: true
  *       - in: query
  *         name: pageSize
- *         schema:
- *           type: number
- *         description: page size will be the number of saleitems you want in one request
+ *         description: The number of items per page
+ *         type: integer
  *       - in: query
  *         name: pageNumber
- *         schema:
- *           type: number
- *         description: pageNumber is for pagination, which page you want to get
- *         example: ?liveBreakId=cLkYnlTcZJ&pageSize=10&pageNumber=1
+ *         description: The page number
+ *         type: integer
+ *       - in: query
+ *         name: showAvailableToBuy
+ *         description: Show only items that are available to buy
+ *         type: boolean
  *       - in: query
  *         name: sortBy
- *         schema:
- *           type: string
- *         example: "createdAt:desc"
- *         description: sortBy is for sorting, which fields you want to sort by ascending or descending
+ *         description: Sort the items by a specific field
+ *         type: string
+ *         enum: [field1, field2]
+ *     responses:
+ *       200:
+ *         description: An array of sale items
  */
