@@ -13,13 +13,9 @@ const parseObjectId = (value, helpers) => {
 };
 
 const s3ImageFileCheck = (value, helpers) => {
-  if (
-    !value.match(
-      /^(?:[a-z0-9][a-z0-9-_]*(?:\/[a-z0-9][a-z0-9-_]*)+)+\.(?:jpg|jpeg|png|gif)$/
-    )
-  ) {
+  if (!value.match(/^(?!\/)[^\s]+\/[^\s]+\.(jpg|jpeg|png|gif)$/)) {
     return helpers.message(
-      '"{{#label}}" must be a valid subfolder key and we only allow popular formats (jpg, jpeg, png, gif).'
+      '"{{#label}}" must be a valid key and we only allow popular formats (jpg, jpeg, png, gif).'
     );
   }
   return value;
@@ -27,25 +23,19 @@ const s3ImageFileCheck = (value, helpers) => {
 
 const s3PhotoOrVideoFileCheck = (value, helpers) => {
   if (
-    !value.match(
-      /^(?:[a-z0-9][a-z0-9-_]*(?:\/[a-z0-9][a-z0-9-_]*)+)+\.(?:jpg|jpeg|png|gif|mp4|avi|mkv|mov)$/
-    )
+    !value.match(/^(?!\/)[^\s]+\/[^\s]+\.(?:jpg|jpeg|png|gif|mp4|avi|mkv|mov)$/)
   ) {
     return helpers.message(
-      '"{{#label}}" must be a valid subfolder key and we only allow popular formats (jpg, jpeg, png, gif, mp4, avi, mkv, mov).'
+      '"{{#label}}" must be a valid key and we only allow popular formats (jpg, jpeg, png, gif, mp4, avi, mkv, mov).'
     );
   }
   return value;
 };
 
 const s3VideoFileCheck = (value, helpers) => {
-  if (
-    !value.match(
-      /^(?:[a-z0-9][a-z0-9-_]*(?:\/[a-z0-9][a-z0-9-_]*)+)+\.(?:mp4|avi|mkv|mov)$/
-    )
-  ) {
+  if (!value.match(/^(?!\/)[^\s]+\/[^\s]+\.(?:mp4|avi|mkv|mov)$/)) {
     return helpers.message(
-      '"{{#label}}" must be a valid subfolder key and allow popular formats (mp4, avi, mkv, mov).'
+      '"{{#label}}" must be a valid key and we only allow popular formats (mp4, avi, mkv, mov).'
     );
   }
   return value;
