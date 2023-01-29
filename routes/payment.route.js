@@ -188,6 +188,7 @@ module.exports = router;
  *               addressId: HqI8qGqXBR
  *               saleItemId: DdD3JtjsTU
  *               paymentMethodId: 63999fc6c2e1fa325ace5491
+ *               deviceData: "string"
  */
 
 /**
