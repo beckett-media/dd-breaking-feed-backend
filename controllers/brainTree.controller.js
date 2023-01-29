@@ -22,7 +22,7 @@ const getPaymentMethods = catchAsync(async (req, res) => {
   const filter = pick(req.query, ["default"]);
   const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
   const paymentMethods = await brainTreeService.queryPaymentMethods(
-    { user: req.user.id, default: filter.default },
+    { ...filter, user: req.user.id },
     {
       ...options,
       select: {
@@ -47,6 +47,7 @@ const getDefaultPaymentMethod = catchAsync(async (req, res) => {
     default: paymentMethod.default,
     createdAt: paymentMethod.createdAt,
     updatedAt: paymentMethod.updatedAt,
+    id: paymentMethod._id
   };
   res.json(getSuccessObject(paymentMethod));
 });
