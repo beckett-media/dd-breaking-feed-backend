@@ -181,6 +181,9 @@ module.exports = router;
  *               paymentMethodId:
  *                 type: string
  *                 description: this will be registered payment method Id
+ *               deviceData:
+ *                 type: string
+ *                 description: this will be device data for fraud detection. (for now it is optional)
  *             example:
  *               addressId: HqI8qGqXBR
  *               saleItemId: DdD3JtjsTU
