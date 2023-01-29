@@ -1,12 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middlewares/auth");
+const pick = require("lodash/pick");
 const appAuth = require("../middlewares/authenticateApp");
 
 const validate = require("../middlewares/validate");
 const {
   valAddress,
   valAddressUpdate,
+  valGetAddress,
 } = require("../validations/address.validation");
 
 const { Address } = require("../mongoose-models/address.model");
@@ -17,8 +19,13 @@ const { errorObjects } = require("../util/errorObjects");
 /**
  * Route to get all addresses by user
  */
-router.get("/", [appAuth, auth], async (req, res) => {
-  const addresses = await Address.find({ user: req.user._id });
+router.get("/", [appAuth, auth, validate(valGetAddress)], async (req, res) => {
+  const filter = pick(req.query, ["isDefaultAddress"]);
+  const options = pick(req.query, ["pageSize", "pageNumber"]);
+  const addresses = await Address.paginate(
+    { ...filter, user: req.user._id },
+    options
+  );
   return res.send(
     createResObject(true, addresses, stringConstants.FETCH_SUCESSFUL)
   );
@@ -203,50 +210,34 @@ module.exports = router;
 /**
  * @swagger
  * /address:
- *   get:
- *     summary: Get all addresses of current user
- *     tags: [Address]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Successful operation
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       _id:
- *                         type: string
- *                         format: ObjectId
- *                       firstName:
- *                         type: string
- *                       lastName:
- *                         type: string
- *                       streetAddress:
- *                         type: string
- *                       streetAddress2:
- *                         type: string
- *                       city:
- *                         type: string
- *                       state:
- *                         type: string
- *                       zipcode:
- *                         type: string
- *                       isDefaultAddress:
- *                         type: boolean
- *                       country:
- *                         type: string
- *                 message:
- *                   type: string
+ *  get:
+ *    description: Get the addresses
+ *    tags: [Address]
+ *    security:
+ *      - BearerAuth: []
+ *    parameters:
+ *      - in: query
+ *        name: pageNumber
+ *        description: Page number
+ *        schema:
+ *          type: number
+ *          minimum: 1
+ *          default: 1
+ *      - in: query
+ *        name: pageSize
+ *        description: Page size
+ *        schema:
+ *          type: number
+ *          minimum: 1
+ *          maximum: 25
+ *          default: 10
+ *      - in: query
+ *        name: isDefaultAddress
+ *        description: Filter the results by default address
+ *        schema:
+ *          type: boolean
  */
+
 
 /**
  * @swagger

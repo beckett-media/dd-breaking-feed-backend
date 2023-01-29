@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const { stringConstants } = require("../util/constants");
+const { paginate, toJSON } = require("./plugins");
 
 const addressSchema = new mongoose.Schema(
   {
@@ -48,6 +49,9 @@ const addressSchema = new mongoose.Schema(
   },
   { timestamps: true, toJSON: { getters: true } }
 );
+
+addressSchema.plugin(paginate);
+addressSchema.plugin(toJSON);
 
 const Address = mongoose.model(
   stringConstants.collectionNames.ADDRESS_COLLECTION,

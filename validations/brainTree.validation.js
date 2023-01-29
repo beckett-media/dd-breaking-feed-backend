@@ -22,6 +22,7 @@ const purchaseSaleItem = {
     saleItemId: Joi.string().required(),
     paymentMethodId: Joi.string().custom(mongoObjectId),
     addressId: Joi.string().custom(mongoObjectId),
+    deviceData: Joi.string(),
   }),
 };
 
@@ -30,6 +31,7 @@ const getPaymentMethods = {
     pageSize: Joi.number().integer().max(40),
     pageNumber: Joi.number().integer(),
     sortBy: Joi.string(),
+    default: Joi.string(),
   }),
 };
 

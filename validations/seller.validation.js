@@ -67,8 +67,8 @@ const sellerVerificationStatusChange = {
 const addSellerBankAccount = {
   body: Joi.object({
     accountHolderName: Joi.string().required().min(1).max(255),
-    accountNumber: Joi.string().required().min(1).max(255),
-    routingNumber: Joi.string().required().min(1).max(255),
+    accountNumber: Joi.string().required().min(1).max(12),
+    routingNumber: Joi.string().required().min(1).max(9),
     accountType: Joi.string()
       .valid("checking", "savings")
       .required("Account type is required"),

@@ -19,9 +19,10 @@ const addPaymentMethod = catchAsync(async (req, res) => {
 });
 
 const getPaymentMethods = catchAsync(async (req, res) => {
+  const filter = pick(req.query, ["default"]);
   const options = pick(req.query, ["pageSize", "pageNumber", "sortBy"]);
   const paymentMethods = await brainTreeService.queryPaymentMethods(
-    { user: req.user.id },
+    { user: req.user.id, default: filter.default },
     {
       ...options,
       select: {
@@ -33,6 +34,21 @@ const getPaymentMethods = catchAsync(async (req, res) => {
     }
   );
   res.json(getSuccessObject({ paymentMethods }));
+});
+
+const getDefaultPaymentMethod = catchAsync(async (req, res) => {
+  let paymentMethod = await brainTreeService.findDefaultPaymentMethod(req.user);
+  paymentMethod = {
+    user: paymentMethod.user,
+    cardholderName: paymentMethod.cardholderName,
+    cardType: paymentMethod.cardType,
+    last4: paymentMethod.last4,
+    imageUrl: paymentMethod.imageUrl,
+    default: paymentMethod.default,
+    createdAt: paymentMethod.createdAt,
+    updatedAt: paymentMethod.updatedAt,
+  };
+  res.json(getSuccessObject(paymentMethod));
 });
 
 const purchaseSaleItem = catchAsync(async (req, res) => {
@@ -134,4 +150,5 @@ module.exports = {
   getSellerSoldItems,
   getPurchaseOrderDetails,
   getSellerOrderDetails,
+  getDefaultPaymentMethod,
 };

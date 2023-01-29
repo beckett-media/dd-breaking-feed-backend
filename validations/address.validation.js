@@ -49,7 +49,16 @@ const valAddressUpdate = {
     .optional("streetAddress2"),
 };
 
+const valGetAddress = {
+  query: Joi.object().keys({
+    pageNumber: Joi.number().min(1).default(1),
+    pageSize: Joi.number().min(1).max(25).default(10),
+    isDefaultAddress: Joi.boolean(),
+  }),
+};
+
 module.exports = {
   valAddress,
   valAddressUpdate,
+  valGetAddress,
 };

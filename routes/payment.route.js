@@ -18,6 +18,12 @@ router
     brainTreeController.addPaymentMethod
   );
 
+router.get(
+  "/default-payment-method",
+  [auth],
+  brainTreeController.getDefaultPaymentMethod
+);
+
 router.post(
   "/purchase-sale-item",
   [validate(brainTreeValidation.purchaseSaleItem), auth],
@@ -136,11 +142,14 @@ module.exports = router;
  *       - bearerAuth: []
  *     parameters:
  *      - in: path
- *        name: page
- *        description: Page number you want to get
+ *        name: pageNumber
+ *        description: pageNumber number you want to get
  *      - in: path
- *        name: limit
- *        description: limit will be the number of payment methods you want in one request
+ *        name: pageSize
+ *        description: pageSize will be the number of payment methods you want in one request
+ *      - in: path
+ *        name: default
+ *        description: default will be true if you want to get default payment method
  *     requestBody:
  *       required: false
  */
@@ -282,4 +291,15 @@ module.exports = router;
  *         schema:
  *           type: string
  *         description: ID of the order
+ */
+
+/**
+ * @swagger
+ * /default-payment-method:
+ *   get:
+ *     summary: Get Default Payment Method
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *       - appAuth: []
  */

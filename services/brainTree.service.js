@@ -148,7 +148,7 @@ const createBrainTreeCustomerId = async (user) => {
 };
 
 const purchaseSaleItem = async (user, payload) => {
-  const { saleItemId, paymentMethodId, addressId } = payload;
+  const { saleItemId, paymentMethodId, addressId, deviceData } = payload;
 
   const [saleItem, address, paymentMethod] = await Promise.all([
     getSaleItem(saleItemId, { useMasterKey: true }),
@@ -174,6 +174,10 @@ const purchaseSaleItem = async (user, payload) => {
   const response = await gateway.transaction.sale({
     paymentMethodToken: paymentMethod.token,
     amount,
+    deviceData,
+    options: {
+      submitForSettlement: true,
+    },
   });
 
   if (!response.success) throwBrainTreeError(response);
