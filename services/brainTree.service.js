@@ -70,7 +70,7 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
     },
   } = res;
 
-  await BrainTreePaymentMethod.create({
+  const paymentMethod= await BrainTreePaymentMethod.create({
     user: user.id,
     cardholderName: res?.creditCard?.cardholderName || "Unknown",
     expirationYear,
@@ -83,6 +83,7 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
     default: totalPaymentMethod === 0,
   });
   return {
+    id: paymentMethod._id,
     last4,
     cardType,
     imageUrl,
