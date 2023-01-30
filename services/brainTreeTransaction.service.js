@@ -49,6 +49,7 @@ const getBuyerTransactionDetails = async (id, userId) => {
           title: 1,
           description: 1,
           image: 1,
+          category: 1,
         },
         paymentMethod: {
           cardType: 1,
@@ -100,6 +101,7 @@ const getSellerTransactionDetails = async (id, userId) => {
           title: 1,
           description: 1,
           image: 1,
+          category: 1,
         },
         address: {
           streetAddress: 1,
