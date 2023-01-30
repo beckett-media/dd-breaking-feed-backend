@@ -38,6 +38,7 @@ const getBuyerTransactionDetails = async (id, userId) => {
           itemName: 1,
           price: 1,
           image: 1,
+          itemCategory: 1,
         },
         seller: {
           firstName: 1,
@@ -93,6 +94,7 @@ const getSellerTransactionDetails = async (id, userId) => {
           itemName: 1,
           price: 1,
           image: 1,
+          itemCategory: 1,
         },
         buyer: {
           username: 1,
