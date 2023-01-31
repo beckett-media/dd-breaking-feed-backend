@@ -111,6 +111,35 @@ const findDefaultPaymentMethod = async (userId) => {
   return method;
 };
 
+const makePaymentMethodDefault = async (userId, paymentMethodId) => {
+  let paymentMethod = await BrainTreePaymentMethod.findOneAndUpdate(
+    { _id: paymentMethodId, user: userId },
+    {
+      $set: {
+        default: true,
+      },
+    },
+    { new: true }
+  );
+
+  if (!paymentMethod) {
+    throw new Error("No payment method found with this ID");
+  }
+
+  await BrainTreePaymentMethod.updateMany(
+    { user: userId, _id: { $ne: paymentMethodId }, default: true },
+    { $set: { default: false } }
+  );
+
+  return {
+    id: paymentMethod._id,
+    last4: paymentMethod.last4,
+    cardType: paymentMethod.cardType,
+    imageUrl: paymentMethod.imageUrl,
+    default: paymentMethod.default,
+  };
+};
+
 const queryPaymentMethods = async (filter, options) => {
   const results = await BrainTreePaymentMethod.paginate(filter, options);
   return results;
@@ -223,4 +252,5 @@ module.exports = {
   isPaymentMethodExist,
   findPaymentMethodByIdAndUserId,
   countNumberOfPaymentMethods,
+  makePaymentMethodDefault,
 };

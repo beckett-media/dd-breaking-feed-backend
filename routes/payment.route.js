@@ -18,6 +18,12 @@ router
     brainTreeController.addPaymentMethod
   );
 
+router.patch(
+  "/payment-method/make-default/:paymentMethodId",
+  [auth, validate(brainTreeValidation.makePaymentMethodDefault)],
+  brainTreeController.makePaymentMethodDefault
+);
+
 router.get(
   "/default-payment-method",
   [auth],
@@ -306,4 +312,21 @@ module.exports = router;
  *     security:
  *       - bearerAuth: []
  *       - appAuth: []
+ */
+
+/**
+ * @swagger
+ * /payment-method/make-default/{paymentMethodId}:
+ *   patch:
+ *     summary: Make a payment method default
+ *     tags: [Brain Tree Payment Apis]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: paymentMethodId
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: 5f5e5d5c5b5a5958
  */

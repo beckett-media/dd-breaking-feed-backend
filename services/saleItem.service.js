@@ -223,7 +223,7 @@ async function updateSaleItem(user, saleItemId, payload) {
 
 async function getBreakSaleItems(payload) {
   let {
-    pageSize = 1,
+    pageSize = 10,
     pageNumber = 1,
     liveBreakId,
     sortBy,

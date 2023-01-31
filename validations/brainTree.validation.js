@@ -35,6 +35,12 @@ const getPaymentMethods = {
   }),
 };
 
+const makePaymentMethodDefault = {
+  params: Joi.object({
+    paymentMethodId: Joi.string().allow("").custom(mongoObjectId),
+  }),
+};
+
 const buyerPurchasedOrders = {
   query: Joi.object({
     liveBreak: Joi.string().custom(parseObjectId),
@@ -75,4 +81,5 @@ module.exports = {
   buyerPurchasedOrders,
   getPurchaseOrderDetails,
   getSoldOrderDetails,
+  makePaymentMethodDefault
 };
