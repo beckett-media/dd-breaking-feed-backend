@@ -47,17 +47,17 @@ const getDefaultPaymentMethod = catchAsync(async (req, res) => {
     default: paymentMethod.default,
     createdAt: paymentMethod.createdAt,
     updatedAt: paymentMethod.updatedAt,
-    id: paymentMethod._id
+    id: paymentMethod._id,
   };
   res.json(getSuccessObject(paymentMethod));
 });
 
 const purchaseSaleItem = catchAsync(async (req, res) => {
-  const paymentMethod = await brainTreeService.purchaseSaleItem(
+  const purcahsedDetails = await brainTreeService.purchaseSaleItem(
     req.user,
     req.body
   );
-  res.json(getSuccessObject({ paymentMethod }));
+  res.json(getSuccessObject(purcahsedDetails));
 });
 
 const getPurchasedItems = catchAsync(async (req, res) => {

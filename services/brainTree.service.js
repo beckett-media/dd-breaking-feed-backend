@@ -9,6 +9,7 @@ const {
 } = require("./brainTreeTransaction.service");
 const { getSaleItem } = require("./saleItem.service");
 const addressService = require("./address.service");
+const braintreeTransanctionService = require("./brainTreeTransaction.service");
 const { isSaleItemSaleable } = require("./helper");
 const { throwBrainTreeError } = require("../helpers/brainTree.helper");
 
@@ -70,7 +71,7 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
     },
   } = res;
 
-  const paymentMethod= await BrainTreePaymentMethod.create({
+  const paymentMethod = await BrainTreePaymentMethod.create({
     user: user.id,
     cardholderName: res?.creditCard?.cardholderName || "Unknown",
     expirationYear,
@@ -183,7 +184,7 @@ const purchaseSaleItem = async (user, payload) => {
 
   if (!response.success) throwBrainTreeError(response);
 
-  await createBrainTreeTransaction({
+  const transaction = await createBrainTreeTransaction({
     buyer: `${user.id}`,
     seller: saleItem.get("userInfo").id,
     paymentMethod: `${paymentMethod.id}`,
@@ -205,6 +206,11 @@ const purchaseSaleItem = async (user, payload) => {
   }
 
   await saleItem.save({}, { useMasterKey: true });
+
+  return braintreeTransanctionService.getBuyerTransactionDetails(
+    transaction.id,
+    user._id
+  );
 };
 
 module.exports = {
