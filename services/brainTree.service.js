@@ -236,10 +236,18 @@ const purchaseSaleItem = async (user, payload) => {
 
   await saleItem.save({}, { useMasterKey: true });
 
-  return braintreeTransanctionService.getBuyerTransactionDetails(
-    transaction.id,
-    user._id
-  );
+  let transactionResp =
+    await braintreeTransanctionService.getBuyerTransactionDetails(
+      transaction.id,
+      user._id
+    );
+
+  transactionResp = transactionResp.toJSON();
+
+  delete transactionResp.seller;
+  delete transactionResp.liveBreak;
+
+  return transactionResp;
 };
 
 module.exports = {
