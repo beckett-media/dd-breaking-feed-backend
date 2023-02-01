@@ -47,7 +47,7 @@ const paginate = (schema) => {
     let docsPromise = this.find(filter, options.select)
       .sort(sort)
       .skip(skip)
-      .limit(limit);
+      .limit(limit).lean();
 
     if (options.populate) {
       options.populate.split(",").forEach((populateOption) => {

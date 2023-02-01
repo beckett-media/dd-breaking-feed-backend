@@ -65,8 +65,31 @@ const createBrainTreeErrorObject = (errors) => {
   }
 };
 
+const changeKeysToKeyId = (object, keysToChange = []) => {
+  if (object && keysToChange.length > 0) {
+    keysToChange.forEach((key) => {
+      if (object[key]) {
+        object[`${key}Id`] = object[key];
+        delete object[key];
+      }
+    });
+  }
+  return object;
+};
+
+const changeArrayOfObjectsKeysToKeyId = (array, keysToChange = []) => {
+  if (array && keysToChange.length > 0) {
+    array.forEach((object) => {
+      changeKeysToKeyId(object, keysToChange);
+    });
+  }
+  return array;
+};
+
 module.exports = {
   getErrorObject,
   getSuccessObject,
   createBrainTreeErrorObject,
+  changeKeysToKeyId,
+  changeArrayOfObjectsKeysToKeyId,
 };

@@ -1,7 +1,10 @@
 const pick = require("../util/pick");
 const brainTreeService = require("../services/brainTree.service");
 const brainTreeTransactionService = require("../services/brainTreeTransaction.service");
-const { getSuccessObject } = require("../util/utils");
+const {
+  getSuccessObject,
+  changeArrayOfObjectsKeysToKeyId,
+} = require("../util/utils");
 const catchAsync = require("../util/CatchAsync");
 
 const getClientToken = catchAsync(async (req, res) => {
@@ -97,7 +100,19 @@ const getPurchasedItems = catchAsync(async (req, res) => {
       },
     }
   );
-  res.json(getSuccessObject(transactions));
+
+  res.json(
+    getSuccessObject({
+      results: changeArrayOfObjectsKeysToKeyId(transactions.results, [
+        "seller",
+        "liveBreak",
+      ]),
+      page: transactions.page,
+      limit: transactions.limit,
+      totalPages: transactions.totalPages,
+      totalResults: transactions.totalResults,
+    })
+  );
 });
 
 const getPurchaseOrderDetails = catchAsync(async (req, res) => {
@@ -138,7 +153,18 @@ const getSellerSoldItems = catchAsync(async (req, res) => {
       },
     }
   );
-  res.json(getSuccessObject(transactions));
+  res.json(
+    getSuccessObject({
+      results: changeArrayOfObjectsKeysToKeyId(transactions.results, [
+        "buyer",
+        "liveBreak",
+      ]),
+      page: transactions.page,
+      limit: transactions.limit,
+      totalPages: transactions.totalPages,
+      totalResults: transactions.totalResults,
+    })
+  );
 });
 
 const getSellerOrderDetails = catchAsync(async (req, res) => {
