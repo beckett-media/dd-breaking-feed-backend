@@ -74,6 +74,8 @@ const changeKeysToKeyId = (object, keysToChange = []) => {
       }
     });
   }
+  object[`id`] = object._id;
+  delete object._id;
   return object;
 };
 
