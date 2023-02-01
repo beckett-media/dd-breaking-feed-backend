@@ -106,6 +106,7 @@ const getPurchasedItems = catchAsync(async (req, res) => {
       results: changeArrayOfObjectsKeysToKeyId(transactions.results, [
         "seller",
         "liveBreak",
+        "address",
       ]),
       page: transactions.page,
       limit: transactions.limit,
@@ -158,6 +159,7 @@ const getSellerSoldItems = catchAsync(async (req, res) => {
       results: changeArrayOfObjectsKeysToKeyId(transactions.results, [
         "buyer",
         "liveBreak",
+        "address",
       ]),
       page: transactions.page,
       limit: transactions.limit,
