@@ -520,7 +520,10 @@ const getCurrentUserUpcomingBreaks = async (user, query) => {
     .limit(Number(pageSize))
     .find({ useMasterKey: true });
 
-  return getPaginatedResponse(breaks, pageNumber, pageSize);
+  return {
+    liveBreaks: breaks.results,
+    count: breaks.count,
+  };
 };
 
 const getCurrentUserPastBreaks = async (user, query) => {
