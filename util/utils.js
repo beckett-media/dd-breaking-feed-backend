@@ -88,10 +88,21 @@ const changeArrayOfObjectsKeysToKeyId = (array, keysToChange = []) => {
   return array;
 };
 
+const getPaginatedResponse = (data, page, limit) => {
+  return {
+    results: data.results,
+    page,
+    limit,
+    totalPages: Math.ceil(data.count / Number(limit)),
+    totalResults: data.count,
+  };
+};
+
 module.exports = {
   getErrorObject,
   getSuccessObject,
   createBrainTreeErrorObject,
   changeKeysToKeyId,
   changeArrayOfObjectsKeysToKeyId,
+  getPaginatedResponse,
 };

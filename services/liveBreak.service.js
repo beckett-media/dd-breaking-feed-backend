@@ -2,7 +2,7 @@ const Parse = require("parse/node").Parse;
 const httpStatus = require("http-status");
 const { IvsClient, StopStreamCommand } = require("@aws-sdk/client-ivs");
 const createChannel = require("./createChannel");
-const { getErrorObject } = require("../util/utils");
+const { getErrorObject, getPaginatedResponse } = require("../util/utils");
 const ApiError = require("../util/ApiError");
 const { diffMinutes } = require("../util/time");
 const {
@@ -513,11 +513,14 @@ const getCurrentUserUpcomingBreaks = async (user, query) => {
   liveBreakQuery.ascending("scheduledDateTime");
   liveBreakQuery.include("userInfo");
   liveBreakQuery.select(`${liveBreakPublicFields},${userPublicFields}`);
+  liveBreakQuery.withCount();
 
-  return liveBreakQuery
+  const breaks = await liveBreakQuery
     .skip((pageNumber - 1) * Number(pageSize))
     .limit(Number(pageSize))
     .find({ useMasterKey: true });
+
+  return getPaginatedResponse(breaks, pageNumber, pageSize);
 };
 
 const getCurrentUserPastBreaks = async (user, query) => {

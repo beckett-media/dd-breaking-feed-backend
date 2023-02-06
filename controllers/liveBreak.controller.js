@@ -154,7 +154,7 @@ const getGeneralUpcomingBreaks = catchAsync(async (req, res) => {
 const getCurrentUserUpcomingBreaks = catchAsync(async (req, res) => {
   const liveBreaksResponse =
     await liveBreakService.getCurrentUserUpcomingBreaks(req.user, req.query);
-  res.json(getSuccessObject({ liveBreaks: liveBreaksResponse }));
+  res.json(getSuccessObject(liveBreaksResponse));
 });
 
 const getCurrentUserPastBreaks = catchAsync(async (req, res) => {
