@@ -143,7 +143,7 @@ async function updateLiveBreak(user, liveBreakId, payload) {
   if (liveBreak.get("userInfo").id !== user._id)
     throw new ApiError(
       httpStatus.UNAUTHORIZED,
-      "You are not allowed to Update this live break."
+      "You are not allowed to update this live break."
     );
 
   if (
@@ -158,6 +158,14 @@ async function updateLiveBreak(user, liveBreakId, payload) {
         "You can't update category or break type, when there are items already added to the break."
       );
     }
+  }
+
+  //can't update the break if it has already started
+  if (liveBreak.get("startTime")) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "You can't update this live break, when it has already started."
+    );
   }
 
   const timeDiffInMinutes = diffMinutes(

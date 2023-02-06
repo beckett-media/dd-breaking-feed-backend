@@ -213,6 +213,7 @@ const purchaseSaleItem = async (user, payload) => {
   const response = await gateway.transaction.sale({
     paymentMethodToken: paymentMethod.token,
     amount,
+    orderId: saleItemId,
     deviceData,
     options: {
       submitForSettlement: true,

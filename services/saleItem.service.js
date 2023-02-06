@@ -142,13 +142,13 @@ async function updateSaleItem(user, saleItemId, payload) {
     throw new ApiError(httpStatus.FORBIDDEN, httpStatus.FORBIDDEN.toString());
   }
 
-  const soldDate = saleItem.get("soldDate");
-  if (soldDate) {
+  if (saleItem.get("sold")) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "Item is sold. You can not update this."
     );
   }
+
   if (saleItem.get("pendingBuyer_m")) {
     //This item is already going through payment process
     // if (pendingBuyer_m !== saleItem.get("userInfo").id) {
