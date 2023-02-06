@@ -87,6 +87,7 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
       imageUrl,
       prepaid,
       debit,
+      payroll,
     },
   } = res;
 
