@@ -73,12 +73,6 @@ const valRegisterRequest = {
   }),
 };
 
-const valUsernameRequest = {
-  body: Joi.object()
-    .keys(joiUserSchema)
-    .fork(["username"], (schema) => schema.required()),
-};
-
 const valSignInRequest = {
   body: Joi.object().keys({
     email: Joi.string().email().required().min(5).max(255),
@@ -119,24 +113,19 @@ const valVerifyOtp = {
 
 const valUserInfoUpdate = {
   body: Joi.object()
-    .keys(joiUserSchema)
-    .fork(
-      [
-        "username",
-        "firstName",
-        "lastName",
-        "profilePicture",
-        "gender",
-        "sportsInterest",
-      ],
-      (schema) => schema
-    )
+    .keys({
+      username: joiUserSchema.username,
+      firstName: joiUserSchema.firstName,
+      lastName: joiUserSchema.lastName,
+      profilePicture: joiUserSchema.profilePicture,
+      gender: joiUserSchema.gender,
+      sportsInterest: joiUserSchema.sportsInterest,
+    })
     .min(1),
 };
 
 module.exports = {
   valRegisterRequest,
-  valUsernameRequest,
   valSignInRequest,
   valChangePasswordRequest,
   valForgotPasswordRequest,

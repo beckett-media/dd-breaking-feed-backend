@@ -39,6 +39,15 @@ const PaymentMethodSchema = new mongoose.Schema(
     imageUrl: {
       type: String,
     },
+    prepaid: {
+      type: String,
+    },
+    debit: {
+      type: String,
+    },
+    payroll: {
+      type: String,
+    },
     default: {
       type: Boolean,
       default: true,

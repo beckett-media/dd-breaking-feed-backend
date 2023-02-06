@@ -94,6 +94,13 @@ router.post(
         );
     }
 
+    if (req.body.isDefaultAddress) {
+      await Address.updateMany(
+        { user: userId, _id: { $ne: addressId }, isDefaultAddress: true },
+        { $set: { isDefaultAddress: false } }
+      );
+    }
+
     return res.send(
       createResObject(true, address, stringConstants.ADDRESS_EDIT_SUCCESSFULLY)
     );
@@ -237,7 +244,6 @@ module.exports = router;
  *        schema:
  *          type: boolean
  */
-
 
 /**
  * @swagger

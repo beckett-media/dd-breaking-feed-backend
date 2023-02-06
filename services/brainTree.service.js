@@ -25,6 +25,23 @@ const getClientToken = async () => {
   return response.clientToken;
 };
 
+const createBrainTreeCustomerId = async (user) => {
+  if (user.brainTreeId) return user.brainTreeId;
+
+  const response = await gateway.customer.create({
+    email: user.email,
+  });
+
+  if (!response.success) {
+    //throw error from here
+    const deepErrors = response.errors.deepErrors();
+    SimpleLogger.error(deepErrors);
+    return user;
+  }
+
+  return response.customer.id;
+};
+
 const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
   if (!user.brainTreeId) {
     const brainTreeId = await createBrainTreeCustomerId(user);
@@ -68,6 +85,8 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
       uniqueNumberIdentifier,
       token,
       imageUrl,
+      prepaid,
+      debit,
     },
   } = res;
 
@@ -81,6 +100,9 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
     uniqueNumberIdentifier,
     token,
     imageUrl,
+    prepaid,
+    debit,
+    payroll,
     default: totalPaymentMethod === 0,
   });
   return {
@@ -88,6 +110,9 @@ const addPaymentMethod = async (user, paymentMethodNonce, billingAddress) => {
     last4,
     cardType,
     imageUrl,
+    debit,
+    prepaid,
+    payroll,
     message: "Payment method added successfully",
   };
 };
@@ -159,23 +184,6 @@ const countNumberOfPaymentMethods = async (userId) => {
     user: userId,
   });
   return result;
-};
-
-const createBrainTreeCustomerId = async (user) => {
-  if (user.brainTreeId) return user.brainTreeId;
-
-  const response = await gateway.customer.create({
-    email: user.email,
-  });
-
-  if (!response.success) {
-    //throw error from here
-    const deepErrors = response.errors.deepErrors();
-    SimpleLogger.error(deepErrors);
-    return user;
-  }
-
-  return response.customer.id;
 };
 
 const purchaseSaleItem = async (user, payload) => {
