@@ -2,12 +2,16 @@ module.exports.breakingFeedRules = {
   sellerSignupRules: `
   <!DOCTYPE html>
   <html dir="ltr" lang="en-US">
-  <head></head>
+  <head>    
+    <style>
+        body {background-color: #000; color: #fff}
+    </style>
+    </head>
   <body class="community-enabled">
   <div class="container page-content">
       <div class="row page-content__article  page-content__article--small" data-article-container>
-          <em style="background-color: #ffffff; color: #2f3941; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px;">Guidelines for sellers</em>
-          <span style="background-color: #ffffff; color: #2f3941; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px; display: inline !important; float: none;">:</span>
+          <em style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px;">Guidelines for sellers</em>
+          <span >:</span>
           </p>
           <ul>
               <li>
