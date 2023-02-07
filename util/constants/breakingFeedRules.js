@@ -4,7 +4,7 @@ module.exports.breakingFeedRules = {
   <html dir="ltr" lang="en-US">
   <head>    
     <style>
-        body {background-color: #000; color: #fff}
+        body {background-color: #141414; color: #fff}
     </style>
     </head>
   <body class="community-enabled">
