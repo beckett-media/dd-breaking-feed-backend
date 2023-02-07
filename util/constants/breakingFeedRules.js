@@ -19,7 +19,7 @@ module.exports.breakingFeedRules = {
               </li>
               <li>
                           <span class="c-mrkdwn__br" data-stringify-type="paragraph-break">
-                              <strong>Do not infringe on IP that you do not own or have not licensed</strong> . Whatnot prohibits the use of any items that violate the intellectual property rights of any party. Visit our <a href="/hc/en-us/articles/4685447890445" target="_self">IP Policy</a> for more info.&nbsp; </span>
+                              <strong>Do not infringe on IP that you do not own or have not licensed</strong> . Beckett prohibits the use of any items that violate the intellectual property rights of any party. Visit our <a href="/hc/en-us/articles/4685447890445" target="_self">IP Policy</a> for more info.&nbsp; </span>
               </li>
               <li>
                   <strong>Be Truthful about Condition</strong> : Be honest about the condition of an item you're selling
@@ -30,7 +30,7 @@ module.exports.breakingFeedRules = {
               <li>
                   <strong data-stringify-type="bold"> No Shill Bidding: <span>&nbsp;</span>
                   </strong>
-                  <span>Shill bidding is defined as sellers or associated parties bidding on an item with the intent to inflate the item price, with no intent to purchase the item. Sellers and their employees cannot bid on their own items from separate accounts. Whatnot monitors all bids and transactions and your account will be banned if we find that you are suspected of shill bidding. Shill bidding may also violate laws in your state/country and result in severe penalties.</span>
+                  <span>Shill bidding is defined as sellers or associated parties bidding on an item with the intent to inflate the item price, with no intent to purchase the item. Sellers and their employees cannot bid on their own items from separate accounts. Beckett monitors all bids and transactions and your account will be banned if we find that you are suspected of shill bidding. Shill bidding may also violate laws in your state/country and result in severe penalties.</span>
               </li>
               <li>
                   <strong>Do Not Promote Your Items in Another's Stream</strong> : Keep your commentary relevant to the stream in progress, and do not promote yourself or your items in a stream that is not yours.
@@ -54,7 +54,7 @@ module.exports.breakingFeedRules = {
                       </li>
                       <li style="font-weight: 400;" aria-level="1">
                           <strong>Weapons, explosives, and other dangerous items and accessories are prohibited </strong>
-                          <span style="font-weight: 400;">from being sold on Whatnot&nbsp;</span>
+                          <span style="font-weight: 400;">from being sold on Beckett&nbsp;</span>
                           <span style="font-weight: 400;"></span>
                       </li>
                   </ul>
@@ -76,10 +76,10 @@ module.exports.breakingFeedRules = {
                       <strong data-stringify-type="bold">Do not start simultaneous livestreams from a single account:</strong>
                   </div>
                   <ul class="p-rich_text_list p-rich_text_list__bullet" data-stringify-type="unordered-list" data-indent="0" data-border="0">
-                      <li data-stringify-indent="0" data-stringify-border="0">Each Whatnot account is permitted to host a single active livestream at any point in time</li>
+                      <li data-stringify-indent="0" data-stringify-border="0">Each Beckett account is permitted to host a single active livestream at any point in time</li>
                   </ul>
                   <ul class="p-rich_text_list p-rich_text_list__bullet" data-stringify-type="unordered-list" data-indent="1" data-border="0">
-                      <li data-stringify-indent="1" data-stringify-border="0">Sellers should not under any circumstance host simultaneous Whatnot livestreams on a single account</li>
+                      <li data-stringify-indent="1" data-stringify-border="0">Sellers should not under any circumstance host simultaneous Beckett livestreams on a single account</li>
                   </ul>
                   <ul class="p-rich_text_list p-rich_text_list__bullet" data-stringify-type="unordered-list" data-indent="0" data-border="0">
                       <li data-stringify-indent="0" data-stringify-border="0">Violation of this policy is subject to livestream suspension and/or permanent ban</li>
@@ -88,21 +88,21 @@ module.exports.breakingFeedRules = {
               <li>
                   <strong>Please ensure you are abiding by local &amp; federal law while using the app.</strong>
                   <ul>
-                      <li data-stringify-indent="0" data-stringify-border="0">The sale of any weapons is strictly prohibited on the Whatnot app</li>
+                      <li data-stringify-indent="0" data-stringify-border="0">The sale of any weapons is strictly prohibited on the Beckett app</li>
                   </ul>
               </li>
               <li>
                   <span></span>
                   <span class="c-mrkdwn__br" data-stringify-type="paragraph-break"></span>
-                  <strong data-stringify-type="bold">Do Not Accept or Solicit Off-Platform Payments / Transactions: </strong> Payments for items sold must be processed through the Whatnot platform. Sellers should never accept or solicit payment - or any part of a transaction - outside of Whatnot’s system. Whatnot has zero tolerance for marketing products on live streams or elsewhere on Whatnot to sell off-platform. If you are found in violation of this rule, your account will be reviewed and it could be banned.
+                  <strong data-stringify-type="bold">Do Not Accept or Solicit Off-Platform Payments / Transactions: </strong> Payments for items sold must be processed through the Beckett platform. Sellers should never accept or solicit payment - or any part of a transaction - outside of Whatnot’s system. Beckett has zero tolerance for marketing products on live streams or elsewhere on Beckett to sell off-platform. If you are found in violation of this rule, your account will be reviewed and it could be banned.
               </li>
               <li>
-                  <strong>No Gambling</strong> : Whatnot is not a gaming platform, and games of chance or raffles are not permitted. Review our <a href="/hc/en-us/articles/4410443596813" target="_blank" rel="noopener">Gambling, Breaking, and Mystery Box Policy</a> .&nbsp;
+                  <strong>No Gambling</strong> : Beckett is not a gaming platform, and games of chance or raffles are not permitted. Review our <a href="/hc/en-us/articles/4410443596813" target="_blank" rel="noopener">Gambling, Breaking, and Mystery Box Policy</a> .&nbsp;
               </li>
               <li style="font-weight: 400;" aria-level="1">
                   <strong>Ship Quickly &amp; Safely</strong> : Please ensure you ship your items within two business days of the sale. Carefully <a href="/hc/en-us/articles/360061604591" target="_self">package your items</a> to ensure they arrive safely. <ul>
                   <li style="font-weight: 400;" aria-level="1"> There are a few instances where you may have extenuating circumstances, or an item you are selling may exceed our shipping drop-off guidelines due to the nature of the item, such as customized goods (e.g., art pieces). In these cases: <ul>
-                      <li style="font-weight: 400;" aria-level="1">Email trustandsafety@whatnot.com before you list the item for sale or host a livestream, detailing why the shipment of these items may be delayed.</li>
+                      <li style="font-weight: 400;" aria-level="1">Email trustandsafety@beckett.com before you list the item for sale or host a livestream, detailing why the shipment of these items may be delayed.</li>
                       <li style="font-weight: 400;" aria-level="1">When listing the item, indicate that the item is customized in the product description.</li>
                   </ul>
                   </li>
@@ -125,7 +125,7 @@ module.exports.breakingFeedRules = {
               <li>
                   <p>
                       <strong>Uphold our standards off-platform: </strong>
-                      <span style="font-weight: 400;">We expect Whatnot users to adhere to all of our Community Guidelines while on Whatnot.&nbsp; We also recognize that severe offenses committed by Whatnot users on other platforms may pose substantial risk to the Whatnot community.&nbsp; As a result, clear and incontrovertible evidence of any of the following actions taking place on any platform is subject to investigation and a warning, temporary, or permanent ban from Whatnot:</span>
+                      <span style="font-weight: 400;">We expect Beckett users to adhere to all of our Community Guidelines while on Beckett.&nbsp; We also recognize that severe offenses committed by Beckett users on other platforms may pose substantial risk to the Beckett community.&nbsp; As a result, clear and incontrovertible evidence of any of the following actions taking place on any platform is subject to investigation and a warning, temporary, or permanent ban from Beckett:</span>
                   </p>
                   <ul>
                       <li style="font-weight: 400;" aria-level="1">
@@ -150,14 +150,14 @@ module.exports.breakingFeedRules = {
                           <span style="font-weight: 400;">Carrying out or deliberately acting as an accomplice to any form of assault or sexual exploitation of children.</span>
                       </li>
                       <li style="font-weight: 400;" aria-level="1">
-                          <span style="font-weight: 400;">Actions that would compromise the physical safety of the Whatnot community</span>
+                          <span style="font-weight: 400;">Actions that would compromise the physical safety of the Beckett community</span>
                       </li>
                       <li style="font-weight: 400;" aria-level="1">
-                          <span style="font-weight: 400;">Explicit and/or credible threats against Whatnot, including Whatnot staff</span>
+                          <span style="font-weight: 400;">Explicit and/or credible threats against Beckett, including Beckett staff</span>
                       </li>
                   </ul>
                   <p>
-                      <span style="font-weight: 400;">In cases where the above behaviors have occurred in the distant past, users have gone through a rehabilitation process, and our investigation finds no evidence to suggest risk to the Whatnot community, we may decline to take action or revoke a prior action based on appeal.&nbsp; </span>
+                      <span style="font-weight: 400;">In cases where the above behaviors have occurred in the distant past, users have gone through a rehabilitation process, and our investigation finds no evidence to suggest risk to the Beckett community, we may decline to take action or revoke a prior action based on appeal.&nbsp; </span>
                   </p>
               </li>
               <li>
@@ -181,7 +181,7 @@ module.exports.breakingFeedRules = {
                       </li>
                       <li>
                           <span>Giveaways must also align with our </span>
-                          <a class="c-link" tabindex="-1" href="https://whatnot.com/terms" target="_blank" rel="noopener noreferrer" data-stringify-link="https://whatnot.com/terms" data-sk="tooltip_parent" data-remove-tab-index="true">Terms of Service </a> and p <span> lease abide by your local and state guidelines <br />
+                          <a class="c-link" tabindex="-1" href="https://beckett.com/terms" target="_blank" rel="noopener noreferrer" data-stringify-link="https://beckett.com/terms" data-sk="tooltip_parent" data-remove-tab-index="true">Terms of Service </a> and p <span> lease abide by your local and state guidelines <br />
                                   </span>
                       </li>
                       <li>
@@ -191,7 +191,7 @@ module.exports.breakingFeedRules = {
                   </ul>
               </li>
               <li>
-                  <strong data-stringify-type="bold">If you are hosting a livestream, you must be actively engaged during the entirety of the show:</strong> &nbsp;At Whatnot, we strive to provide our buyers and sellers with the best experience possible. Below are some guidelines you must follow: <ul class="p-rich_text_list p-rich_text_list__bullet" data-stringify-type="unordered-list" data-indent="0" data-border="0">
+                  <strong data-stringify-type="bold">If you are hosting a livestream, you must be actively engaged during the entirety of the show:</strong> &nbsp;At Beckett, we strive to provide our buyers and sellers with the best experience possible. Below are some guidelines you must follow: <ul class="p-rich_text_list p-rich_text_list__bullet" data-stringify-type="unordered-list" data-indent="0" data-border="0">
                   <li data-stringify-indent="0" data-stringify-border="0"> Pinning giveaways on an inactive stream is <span>&nbsp;</span>
                       <strong data-stringify-type="bold">not</strong>
                       <span>&nbsp;</span> allowed and the stream will be ended immediately, this does not include pinning giveaways on upcoming streams&nbsp;
@@ -211,14 +211,14 @@ module.exports.breakingFeedRules = {
                   <strong data-stringify-type="bold">Respect our Discord:</strong>
                   <span>&nbsp;We adhere to&nbsp;</span>
                   <a class="c-link" tabindex="-1" href="https://discord.com/guidelines" target="_blank" rel="noopener noreferrer" data-stringify-link="https://discord.com/guidelines" data-sk="tooltip_parent" data-remove-tab-index="true">Discord’s Community Guidelines</a>
-                  <span>&nbsp;in order to protect our users and keep our platform safe. We have a zero-tolerance policy of any harassment or retaliation in our Whatnot Discord channels. Negative comments using Whatnot’s name and other sellers will not be tolerated and you will be removed from the Whatnot Discord channels. User complaints (for both buyers and sellers) should be sent into&nbsp;</span>
-                  <a class="c-link" tabindex="-1" href="mailto:trustandsafety@whatnot.com" target="_blank" rel="noopener noreferrer" data-stringify-link="mailto:trustandsafety@whatnot.com" data-sk="tooltip_parent" aria-haspopup="menu" aria-expanded="false" data-remove-tab-index="true"> trustandsafety@whatnot.com <span aria-label="(opens in new tab)"></span>
+                  <span>&nbsp;in order to protect our users and keep our platform safe. We have a zero-tolerance policy of any harassment or retaliation in our Beckett Discord channels. Negative comments using Whatnot’s name and other sellers will not be tolerated and you will be removed from the Beckett Discord channels. User complaints (for both buyers and sellers) should be sent into&nbsp;</span>
+                  <a class="c-link" tabindex="-1" href="mailto:trustandsafety@beckett.com" target="_blank" rel="noopener noreferrer" data-stringify-link="mailto:trustandsafety@beckett.com" data-sk="tooltip_parent" aria-haspopup="menu" aria-expanded="false" data-remove-tab-index="true"> trustandsafety@beckett.com <span aria-label="(opens in new tab)"></span>
                   </a>
                   <span>, not our Discord. Urgent reports for violations can be sent to the&nbsp;</span>
                   <span>Trust &amp; Safety Discord&nbsp;</span>
                   <strong data-stringify-type="bold">(@</strong>
-                  <strong data-stringify-type="bold">whatnot-trustandsafety)</strong>
-                  <span>. Those who violate these policies or abuse our Discord will be subject to removal from Whatnot’s Discord and further investigated for temporary or permanent banning from the Whatnot platform.</span>
+                  <strong data-stringify-type="bold">beckett-trustandsafety)</strong>
+                  <span>. Those who violate these policies or abuse our Discord will be subject to removal from Whatnot’s Discord and further investigated for temporary or permanent banning from the Beckett platform.</span>
               </li>
           </ul>
           <p>
